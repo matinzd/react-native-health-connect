@@ -1,6 +1,7 @@
 package dev.matinzd.healthconnect.records
 
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.ActivityIntensityRecord
 import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
@@ -55,6 +56,44 @@ class ActivityRecordsTest {
     assertAggregateRequests(adapter, setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL))
     assertEquals(
       mapOf("ACTIVE_CALORIES_TOTAL" to zeroEnergyMap, "dataOrigins" to testDataOrigins),
+      adapter.parseAggregationResult(emptyAggregationResult),
+    )
+  }
+
+  @Test
+  fun activityIntensity() {
+    val adapter = ReactActivityIntensityRecord()
+    val type = ActivityIntensityRecord.ACTIVITY_INTENSITY_TYPE_VIGOROUS
+
+    assertEquals(
+      ActivityIntensityRecord(testTime, null, testEndTime, null, defaultWriteMetadata, type),
+      adapter.writeOne(
+        "startTime", testTime.toString(),
+        "endTime", testEndTime.toString(),
+        "activityIntensityType", type,
+      ),
+    )
+    assertEquals(
+      intervalMap("activityIntensityType" to type),
+      adapter.parseRecord(ActivityIntensityRecord(testTime, testZoneOffset, testEndTime, null, testMetadata, type)),
+    )
+    assertAggregateRequests(
+      adapter,
+      setOf(
+        ActivityIntensityRecord.DURATION_TOTAL,
+        ActivityIntensityRecord.MODERATE_DURATION_TOTAL,
+        ActivityIntensityRecord.VIGOROUS_DURATION_TOTAL,
+        ActivityIntensityRecord.INTENSITY_MINUTES_TOTAL,
+      ),
+    )
+    assertEquals(
+      mapOf(
+        "DURATION_TOTAL" to mapOf("inSeconds" to 0.0),
+        "MODERATE_DURATION_TOTAL" to mapOf("inSeconds" to 0.0),
+        "VIGOROUS_DURATION_TOTAL" to mapOf("inSeconds" to 0.0),
+        "INTENSITY_MINUTES_TOTAL" to 0.0,
+        "dataOrigins" to testDataOrigins,
+      ),
       adapter.parseAggregationResult(emptyAggregationResult),
     )
   }

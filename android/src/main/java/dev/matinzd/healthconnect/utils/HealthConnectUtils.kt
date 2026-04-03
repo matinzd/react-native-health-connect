@@ -246,6 +246,7 @@ fun convertDeviceToJSMap(device: Device?): Map<String, Any?>? {
  */
 val recordAdapters: List<ReactHealthRecordImpl<*>> = listOf(
   ReactActiveCaloriesBurnedRecord(),
+  ReactActivityIntensityRecord(),
   ReactBasalBodyTemperatureRecord(),
   ReactBasalMetabolicRateRecord(),
   ReactBloodGlucoseRecord(),

@@ -86,7 +86,7 @@ dependencies {
   implementation "com.facebook.react:react-android"
   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
   implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
-  implementation "androidx.health.connect:connect-client:1.1.0"
+  implementation "androidx.health.connect:connect-client:1.2.0-alpha06"
 
   testImplementation "junit:junit:4.13.2"
   // SdkParityTest reads connect-client classes with Kotlin reflection.

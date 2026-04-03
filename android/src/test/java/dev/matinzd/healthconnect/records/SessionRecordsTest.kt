@@ -1,5 +1,3 @@
-@file:OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
-
 package dev.matinzd.healthconnect.records
 
 import androidx.health.connect.client.records.MindfulnessSessionRecord
