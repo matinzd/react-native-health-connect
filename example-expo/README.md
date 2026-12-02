@@ -4,8 +4,8 @@ Exercises the Expo path of `react-native-health-connect`: the bundled config plu
 ([`../app.plugin.js`](../app.plugin.js)) and autolinking of the library in a managed project.
 
 There is **no `MainActivity` edit anywhere in this app**, and none is Expo-specific: permission
-dialogs are hosted by an activity the library declares in its own manifest, so bare React Native
-apps need no edit either. The library ships no Expo native module.
+dialogs are launched through `ReactContext.registerForActivityResult` (React Native 0.89+), so bare
+React Native apps need no edit either. The library ships no Expo native module.
 
 ## Running
 

@@ -5,7 +5,7 @@ title: Get started
 
 ## Requirements
 
-Make sure you have React Native version 0.71 or higher **with the latest patch** installed to use v2 of React Native Health Connect.
+React Native 0.89 or higher is required. The library launches the Health Connect dialogs through `ReactContext.registerForActivityResult`, which React Native added in 0.89.
 
 - [Health Connect](https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata&hl=en&gl=US) needs to be installed on the user's device. Starting from Android 14 (Upside Down Cake), Health Connect is part of the Android Framework. Read more [here](https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started#step-1).
 - Health Connect API requires `minSdkVersion=26` (Android Oreo / 8.0).
@@ -20,6 +20,16 @@ Health Connect does not appear on the Home screen by default. To open Health Con
 Health Connect requires the user to have screen lock enabled with a PIN, pattern, or password so that the health data being stored within Health connect is protected from malicious parties while the device is locked. Please go to Settings > Security > Screen lock to set a screen lock.
 :::
 
+## Compatibility
+
+| react-native-health-connect | React Native | `MainActivity` setup |
+| --- | --- | --- |
+| 5.x | 0.89 or higher | None |
+| 4.x | 0.71 or higher (latest patch) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 2.x – 3.x | 0.71 or higher | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+
+If your app uses React Native 0.88 or lower, stay on 4.x.
+
 ## Installation
 
 To install react-native-health-connect, use the following command:
@@ -28,12 +38,12 @@ To install react-native-health-connect, use the following command:
 npm install react-native-health-connect
 ```
 
-No `MainActivity` changes are required. Permission dialogs are handled entirely inside the library.
+No `MainActivity` changes are required. The library launches the permission dialogs on your app's existing `ReactActivity`, with no extra activity or manifest entry.
 
-:::note
-If you are upgrading from an earlier version, you can now remove the
+:::warning Breaking change in 5.0
+React Native 0.89 or higher is required. If you are upgrading from 4.x, remove the
 `HealthConnectPermissionDelegate.setPermissionDelegate(this)` call from your `MainActivity`. It is
-deprecated and does nothing.
+deprecated and does nothing. If you cannot upgrade React Native yet, stay on 4.x.
 :::
 
 You also need to setup permissions in your `AndroidManifest.xml` file. For more information, check [here](https://matinzd.github.io/react-native-health-connect/docs/permissions).

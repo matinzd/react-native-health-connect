@@ -19,12 +19,22 @@ This library is a wrapper around Health Connect for react native. Health Connect
 
 ## Requirements
 
-Make sure you have React Native version 0.71 or higher **with the latest patch** installed to use v2 of React Native Health Connect.
+React Native 0.89 or higher is required. The library launches the Health Connect dialogs through `ReactContext.registerForActivityResult`, which React Native added in 0.89.
 
 - [Health Connect](https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata&hl=en&gl=US) needs to be installed on the user's device. Starting from Android 14 (Upside Down Cake), Health Connect is part of the Android Framework. Read more [here](https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started#step-1).
 - Health Connect API requires `minSdkVersion=26` (Android Oreo / 8.0).
 - If you are planning to release your app on Google Play, you must declare your Health Connect data access. This is now done in the [Play Console](https://play.google.com/apps/publish/signup) — the standalone Google Form previously used for these requests is being retired on September 3rd, 2026, and all submissions go through the Play Console instead. See Google's [health apps declaration guidance](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en), or [how to sign up for a Play Console developer account](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en#zippy=%2Cstep-sign-up-for-a-play-console-developer-account) if you do not have one yet. Approval can take up to 7 days.
 - Approval does not grant you immediate access to Health Connect. A whitelist must propagate to the Health Connect servers, which take an additional 5-7 business days. The whitelist is updated every Monday according to Google Fit AHP support.
+
+## Compatibility
+
+| react-native-health-connect | React Native | `MainActivity` setup |
+| --- | --- | --- |
+| 5.x | 0.89 or higher | None |
+| 4.x | 0.71 or higher (latest patch) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 2.x – 3.x | 0.71 or higher | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+
+If your app uses React Native 0.88 or lower, stay on 4.x.
 
 ## Installation
 
@@ -34,11 +44,12 @@ To install react-native-health-connect, use the following command:
 npm install react-native-health-connect
 ```
 
-No `MainActivity` changes are required. Permission dialogs are handled entirely inside the library.
+No `MainActivity` changes are required. The library launches the permission dialogs on your app's existing `ReactActivity`, with no extra activity or manifest entry.
 
-> If you are upgrading from an earlier version, you can now remove the
-> `HealthConnectPermissionDelegate.setPermissionDelegate(this)` call from your `MainActivity`. It is
-> deprecated and does nothing.
+> [!IMPORTANT]
+> **Breaking change in 5.0:** React Native 0.89 or higher is required. If you are upgrading from 4.x,
+> remove the `HealthConnectPermissionDelegate.setPermissionDelegate(this)` call from your
+> `MainActivity`. It is deprecated and does nothing. If you cannot upgrade React Native yet, stay on 4.x.
 
 You also need to setup permissions in your `AndroidManifest.xml` file. For more information, check [here](https://matinzd.github.io/react-native-health-connect/docs/permissions).
 

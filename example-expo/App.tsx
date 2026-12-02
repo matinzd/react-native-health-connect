@@ -36,9 +36,8 @@ export default function App() {
   const isDark = useColorScheme() === 'dark';
   const [log, setLog] = React.useState<string>('Nothing yet.');
 
-  // No MainActivity edit anywhere in this app: the permission delegate is registered
-  // by the Expo module bundled in react-native-health-connect. If that wiring breaks,
-  // "Request permissions" below throws UninitializedPropertyAccessException.
+  // No MainActivity edit anywhere in this app: the library launches the permission
+  // dialogs through ReactContext.registerForActivityResult (React Native 0.89+).
   const run = React.useCallback(
     async (label: string, fn: () => Promise<unknown>) => {
       try {
