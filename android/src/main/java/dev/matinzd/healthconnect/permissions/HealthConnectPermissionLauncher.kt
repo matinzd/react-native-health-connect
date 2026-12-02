@@ -1,79 +1,64 @@
 package dev.matinzd.healthconnect.permissions
 
-import android.content.Intent
+import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import androidx.health.connect.client.records.ExerciseRoute
 import com.facebook.react.bridge.ReactApplicationContext
 import dev.matinzd.healthconnect.utils.ActivityNotAvailable
 import dev.matinzd.healthconnect.utils.RequestAlreadyInProgress
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CompletableDeferred
 
 /**
- * Launches the Health Connect permission and exercise route dialogs without needing anything
- * registered up-front by the host MainActivity. The dialogs are hosted by
- * [HealthConnectPermissionActivity], a transparent activity declared by this library.
+ * Launches the Health Connect permission and exercise route dialogs through
+ * `ReactContext.registerForActivityResult` (React Native 0.89+). The contracts run on the
+ * host ReactActivity's own ActivityResultRegistry, so the app needs no MainActivity code.
  */
 class HealthConnectPermissionLauncher(private val reactContext: ReactApplicationContext) {
-  private var requestInFlight = false
+  private val pending = AtomicReference<CompletableDeferred<Any?>?>(null)
 
+  private val permissionsLauncher = reactContext.registerForActivityResult(
+    this, RequestPermissionsContract(), { granted -> complete(granted) }, { error -> fail(error) }
+  )
+
+  private val exerciseRouteLauncher = reactContext.registerForActivityResult(
+    this, ExerciseRouteRequestContract(), { route -> complete(route) }, { error -> fail(error) }
+  )
+
+  @Suppress("UNCHECKED_CAST")
   suspend fun requestPermissions(
     providerPackageName: String, permissions: Set<String>
-  ): Set<String> {
-    val deferred = CompletableDeferred<Set<String>>()
-
-    start(PendingHealthConnectRequest.Permissions(deferred)) {
-      putExtra(
-        HealthConnectPermissionActivity.EXTRA_REQUEST_TYPE,
-        HealthConnectPermissionActivity.REQUEST_TYPE_PERMISSIONS
-      )
-      putExtra(
-        HealthConnectPermissionActivity.EXTRA_PROVIDER_PACKAGE_NAME, providerPackageName
-      )
-      putStringArrayListExtra(
-        HealthConnectPermissionActivity.EXTRA_PERMISSIONS, ArrayList(permissions)
-      )
-    }
-
-    return try {
-      deferred.await()
-    } finally {
-      requestInFlight = false
-    }
-  }
+  ): Set<String> = launch {
+    permissionsLauncher.launch(RequestPermissionsContract.Input(providerPackageName, permissions))
+  } as Set<String>
 
   suspend fun requestExerciseRoute(recordId: String): ExerciseRoute? {
-    val deferred = CompletableDeferred<ExerciseRoute?>()
+    require(recordId.isNotBlank()) { "recordId must not be empty" }
+    return launch { exerciseRouteLauncher.launch(recordId) } as ExerciseRoute?
+  }
 
-    start(PendingHealthConnectRequest.Route(deferred)) {
-      putExtra(
-        HealthConnectPermissionActivity.EXTRA_REQUEST_TYPE,
-        HealthConnectPermissionActivity.REQUEST_TYPE_EXERCISE_ROUTE
-      )
-      putExtra(HealthConnectPermissionActivity.EXTRA_RECORD_ID, recordId)
-    }
+  private suspend fun launch(start: () -> Unit): Any? {
+    // The launcher would queue the request until an Activity resumes. Fail fast instead, so a
+    // request made while the app is in the background does not wait without end.
+    if (reactContext.currentActivity == null) throw ActivityNotAvailable()
 
-    return try {
-      deferred.await()
+    val deferred = CompletableDeferred<Any?>()
+    if (!pending.compareAndSet(null, deferred)) throw RequestAlreadyInProgress()
+
+    try {
+      start()
+      return deferred.await()
     } finally {
-      requestInFlight = false
+      pending.compareAndSet(deferred, null)
     }
   }
 
-  private fun start(request: PendingHealthConnectRequest, configure: Intent.() -> Unit) {
-    if (requestInFlight) throw RequestAlreadyInProgress()
+  // After process death AndroidX delivers the result again, but the JS promise is gone with the
+  // old context. That is why both callbacks accept that nothing is pending.
+  private fun complete(result: Any?) {
+    pending.getAndSet(null)?.complete(result)
+  }
 
-    val activity = reactContext.currentActivity ?: throw ActivityNotAvailable()
-
-    requestInFlight = true
-    HealthConnectPermissionActivity.setPendingRequest(request)
-
-    try {
-      activity.startActivity(
-        Intent(activity, HealthConnectPermissionActivity::class.java).apply(configure)
-      )
-    } catch (e: Exception) {
-      HealthConnectPermissionActivity.setPendingRequest(null)
-      requestInFlight = false
-      throw e
-    }
+  private fun fail(error: RuntimeException) {
+    pending.getAndSet(null)?.completeExceptionally(error)
   }
 }

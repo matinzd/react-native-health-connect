@@ -110,7 +110,7 @@ jobs:
           mkdir -p /tmp/apk && unzip -o -q app/build/outputs/apk/debug/app-debug.apk -d /tmp/apk '*.dex'
           cat /tmp/apk/*.dex > /tmp/all.dex
           strings /tmp/all.dex | grep -q "Ldev/matinzd/healthconnect/HealthConnectPackage"
-          strings /tmp/all.dex | grep -q "Ldev/matinzd/healthconnect/permissions/HealthConnectPermissionActivity"
+          strings /tmp/all.dex | grep -q "Ldev/matinzd/healthconnect/permissions/HealthConnectPermissionLauncher"
 
   # The mirror image of expo-prebuild: a bare React Native app must build without
   # anything from expo. Bare projects do not have expo-modules-core, so any expo

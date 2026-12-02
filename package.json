@@ -93,7 +93,7 @@
     "@expo/config-plugins": ">= 6.0.2",
     "expo": "*",
     "react": "*",
-    "react-native": "*"
+    "react-native": ">=0.89.0-rc.0"
   },
   "peerDependenciesMeta": {
     "@expo/config-plugins": {
