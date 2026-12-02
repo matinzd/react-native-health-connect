@@ -54,7 +54,8 @@ in the `when` block, otherwise they surface as `UNKNOWN_ERROR`.
 ## Permissions
 
 Permission and exercise-route dialogs need an `ActivityResultRegistry`, which a native module does
-not have. The library hosts its own transparent activity to get one — no `MainActivity` changes
-required from consumers. See
+not have. The library registers its contracts with `ReactContext.registerForActivityResult`
+(React Native 0.89+), which binds them to the host `ReactActivity`'s registry. No `MainActivity`
+changes are required from consumers. See
 [../plans/activity-result-without-main-activity.md](../plans/activity-result-without-main-activity.md); it also
 documents the approach that looks obvious but crashes on Android 14+.

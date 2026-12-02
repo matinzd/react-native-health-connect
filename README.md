@@ -57,6 +57,10 @@ You also need to setup permissions in your `AndroidManifest.xml` file. For more 
 
 This package cannot be used in the [Expo Go](https://expo.io/client) app, but it can be used with custom managed apps.
 
+> [!NOTE]
+> 5.x requires an Expo SDK that uses React Native 0.89 or higher. No stable Expo SDK does yet
+> (SDK 58 uses React Native 0.88). Until one does, Expo apps must stay on 4.x.
+
 > **As of v4, the Expo integration ships inside `react-native-health-connect`.** There is no longer
 > a separate `expo-health-connect` package to install — see [Migrating from
 > `expo-health-connect`](#migrating-from-expo-health-connect).
