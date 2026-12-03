@@ -27,7 +27,10 @@ class RecordAdapterRegistryTest {
       .toSet()
 
     assertEquals(40, tsTypes.size)
-    assertEquals(tsTypes, recordAdaptersByType.keys)
+    // Every hand-written adapter has a JS type. A JS type without a hand-written adapter is
+    // allowed if the reflective fallback resolves it.
+    assertEquals(emptySet<String>(), recordAdaptersByType.keys - tsTypes)
+    assertEquals(emptySet<String>(), tsTypes.filter { resolveRecordAdapter(it) == null }.toSet())
   }
 
   @Test
