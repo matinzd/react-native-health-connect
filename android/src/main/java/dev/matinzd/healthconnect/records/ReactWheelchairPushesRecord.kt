@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactWheelchairPushesRecord : ReactHealthRecordImpl<WheelchairPushesRecord> {
+class ReactWheelchairPushesRecord : LegacyReactHealthRecordImpl<WheelchairPushesRecord> {
   private val aggregateMetrics = setOf(WheelchairPushesRecord.COUNT_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<WheelchairPushesRecord> {

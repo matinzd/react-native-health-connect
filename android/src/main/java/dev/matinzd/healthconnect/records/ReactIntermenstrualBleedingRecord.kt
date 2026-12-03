@@ -18,7 +18,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactIntermenstrualBleedingRecord : ReactHealthRecordImpl<IntermenstrualBleedingRecord> {
+class ReactIntermenstrualBleedingRecord : LegacyReactHealthRecordImpl<IntermenstrualBleedingRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<IntermenstrualBleedingRecord> {
     return records.toMapList().map { map ->
       IntermenstrualBleedingRecord(

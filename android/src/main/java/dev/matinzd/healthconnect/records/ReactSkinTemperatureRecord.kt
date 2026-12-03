@@ -22,7 +22,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactSkinTemperatureRecord : ReactHealthRecordImpl<SkinTemperatureRecord> {
+class ReactSkinTemperatureRecord : LegacyReactHealthRecordImpl<SkinTemperatureRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<SkinTemperatureRecord> {
     return records.toMapList().map {
       SkinTemperatureRecord(

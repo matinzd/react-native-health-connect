@@ -19,7 +19,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactMenstruationFlowRecord : ReactHealthRecordImpl<MenstruationFlowRecord> {
+class ReactMenstruationFlowRecord : LegacyReactHealthRecordImpl<MenstruationFlowRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<MenstruationFlowRecord> {
     return records.toMapList().map { map ->
       MenstruationFlowRecord(

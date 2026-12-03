@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactCyclingPedalingCadenceRecord : ReactHealthRecordImpl<CyclingPedalingCadenceRecord> {
+class ReactCyclingPedalingCadenceRecord : LegacyReactHealthRecordImpl<CyclingPedalingCadenceRecord> {
   private val aggregateMetrics = setOf(
     CyclingPedalingCadenceRecord.RPM_AVG,
     CyclingPedalingCadenceRecord.RPM_MAX,

@@ -19,7 +19,7 @@ import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
 class ReactHeartRateVariabilityRmssdRecord :
-  ReactHealthRecordImpl<HeartRateVariabilityRmssdRecord> {
+  LegacyReactHealthRecordImpl<HeartRateVariabilityRmssdRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<HeartRateVariabilityRmssdRecord> {
     return records.toMapList().map { map ->
       HeartRateVariabilityRmssdRecord(

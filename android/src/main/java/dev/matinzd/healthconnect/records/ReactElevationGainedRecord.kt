@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactElevationGainedRecord : ReactHealthRecordImpl<ElevationGainedRecord> {
+class ReactElevationGainedRecord : LegacyReactHealthRecordImpl<ElevationGainedRecord> {
   private val aggregateMetrics = setOf(ElevationGainedRecord.ELEVATION_GAINED_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<ElevationGainedRecord> {

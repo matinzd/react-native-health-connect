@@ -19,7 +19,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactCervicalMucusRecord : ReactHealthRecordImpl<CervicalMucusRecord> {
+class ReactCervicalMucusRecord : LegacyReactHealthRecordImpl<CervicalMucusRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<CervicalMucusRecord> {
     return records.toMapList().map {
       CervicalMucusRecord(

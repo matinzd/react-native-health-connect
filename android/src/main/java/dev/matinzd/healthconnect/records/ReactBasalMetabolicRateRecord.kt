@@ -24,7 +24,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactBasalMetabolicRateRecord : ReactHealthRecordImpl<BasalMetabolicRateRecord> {
+class ReactBasalMetabolicRateRecord : LegacyReactHealthRecordImpl<BasalMetabolicRateRecord> {
   private val aggregateMetrics = setOf(BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<BasalMetabolicRateRecord> {

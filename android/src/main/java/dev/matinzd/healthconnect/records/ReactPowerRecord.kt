@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactPowerRecord : ReactHealthRecordImpl<PowerRecord> {
+class ReactPowerRecord : LegacyReactHealthRecordImpl<PowerRecord> {
   private val aggregateMetrics = setOf(
     PowerRecord.POWER_AVG,
     PowerRecord.POWER_MAX,

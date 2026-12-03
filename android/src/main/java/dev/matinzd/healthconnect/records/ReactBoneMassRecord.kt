@@ -20,7 +20,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactBoneMassRecord : ReactHealthRecordImpl<BoneMassRecord> {
+class ReactBoneMassRecord : LegacyReactHealthRecordImpl<BoneMassRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<BoneMassRecord> {
     return records.toMapList().map {
       BoneMassRecord(

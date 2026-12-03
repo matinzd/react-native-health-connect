@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactRestingHeartRateRecord : ReactHealthRecordImpl<RestingHeartRateRecord> {
+class ReactRestingHeartRateRecord : LegacyReactHealthRecordImpl<RestingHeartRateRecord> {
   private val aggregateMetrics = setOf(
     RestingHeartRateRecord.BPM_AVG,
     RestingHeartRateRecord.BPM_MAX,

@@ -19,7 +19,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.zoneOffsetToJsMap
 import java.time.Instant
 
-class ReactOvulationTestRecord : ReactHealthRecordImpl<OvulationTestRecord> {
+class ReactOvulationTestRecord : LegacyReactHealthRecordImpl<OvulationTestRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<OvulationTestRecord> {
     return records.toMapList().map { map ->
       OvulationTestRecord(
