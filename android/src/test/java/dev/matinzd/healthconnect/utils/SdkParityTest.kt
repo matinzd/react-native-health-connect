@@ -388,8 +388,8 @@ class SdkParityTest {
       buildString {
         appendLine("SDK parity check failed. Report: ${out.absolutePath}")
         if (newGaps.isNotEmpty()) {
-          appendLine("New gaps. Fix them, or add these lines to ${baselineFile.path} with a reason:")
-          newGaps.forEach { appendLine(line(Entry(it.dimension, it.key, it.detail))) }
+          appendLine("New gaps. Fix them, or add these lines to ${baselineFile.path} and replace TODO with a reason:")
+          newGaps.forEach { appendLine(line(Entry(it.dimension, it.key, "TODO")) + ",  // ${it.detail}") }
         }
         if (stale.isNotEmpty()) {
           appendLine("Stale baseline entries (no longer a gap). Remove these lines from ${baselineFile.path}:")
