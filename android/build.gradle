@@ -61,13 +61,6 @@ android {
     sourceCompatibility JavaVersion.VERSION_1_8
     targetCompatibility JavaVersion.VERSION_1_8
   }
-
-  sourceSets {
-    main {
-      // Codegen output for NativeHealthConnectSpec
-      java.srcDirs += ["${project.buildDir}/generated/source/codegen/java"]
-    }
-  }
 }
 
 repositories {
@@ -78,19 +71,10 @@ repositories {
 def kotlin_version = getExtOrDefault("kotlinVersion")
 
 dependencies {
-  // For < 0.71, this will be from the local maven repo
-  // For > 0.71, this will be replaced by `com.facebook.react:react-android:$version` by react gradle plugin
-  //noinspection GradleDynamicVersion
-  implementation "com.facebook.react:react-native"
+  implementation "com.facebook.react:react-android"
   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
   implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
   implementation "androidx.health.connect:connect-client:1.1.0"
 
   testImplementation "junit:junit:4.13.2"
-}
-
-react {
-  jsRootDir = file("../src/")
-  libraryName = "HealthConnect"
-  codegenJavaPackageName = "dev.matinzd.healthconnect"
 }
