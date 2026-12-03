@@ -5,7 +5,7 @@ title: Get started
 
 ## Requirements
 
-Make sure you have React Native version 0.71 or higher **with the latest patch** installed to use v2 of React Native Health Connect.
+React Native 0.89 or higher is required. The library launches the Health Connect dialogs through `ReactContext.registerForActivityResult`, which React Native added in 0.89.
 
 - [Health Connect](https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata&hl=en&gl=US) needs to be installed on the user's device. Starting from Android 14 (Upside Down Cake), Health Connect is part of the Android Framework. Read more [here](https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started#step-1).
 - Health Connect API requires `minSdkVersion=26` (Android Oreo / 8.0).
@@ -21,6 +21,17 @@ Health Connect does not appear on the Home screen by default. To open Health Con
 Health Connect requires the user to have screen lock enabled with a PIN, pattern, or password so that the health data being stored within Health connect is protected from malicious parties while the device is locked. Please go to Settings > Security > Screen lock to set a screen lock.
 :::
 
+## Compatibility
+
+| react-native-health-connect | React Native | `MainActivity` setup |
+| --- | --- | --- |
+| 6.x | 0.89 or higher | None |
+| 5.x | 0.76 or higher (New Architecture only) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 4.x | 0.71 or higher (latest patch) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 2.x – 3.x | 0.71 or higher | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+
+If your app uses React Native 0.88 or lower, stay on 5.x. If it still uses the old architecture, stay on 4.x.
+
 ## Installation
 
 To install react-native-health-connect, use the following command:
@@ -29,81 +40,24 @@ To install react-native-health-connect, use the following command:
 npm install react-native-health-connect
 ```
 
-If you are using React Native CLI template, for version 2 onwards, please add the following code into your `MainActivity.kt` within the `onCreate` method:
+No `MainActivity` changes are required. The library launches the permission dialogs on your app's existing `ReactActivity`, with no extra activity or manifest entry.
 
-```diff
-package com.healthconnectexample
-
-+ import android.os.Bundle
-import com.facebook.react.ReactActivity
-import com.facebook.react.ReactActivityDelegate
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
-import com.facebook.react.defaults.DefaultReactActivityDelegate
-+ import dev.matinzd.healthconnect.permissions.HealthConnectPermissionDelegate
-
-class MainActivity : ReactActivity() {
-  /**
-   * Returns the name of the main component registered from JavaScript. This is used to schedule
-   * rendering of the component.
-   */
-  override fun getMainComponentName(): String = "HealthConnectExample"
-
-+ override fun onCreate(savedInstanceState: Bundle?) {
-+   super.onCreate(savedInstanceState)
-+   // In order to handle permission contract results, we need to set the permission delegate.
-+   HealthConnectPermissionDelegate.setPermissionDelegate(this)
-+ }
-
-  /**
-   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
-   */
-  override fun createReactActivityDelegate(): ReactActivityDelegate =
-    DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
-}
-
-```
-
-If you are using a Java based react native project, please add the following code into your `MainActivity.java` within the `onCreate` method:
-
-```diff
-package com.healthconnectexample
-
-+ import android.os.Bundle
-import com.facebook.react.ReactActivity
-import com.facebook.react.ReactActivityDelegate
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
-import com.facebook.react.defaults.DefaultReactActivityDelegate
-+ import dev.matinzd.healthconnect.permissions.HealthConnectPermissionDelegate
-
-class MainActivity : ReactActivity() {
-  /**
-   * Returns the name of the main component registered from JavaScript. This is used to schedule
-   * rendering of the component.
-   */
-  override fun getMainComponentName(): String = "HealthConnectExample"
-
-+ override fun onCreate(savedInstanceState: Bundle?) {
-+   super.onCreate(savedInstanceState)
-+   // In order to handle permission contract results, we need to set the permission delegate.
-+   HealthConnectPermissionDelegate.INSTANCE.setPermissionDelegate(this, "com.google.android.apps.healthdata");
-+ }
-
-  /**
-   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
-   */
-  override fun createReactActivityDelegate(): ReactActivityDelegate =
-    DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
-}
-
-```
+:::warning Breaking change in 6.0
+React Native 0.89 or higher is required. If you are upgrading from 5.x or lower, remove the
+`HealthConnectPermissionDelegate.setPermissionDelegate(this)` call from your `MainActivity`. It is
+deprecated and does nothing. If you cannot upgrade React Native yet, stay on 5.x.
+:::
 
 You also need to setup permissions in your `AndroidManifest.xml` file. For more information, check [here](https://matinzd.github.io/react-native-health-connect/docs/permissions).
 
 ## Expo installation
 
 This package cannot be used in the [Expo Go](https://expo.io/client) app, but it can be used with custom managed apps.
+
+:::note
+6.x requires an Expo SDK that uses React Native 0.89 or higher. No stable Expo SDK does yet
+(SDK 58 uses React Native 0.88). Until one does, Expo apps must stay on 5.x.
+:::
 
 :::note
 As of v4, the Expo integration ships **inside** `react-native-health-connect`. There is no longer a
@@ -142,10 +96,6 @@ Then add the [config plugin](https://docs.expo.io/guides/config-plugins/) to the
 }
 ```
 
-You do **not** need to touch `MainActivity` in an Expo project. The permission delegate shown in the
-React Native CLI section above is registered automatically by the Expo module bundled with this
-package.
-
 Then rebuild the native app:
 
 - Run `expo prebuild`
@@ -169,9 +119,9 @@ A complete working Expo app lives in [`example-expo/`](https://github.com/matinz
 2. In your `app.json` `plugins` array, replace `"expo-health-connect"` with `"react-native-health-connect"`.
 3. Re-run `npx expo prebuild --clean`.
 
-If you leave `expo-health-connect` installed, the Android build fails with a duplicate
-`expo.modules.healthconnect.HealthConnectPackage` class — both packages would contribute the same
-Kotlin class. Removing the old package resolves it.
+Leaving `expo-health-connect` installed is not supported: both packages apply a config plugin to
+the same manifest entries, and it still ships a native Expo module that this package no longer
+needs.
 
 ## Example
 
