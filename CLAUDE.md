@@ -13,7 +13,7 @@ many files to reconstruct.
 | Doc | When to read it |
 | --- | --- |
 | [.claude/docs/architecture.md](.claude/docs/architecture.md) | Any native change. Layering, the codegen spec, the record adapter pattern, error-code mapping. |
-| [.claude/docs/adding-a-record-type.md](.claude/docs/adding-a-record-type.md) | Adding or modifying a Health Connect record type — one Kotlin adapter and registry entry, plus three TS unions. |
+| [.claude/docs/adding-a-record-type.md](.claude/docs/adding-a-record-type.md) | Adding or modifying a Health Connect record type — the reflective fallback (TS types only), or one Kotlin adapter and registry entry plus three TS unions. |
 | [.claude/plans/activity-result-without-main-activity.md](.claude/plans/activity-result-without-main-activity.md) | Anything touching permissions or the exercise-route dialog. Includes the approach that looks correct but crashes on Android 14+. |
 | [.claude/docs/expo-and-linking.md](.claude/docs/expo-and-linking.md) | Touching `app.plugin.js`, `example-expo/`, or the CI linking jobs. |
 
