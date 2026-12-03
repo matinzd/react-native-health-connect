@@ -134,6 +134,12 @@ fun ReadableMap.getTimeRangeFilter(key: String? = null): TimeRangeFilter {
   }
 }
 
+/**
+ * Builds a [LocalDateTime] filter in the device time zone. Use it only for
+ * AggregateGroupByPeriodRequest, which requires it. Duration requests must use
+ * [getTimeRangeFilter]: with a local filter, Android 14+ returns bucket times
+ * shifted by the UTC offset.
+ */
 fun ReadableMap.getTimeRangeFilterLocal(key: String? = null): TimeRangeFilter {
   val timeRangeFilter = if (key != null) this.getMap(key)
     ?: throw Exception("Time range filter should be provided") else this
