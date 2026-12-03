@@ -20,8 +20,7 @@ import com.facebook.react.bridge.WritableNativeArray
 import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.InvalidRecordType
 import dev.matinzd.healthconnect.utils.convertReactRequestOptionsFromJS
-import dev.matinzd.healthconnect.utils.recordAdaptersBySdkClass
-import dev.matinzd.healthconnect.utils.recordAdaptersByType
+import dev.matinzd.healthconnect.utils.resolveRecordAdapter
 import kotlin.reflect.KClass
 
 /**
@@ -33,7 +32,7 @@ import kotlin.reflect.KClass
 class ReactHealthRecord {
   companion object {
     private fun adapterFor(recordType: String?): ReactHealthRecordImpl<Record> {
-      return (recordAdaptersByType[recordType] ?: throw InvalidRecordType()) as ReactHealthRecordImpl<Record>
+      return (resolveRecordAdapter(recordType) ?: throw InvalidRecordType()) as ReactHealthRecordImpl<Record>
     }
 
     fun getRecordByType(recordType: String): KClass<out Record> {
@@ -105,7 +104,7 @@ class ReactHealthRecord {
      */
     fun parseUpsertionChanges(changes: List<Change>): List<Map<String, Any?>> {
       return changes.filterIsInstance<UpsertionChange>().mapNotNull { change ->
-        val adapter = recordAdaptersBySdkClass[change.record::class] as ReactHealthRecordImpl<Record>?
+        val adapter = resolveRecordAdapter(change.record::class) as ReactHealthRecordImpl<Record>?
           ?: return@mapNotNull null
         mapOf("record" to adapter.parseRecord(change.record) + ("recordType" to adapter.recordType))
       }

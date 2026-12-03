@@ -52,7 +52,7 @@ fun convertJsToRecordTypeSet(readableArray: ReadableArray?): Set<KClass<out Reco
     return emptySet()
   }
 
-  return readableArray.toArrayList().mapNotNull { recordAdaptersByType[it.toString()]?.recordClass }.toSet()
+  return readableArray.toArrayList().mapNotNull { resolveRecordAdapter(it.toString())?.recordClass }.toSet()
 }
 
 fun ReadableArray.toMapList(): List<ReadableMap> {
@@ -290,6 +290,20 @@ val recordAdaptersByType: Map<String, ReactHealthRecordImpl<*>> = recordAdapters
 
 val recordAdaptersBySdkClass: Map<KClass<out Record>, ReactHealthRecordImpl<*>> =
   recordAdapters.associateBy { it.recordClass }
+
+/**
+ * The adapter for a JS record type: the hand-written one, else a [ReflectiveRecordAdapter] for
+ * the SDK class `androidx.health.connect.client.records.<type>Record`, else null.
+ */
+fun resolveRecordAdapter(recordType: String?): ReactHealthRecordImpl<*>? {
+  if (recordType == null) return null
+  return recordAdaptersByType[recordType] ?: ReflectiveRecordAdapter.forType(recordType)
+}
+
+/** The adapter for an SDK record class, with the same order as the type lookup. */
+fun resolveRecordAdapter(recordClass: KClass<out Record>): ReactHealthRecordImpl<*>? {
+  return recordAdaptersBySdkClass[recordClass] ?: ReflectiveRecordAdapter.forClass(recordClass.java)
+}
 
 fun massToJsMap(mass: Mass?): Map<String, Any?> {
   return mapOf(

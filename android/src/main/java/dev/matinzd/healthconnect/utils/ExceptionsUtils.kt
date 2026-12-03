@@ -21,6 +21,16 @@ class AggregationNotSupported : Exception("Aggregation is not supported for this
 class ActivityNotAvailable : Exception("No activity is currently available to launch the dialog")
 class RequestAlreadyInProgress : Exception("A similar request is already in progress")
 
+private fun fieldLabel(recordType: String, field: String) = if (field.isEmpty()) recordType else "$recordType.$field"
+
+/** A JS value that the reflective record adapter cannot convert to the SDK type. */
+class InvalidRecordField(recordType: String, field: String, reason: String) :
+  Exception("Invalid value for ${fieldLabel(recordType, field)}: $reason")
+
+/** A record type or field that the reflective record adapter cannot handle. */
+class UnsupportedRecordField(recordType: String, field: String, reason: String, cause: Throwable? = null) :
+  Exception("Unsupported field ${fieldLabel(recordType, field)}: $reason", cause)
+
 fun Promise.rejectWithException(exception: Exception) {
   val code = when (exception) {
     is SecurityException -> "PERMISSION_ERROR"
@@ -45,6 +55,8 @@ fun Promise.rejectWithException(exception: Exception) {
     is AggregationNotSupported -> "AGGREGATION_NOT_SUPPORTED"
     is ActivityNotAvailable -> "ACTIVITY_NOT_AVAILABLE"
     is RequestAlreadyInProgress -> "REQUEST_ALREADY_IN_PROGRESS"
+    is InvalidRecordField -> "INVALID_RECORD_FIELD"
+    is UnsupportedRecordField -> "UNSUPPORTED_RECORD_FIELD"
     else -> "UNKNOWN_ERROR"
   }
 
