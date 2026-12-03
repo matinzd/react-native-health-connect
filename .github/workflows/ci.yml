@@ -75,7 +75,7 @@ jobs:
 
       - name: Upload the SDK parity report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sdk-parity-report
           path: android/build/reports/sdk-parity.md
