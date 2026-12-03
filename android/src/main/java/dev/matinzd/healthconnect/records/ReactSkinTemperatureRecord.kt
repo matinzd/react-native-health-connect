@@ -1,28 +1,16 @@
 package dev.matinzd.healthconnect.records
 
-import androidx.health.connect.client.aggregate.AggregationResult
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.SkinTemperatureRecord
-import androidx.health.connect.client.request.AggregateGroupByDurationRequest
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
-import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.units.Temperature
 import androidx.health.connect.client.units.TemperatureDelta
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
-import com.facebook.react.bridge.WritableNativeArray
-import com.facebook.react.bridge.WritableNativeMap
-import dev.matinzd.healthconnect.utils.AggregationNotSupported
-import dev.matinzd.healthconnect.utils.InvalidTemperature
-import dev.matinzd.healthconnect.utils.convertMetadataFromJSMap
-import dev.matinzd.healthconnect.utils.convertMetadataToJSMap
-import dev.matinzd.healthconnect.utils.getSafeInt
-import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactSkinTemperatureRecord : LegacyReactHealthRecordImpl<SkinTemperatureRecord> {
+class ReactSkinTemperatureRecord : ReactHealthRecordImpl<SkinTemperatureRecord>(
+  "SkinTemperature", SkinTemperatureRecord::class
+) {
   override fun parseWriteRecord(records: ReadableArray): List<SkinTemperatureRecord> {
     return records.toMapList().map {
       SkinTemperatureRecord(
@@ -46,49 +34,22 @@ class ReactSkinTemperatureRecord : LegacyReactHealthRecordImpl<SkinTemperatureRe
     }
   }
 
-  override fun parseRecord(record: SkinTemperatureRecord): WritableNativeMap {
-    return WritableNativeMap().apply {
-      putString("startTime", record.startTime.toString())
-      putMap("startZoneOffset", zoneOffsetToJsMap(record.startZoneOffset))
-      putString("endTime", record.endTime.toString())
-      putMap("endZoneOffset", zoneOffsetToJsMap(record.endZoneOffset))
-      putMap("baseline", record.baseline?.let { temperatureToJsMap(it) })
-      putInt("measurementLocation", record.measurementLocation)
-      val array = WritableNativeArray().apply {
-        record.deltas.map {
-          val map = WritableNativeMap()
-          map.putString("time", it.time.toString())
-          map.putMap("delta", temperatureDeltaToJsMap(it.delta))
-          this.pushMap(map)
-        }
-      }
-      putArray("deltas", array)
-      putMap("metadata", convertMetadataToJSMap(record.metadata))
-    }
-  }
-
-  override fun getAggregateRequest(record: ReadableMap): AggregateRequest {
-    throw AggregationNotSupported()
-  }
-
-  override fun getAggregateGroupByDurationRequest(record: ReadableMap): AggregateGroupByDurationRequest {
-    throw AggregationNotSupported()
-  }
-
-  override fun getAggregateGroupByPeriodRequest(record: ReadableMap): AggregateGroupByPeriodRequest {
-    throw AggregationNotSupported()
-  }
-
-  override fun parseAggregationResult(record: AggregationResult): WritableNativeMap {
-    throw AggregationNotSupported()
-  }
-
-  override fun parseAggregationResultGroupedByDuration(record: List<AggregationResultGroupedByDuration>): WritableNativeArray {
-    throw AggregationNotSupported()
-  }
-
-  override fun parseAggregationResultGroupedByPeriod(record: List<AggregationResultGroupedByPeriod>): WritableNativeArray {
-    throw AggregationNotSupported()
+  override fun parseRecord(record: SkinTemperatureRecord): Map<String, Any?> {
+    return mapOf(
+      "startTime" to record.startTime.toString(),
+      "startZoneOffset" to zoneOffsetToJsMap(record.startZoneOffset),
+      "endTime" to record.endTime.toString(),
+      "endZoneOffset" to zoneOffsetToJsMap(record.endZoneOffset),
+      "baseline" to record.baseline?.let { temperatureToJsMap(it) },
+      "measurementLocation" to record.measurementLocation,
+      "deltas" to record.deltas.map {
+        mapOf(
+          "time" to it.time.toString(),
+          "delta" to temperatureDeltaToJsMap(it.delta),
+        )
+      },
+      "metadata" to convertMetadataToJSMap(record.metadata),
+    )
   }
 
   private fun getTemperatureFromJsMap(temperatureMap: ReadableMap?): Temperature {
@@ -104,11 +65,11 @@ class ReactSkinTemperatureRecord : LegacyReactHealthRecordImpl<SkinTemperatureRe
     }
   }
 
-  private fun temperatureToJsMap(temperature: Temperature): WritableNativeMap {
-    return WritableNativeMap().apply {
-      putDouble("inFahrenheit", temperature.inFahrenheit)
-      putDouble("inCelsius", temperature.inCelsius)
-    }
+  private fun temperatureToJsMap(temperature: Temperature): Map<String, Any?> {
+    return mapOf(
+      "inFahrenheit" to temperature.inFahrenheit,
+      "inCelsius" to temperature.inCelsius,
+    )
   }
 
   private fun getTemperatureDeltaFromJsMap(temperatureDeltaMap: ReadableMap?): TemperatureDelta {
@@ -124,10 +85,10 @@ class ReactSkinTemperatureRecord : LegacyReactHealthRecordImpl<SkinTemperatureRe
     }
   }
 
-  private fun temperatureDeltaToJsMap(temperatureDelta: TemperatureDelta): WritableNativeMap {
-    return WritableNativeMap().apply {
-      putDouble("inFahrenheit", temperatureDelta.inFahrenheit)
-      putDouble("inCelsius", temperatureDelta.inCelsius)
-    }
+  private fun temperatureDeltaToJsMap(temperatureDelta: TemperatureDelta): Map<String, Any?> {
+    return mapOf(
+      "inFahrenheit" to temperatureDelta.inFahrenheit,
+      "inCelsius" to temperatureDelta.inCelsius,
+    )
   }
 }
