@@ -25,11 +25,12 @@ Health Connect requires the user to have screen lock enabled with a PIN, pattern
 
 | react-native-health-connect | React Native | `MainActivity` setup |
 | --- | --- | --- |
-| 5.x | 0.89 or higher | None |
+| 6.x | 0.89 or higher | None |
+| 5.x | 0.76 or higher (New Architecture only) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
 | 4.x | 0.71 or higher (latest patch) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
 | 2.x – 3.x | 0.71 or higher | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
 
-If your app uses React Native 0.88 or lower, stay on 4.x.
+If your app uses React Native 0.88 or lower, stay on 5.x. If it still uses the old architecture, stay on 4.x.
 
 ## Installation
 
@@ -41,10 +42,10 @@ npm install react-native-health-connect
 
 No `MainActivity` changes are required. The library launches the permission dialogs on your app's existing `ReactActivity`, with no extra activity or manifest entry.
 
-:::warning Breaking change in 5.0
-React Native 0.89 or higher is required. If you are upgrading from 4.x, remove the
+:::warning Breaking change in 6.0
+React Native 0.89 or higher is required. If you are upgrading from 5.x or lower, remove the
 `HealthConnectPermissionDelegate.setPermissionDelegate(this)` call from your `MainActivity`. It is
-deprecated and does nothing. If you cannot upgrade React Native yet, stay on 4.x.
+deprecated and does nothing. If you cannot upgrade React Native yet, stay on 5.x.
 :::
 
 You also need to setup permissions in your `AndroidManifest.xml` file. For more information, check [here](https://matinzd.github.io/react-native-health-connect/docs/permissions).
@@ -54,8 +55,8 @@ You also need to setup permissions in your `AndroidManifest.xml` file. For more 
 This package cannot be used in the [Expo Go](https://expo.io/client) app, but it can be used with custom managed apps.
 
 :::note
-5.x requires an Expo SDK that uses React Native 0.89 or higher. No stable Expo SDK does yet
-(SDK 58 uses React Native 0.88). Until one does, Expo apps must stay on 4.x.
+6.x requires an Expo SDK that uses React Native 0.89 or higher. No stable Expo SDK does yet
+(SDK 58 uses React Native 0.88). Until one does, Expo apps must stay on 5.x.
 :::
 
 :::note

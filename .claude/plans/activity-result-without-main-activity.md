@@ -45,8 +45,8 @@ can register a contract at any time. The returned launcher binds to the host `Re
 own `ActivityResultRegistry` when an Activity resumes, and a `launch()` made before that is queued.
 This needs no consumer changes, no extra activity and no manifest entry.
 
-This makes the library require React Native 0.89 or higher (breaking change, 5.0.0). Apps on 0.88
-or lower stay on 4.x.
+This makes the library require React Native 0.89 or higher (breaking change, 6.0.0). Apps on 0.88
+or lower stay on 5.x.
 
 ### Files
 
@@ -77,7 +77,7 @@ or lower stay on 4.x.
 - `HealthConnectPermissionDelegate` is a `@Deprecated` no-op, kept so existing `MainActivity`
   code still compiles. Remove in a future major.
 - The `android-expo/` Expo module was removed. It existed only to register the delegate.
-- Removed in 5.0: the transparent `HealthConnectPermissionActivity` that an earlier version of
+- Removed in 6.0: the transparent `HealthConnectPermissionActivity` that an earlier version of
   this branch used. It worked, but it went against Google's single-activity guidance.
 
 ## Rejected alternatives
