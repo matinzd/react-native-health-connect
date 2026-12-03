@@ -192,6 +192,9 @@
     "name": "RNHealthConnectSpec",
     "type": "modules",
     "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "dev.matinzd.healthconnect"
+    },
     "ios": {}
   },
   "commitlint": {
