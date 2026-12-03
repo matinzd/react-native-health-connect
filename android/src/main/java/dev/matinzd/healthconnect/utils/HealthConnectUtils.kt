@@ -1,5 +1,3 @@
-@file:OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
-
 package dev.matinzd.healthconnect.utils
 
 import androidx.health.connect.client.records.*
@@ -244,9 +242,6 @@ fun convertDeviceToJSMap(device: Device?): Map<String, Any?>? {
 /**
  * The single registry of record adapters. The order is kept stable because
  * [dev.matinzd.healthconnect.permissions.PermissionUtils.mapPermissionResult] iterates it.
- *
- * TEMPORARY: entries wrapped in LegacyRecordAdapter are adapters not yet migrated to the
- * ReactHealthRecordImpl base class.
  */
 val recordAdapters: List<ReactHealthRecordImpl<*>> = listOf(
   ReactActiveCaloriesBurnedRecord(),

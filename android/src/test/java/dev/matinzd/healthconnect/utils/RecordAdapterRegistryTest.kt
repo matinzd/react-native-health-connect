@@ -1,19 +1,13 @@
 package dev.matinzd.healthconnect.utils
 
-import androidx.health.connect.client.records.BodyFatRecord
-import androidx.health.connect.client.records.ExerciseSessionRecord
-import androidx.health.connect.client.records.StepsRecord
-import dev.matinzd.healthconnect.records.ReactBodyFatRecord
-import dev.matinzd.healthconnect.records.ReactExerciseSessionRecord
 import dev.matinzd.healthconnect.records.ReactHealthRecord
-import dev.matinzd.healthconnect.records.ReactStepsRecord
 import dev.matinzd.healthconnect.records.assertAggregationNotSupported
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class RecordAdapterRegistryTest {
   @Test
@@ -24,19 +18,27 @@ class RecordAdapterRegistryTest {
   }
 
   @Test
-  fun migratedAdaptersResolveByTypeAndSdkClass() {
-    val cases = listOf(
-      Triple("Steps", StepsRecord::class, ReactStepsRecord::class),
-      Triple("BodyFat", BodyFatRecord::class, ReactBodyFatRecord::class),
-      Triple("ExerciseSession", ExerciseSessionRecord::class, ReactExerciseSessionRecord::class),
-    )
+  fun everyJsRecordTypeHasAnAdapter() {
+    // The `recordType` literals of the HealthConnectRecord union, from which the JS RecordType
+    // union derives. Gradle runs unit tests from the android/ module directory.
+    val tsTypes = Regex("""recordType: '(\w+)';""")
+      .findAll(File("../src/types/records.types.ts").readText())
+      .map { it.groupValues[1] }
+      .toSet()
 
-    for ((type, sdkClass, adapterClass) in cases) {
-      val byType = recordAdaptersByType[type]!!
-      assertTrue(adapterClass.isInstance(byType))
-      assertEquals(sdkClass, byType.recordClass)
-      assertSame(byType, recordAdaptersBySdkClass[sdkClass])
-      assertEquals(sdkClass, ReactHealthRecord.getRecordByType(type))
+    assertEquals(40, tsTypes.size)
+    assertEquals(tsTypes, recordAdaptersByType.keys)
+  }
+
+  @Test
+  fun everyAdapterResolvesByTypeAndSdkClass() {
+    for (adapter in recordAdapters) {
+      val type = adapter.recordType
+      assertEquals("React${type}Record", adapter::class.simpleName)
+      assertEquals("${type}Record", adapter.recordClass.simpleName)
+      assertSame(adapter, recordAdaptersByType[type])
+      assertSame(adapter, recordAdaptersBySdkClass[adapter.recordClass])
+      assertEquals(adapter.recordClass, ReactHealthRecord.getRecordByType(type))
     }
   }
 

@@ -1,9 +1,10 @@
 # Adding or changing a record type
 
-The work is spread across parallel registries on both sides of the bridge. Missing one fails at
-runtime, not at compile time.
+The work is one Kotlin adapter plus the TS unions. The TS unions are not checked at compile time
+against the Kotlin side, but `RecordAdapterRegistryTest` fails if a `recordType` in
+`src/types/records.types.ts` has no adapter, or the reverse.
 
-Using `StepsCadence` as the reference implementation:
+Using `Steps` as the reference implementation:
 
 ## Kotlin
 
@@ -14,7 +15,12 @@ Using `StepsCadence` as the reference implementation:
    `ReactStepsRecord` and `ReactBodyFatRecord` show both cases.
 2. Add one instance to `recordAdapters` in `utils/HealthConnectUtils.kt`. Type and SDK-class
    lookups derive from it.
-3. Add a JVM test under `android/src/test` (see `ReactStepsRecordTest`).
+3. Add JVM tests under `android/src/test/.../records`: a write-parse test and a whole-map
+   `parseRecord` test, plus `assertAggregateRequests` and a `parseAggregationResult` test if
+   aggregable. Tests are grouped by family (`ActivityRecordsTest`, `VitalsRecordsTest`, ...).
+   Shared fixtures and helpers (`writeOne`, `testMetadata`, `emptyAggregationResult`, zero unit
+   maps) are in `TestFixtures.kt`. In `RecordAdapterRegistryTest`, update the adapter count, and
+   the non-aggregable list if the type does not aggregate.
 
 ## TypeScript
 
