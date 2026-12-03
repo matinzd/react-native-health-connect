@@ -7,6 +7,7 @@ import dev.matinzd.healthconnect.records.ReactBodyFatRecord
 import dev.matinzd.healthconnect.records.ReactExerciseSessionRecord
 import dev.matinzd.healthconnect.records.ReactHealthRecord
 import dev.matinzd.healthconnect.records.ReactStepsRecord
+import dev.matinzd.healthconnect.records.assertAggregationNotSupported
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -37,6 +38,19 @@ class RecordAdapterRegistryTest {
       assertSame(byType, recordAdaptersBySdkClass[sdkClass])
       assertEquals(sdkClass, ReactHealthRecord.getRecordByType(type))
     }
+  }
+
+  @Test
+  fun nonAggregableAdaptersThrowAggregationNotSupported() {
+    val nonAggregable = setOf(
+      "BasalBodyTemperature", "BloodGlucose", "BodyFat", "BodyTemperature", "BodyWaterMass", "BoneMass",
+      "CervicalMucus", "HeartRateVariabilityRmssd", "IntermenstrualBleeding", "LeanBodyMass",
+      "MenstruationFlow", "MenstruationPeriod", "MindfulnessSession", "OvulationTest", "OxygenSaturation",
+      "RespiratoryRate", "SexualActivity", "SkinTemperature", "Vo2Max",
+    )
+
+    assertEquals(nonAggregable, recordAdapters.filter { it.aggregateMetrics.isEmpty() }.map { it.recordType }.toSet())
+    nonAggregable.forEach { assertAggregationNotSupported(recordAdaptersByType.getValue(it)) }
   }
 
   @Test

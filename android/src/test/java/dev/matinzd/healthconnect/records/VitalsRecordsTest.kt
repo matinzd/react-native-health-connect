@@ -1,14 +1,18 @@
 package dev.matinzd.healthconnect.records
 
 import androidx.health.connect.client.records.BloodGlucoseRecord
+import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.MealType
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.RespiratoryRateRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.units.BloodGlucose
 import androidx.health.connect.client.units.Percentage
+import androidx.health.connect.client.units.Pressure
 import androidx.health.connect.client.units.Temperature
 import androidx.health.connect.client.units.TemperatureDelta
 import com.facebook.react.bridge.JavaOnlyArray
@@ -225,6 +229,145 @@ class VitalsRecordsTest {
         "metadata" to expectedMetadataMap,
       ),
       adapter.parseRecord(Vo2MaxRecord(testTime, testZoneOffset, testMetadata, 45.0, method)),
+    )
+  }
+
+  @Test
+  fun bloodPressure() {
+    val adapter = ReactBloodPressureRecord()
+    val position = BloodPressureRecord.BODY_POSITION_SITTING_DOWN
+    val location = BloodPressureRecord.MEASUREMENT_LOCATION_LEFT_UPPER_ARM
+
+    assertEquals(
+      BloodPressureRecord(
+        time = testTime,
+        zoneOffset = null,
+        metadata = defaultWriteMetadata,
+        systolic = Pressure.millimetersOfMercury(120.0),
+        diastolic = Pressure.millimetersOfMercury(80.0),
+        bodyPosition = position,
+        measurementLocation = location,
+      ),
+      adapter.writeOne(
+        "time", testTime.toString(),
+        "systolic", JavaOnlyMap.of("value", 120.0, "unit", "millimetersOfMercury"),
+        "diastolic", JavaOnlyMap.of("value", 80.0, "unit", "millimetersOfMercury"),
+        "bodyPosition", position,
+        "measurementLocation", location,
+      ),
+    )
+    assertEquals(
+      mapOf(
+        "time" to testTime.toString(),
+        "zoneOffset" to testZoneOffsetMap,
+        "measurementLocation" to location,
+        "bodyPosition" to position,
+        "systolic" to mapOf("inMillimetersOfMercury" to 120.0),
+        "diastolic" to mapOf("inMillimetersOfMercury" to 80.0),
+        "metadata" to expectedMetadataMap,
+      ),
+      adapter.parseRecord(
+        BloodPressureRecord(
+          time = testTime,
+          zoneOffset = testZoneOffset,
+          metadata = testMetadata,
+          systolic = Pressure.millimetersOfMercury(120.0),
+          diastolic = Pressure.millimetersOfMercury(80.0),
+          bodyPosition = position,
+          measurementLocation = location,
+        )
+      ),
+    )
+    assertAggregateRequests(
+      adapter,
+      setOf(
+        BloodPressureRecord.SYSTOLIC_AVG,
+        BloodPressureRecord.SYSTOLIC_MIN,
+        BloodPressureRecord.SYSTOLIC_MAX,
+        BloodPressureRecord.DIASTOLIC_AVG,
+        BloodPressureRecord.DIASTOLIC_MIN,
+        BloodPressureRecord.DIASTOLIC_MAX,
+      ),
+    )
+    // SYSTOLIC_MAX is requested but not in the result.
+    val zeroPressure = mapOf("inMillimetersOfMercury" to 0.0)
+    assertEquals(
+      mapOf(
+        "SYSTOLIC_AVG" to zeroPressure,
+        "SYSTOLIC_MIN" to zeroPressure,
+        "DIASTOLIC_AVG" to zeroPressure,
+        "DIASTOLIC_MIN" to zeroPressure,
+        "DIASTOLIC_MAX" to zeroPressure,
+        "dataOrigins" to testDataOrigins,
+      ),
+      adapter.parseAggregationResult(emptyAggregationResult),
+    )
+  }
+
+  @Test
+  fun heartRate() {
+    val adapter = ReactHeartRateRecord()
+    val sample = HeartRateRecord.Sample(testTime.plusSeconds(60), 72)
+
+    assertEquals(
+      HeartRateRecord(testTime, null, testEndTime, null, listOf(sample), defaultWriteMetadata),
+      adapter.writeOne(
+        "startTime", testTime.toString(),
+        "endTime", testEndTime.toString(),
+        "samples", JavaOnlyArray.of(JavaOnlyMap.of("time", testTime.plusSeconds(60).toString(), "beatsPerMinute", 72.0)),
+      ),
+    )
+    assertEquals(
+      mapOf(
+        "startTime" to testTime.toString(),
+        "endTime" to testEndTime.toString(),
+        "startZoneOffset" to testZoneOffsetMap,
+        "endZoneOffset" to null,
+        "samples" to listOf(mapOf("time" to testTime.plusSeconds(60).toString(), "beatsPerMinute" to 72.0)),
+        "metadata" to expectedMetadataMap,
+      ),
+      adapter.parseRecord(HeartRateRecord(testTime, testZoneOffset, testEndTime, null, listOf(sample), testMetadata)),
+    )
+    assertAggregateRequests(
+      adapter,
+      setOf(HeartRateRecord.BPM_AVG, HeartRateRecord.BPM_MAX, HeartRateRecord.BPM_MIN, HeartRateRecord.MEASUREMENTS_COUNT),
+    )
+    assertEquals(
+      mapOf(
+        "BPM_AVG" to 0.0,
+        "BPM_MAX" to 0.0,
+        "BPM_MIN" to 0.0,
+        "MEASUREMENTS_COUNT" to 0.0,
+        "dataOrigins" to testDataOrigins,
+      ),
+      adapter.parseAggregationResult(emptyAggregationResult),
+    )
+  }
+
+  @Test
+  fun restingHeartRate() {
+    val adapter = ReactRestingHeartRateRecord()
+
+    assertEquals(
+      RestingHeartRateRecord(testTime, null, 58, defaultWriteMetadata),
+      adapter.writeOne("time", testTime.toString(), "beatsPerMinute", 58.0),
+    )
+    assertEquals(
+      mapOf(
+        "time" to testTime.toString(),
+        "zoneOffset" to testZoneOffsetMap,
+        "beatsPerMinute" to 58.0,
+        "metadata" to expectedMetadataMap,
+      ),
+      adapter.parseRecord(RestingHeartRateRecord(testTime, testZoneOffset, 58, testMetadata)),
+    )
+    assertAggregateRequests(
+      adapter,
+      setOf(RestingHeartRateRecord.BPM_AVG, RestingHeartRateRecord.BPM_MAX, RestingHeartRateRecord.BPM_MIN),
+    )
+    assertEquals(
+      mapOf("BPM_AVG" to 0.0, "BPM_MAX" to 0.0, "BPM_MIN" to 0.0, "dataOrigins" to testDataOrigins),
+      adapter.parseAggregationResult(emptyAggregationResult),
     )
   }
 }
