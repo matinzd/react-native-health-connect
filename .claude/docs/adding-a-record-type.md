@@ -15,8 +15,9 @@ a new SDK type that way you still need:
    manifest (the Expo config plugin does not add record permissions; Expo apps list them in
    `android.permissions`).
 
-Run `SdkRecordCoverageReportTest` after a bump. It prints the SDK record classes that have no
-hand-written adapter, and SDK properties that the TS interfaces do not declare.
+After a bump, `SdkParityTest` fails on every new SDK record type, field, metric, permission or
+constant that the library does not cover. See
+[architecture.md](architecture.md#sdk-parity-check).
 
 Write a hand-written adapter instead when:
 
@@ -67,6 +68,8 @@ exist in `utils/HealthConnectUtils.kt`; the corresponding `Invalid*` exceptions 
 
 ## Verify
 
-`yarn typecheck` catches the TS side. Run the JVM tests with
+`yarn typecheck` catches the TS side. After any TS type change, run `yarn parity:ts` and commit
+`android/sdk-parity/ts-api.json`. If the change closes a parity gap, remove its line from
+`android/sdk-parity/baseline.json` (the test tells you which). Run the JVM tests with
 `cd example/android && ./gradlew :react-native-health-connect:testDebugUnitTest`, then exercise
 the type through the example app (insert → read → aggregate → `getChanges`).

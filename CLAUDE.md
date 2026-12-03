@@ -12,7 +12,7 @@ many files to reconstruct.
 
 | Doc | When to read it |
 | --- | --- |
-| [.claude/docs/architecture.md](.claude/docs/architecture.md) | Any native change. Layering, the codegen spec, the record adapter pattern, error-code mapping. |
+| [.claude/docs/architecture.md](.claude/docs/architecture.md) | Any native change. Layering, the codegen spec, the record adapter pattern, the SDK parity check and its baseline, error-code mapping. |
 | [.claude/docs/adding-a-record-type.md](.claude/docs/adding-a-record-type.md) | Adding or modifying a Health Connect record type — the reflective fallback (TS types only), or one Kotlin adapter and registry entry plus three TS unions. |
 | [.claude/plans/activity-result-without-main-activity.md](.claude/plans/activity-result-without-main-activity.md) | Anything touching permissions or the exercise-route dialog. Includes the approach that looks correct but crashes on Android 14+. |
 | [.claude/docs/expo-and-linking.md](.claude/docs/expo-and-linking.md) | Touching `app.plugin.js`, `example-expo/`, or the CI linking jobs. |
@@ -26,6 +26,7 @@ yarn typecheck              # tsc --noEmit
 yarn test                   # jest
 yarn test -t "<name>"       # single test by name
 yarn prepack                # build the package with react-native-builder-bob
+yarn parity:ts              # regenerate android/sdk-parity/ts-api.json after TS type changes
 
 yarn example start          # Metro
 yarn example android        # bare example
