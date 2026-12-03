@@ -22,6 +22,8 @@ import {
 } from '../components/ui';
 import { RECORD_TYPES, lastDays, makeSample } from '../samples/records';
 
+const SKIPPED = 'SKIPPED';
+
 // A record type name the library does not know. Casts are on purpose here.
 const UNKNOWN = 'Unicorn' as RecordType;
 
@@ -63,8 +65,10 @@ const CASES: Case[] = [
       const target = RECORD_TYPES.find((t) => !readable.has(t));
       if (!target) {
         throw Object.assign(
-          new Error('Every read permission is granted. Nothing to test.'),
-          { code: 'ALL_GRANTED' }
+          new Error(
+            'Every read permission is granted, so this case is skipped. Revoke one in Health Connect settings to test it.'
+          ),
+          { code: SKIPPED }
         );
       }
       return readRecords(target, { timeRangeFilter: lastDays(1) });
@@ -101,8 +105,9 @@ const CASES: Case[] = [
   {
     id: 'unknown-id',
     title: 'Read by an id that does not exist',
-    explain: 'readRecord for Steps with a random id.',
-    expected: 'ARGUMENT_VALIDATION_ERROR',
+    explain:
+      'readRecord for Steps with a random id. connect-client throws RemoteException("No records").',
+    expected: 'UNDERLYING_ERROR',
     run: () => readRecord('Steps', '00000000-0000-0000-0000-000000000000'),
   },
   {
@@ -130,7 +135,10 @@ export function ErrorsScreen() {
     for (const c of CASES) await runCase(c);
   };
 
-  const ran = CASES.filter((c) => results[c.id]);
+  // A skipped case (nothing to test on this device) does not count.
+  const ran = CASES.filter(
+    (c) => results[c.id] && codeOf(results[c.id]) !== SKIPPED
+  );
   const matched = ran.filter((c) => codeOf(results[c.id]) === c.expected);
 
   return (
@@ -157,6 +165,7 @@ export function ErrorsScreen() {
       {CASES.map((c) => {
         const outcome = results[c.id];
         const match = outcome && codeOf(outcome) === c.expected;
+        const skipped = codeOf(outcome) === SKIPPED;
         return (
           <Card key={c.id} title={c.title}>
             <Body muted>{c.explain}</Body>
@@ -171,10 +180,12 @@ export function ErrorsScreen() {
               />
               <Pill
                 testID={`error-match-${c.id}`}
-                status={!outcome ? 'idle' : match ? 'pass' : 'fail'}
+                status={!outcome || skipped ? 'idle' : match ? 'pass' : 'fail'}
                 label={
                   !outcome
                     ? `Expects ${c.expected}`
+                    : skipped
+                    ? 'Skipped'
                     : match
                     ? `Got ${c.expected}`
                     : `Expected ${c.expected}`

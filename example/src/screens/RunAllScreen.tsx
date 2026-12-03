@@ -221,6 +221,6 @@ const styles = StyleSheet.create({
   name: { flex: 1, paddingRight: space.xs },
   nameText: { fontWeight: '600' },
   error: { fontSize: 11, lineHeight: 15, marginTop: 2 },
-  cell: { width: 26, textAlign: 'center' },
+  cell: { width: 22, textAlign: 'center' },
   ms: { width: 40, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });
