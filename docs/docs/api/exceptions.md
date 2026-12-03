@@ -21,4 +21,6 @@ The SDK throws exceptions for operations when an issue is encountered and you sh
 - `INVALID_BLOOD_PRESSURE` - This exception is thrown when an invalid blood pressure value is passed to a method.
 - `INVALID_MASS` - This exception is thrown when an invalid mass value is passed to a method.
 - `AGGREGATION_NOT_SUPPORTED` - This exception is thrown for some records that does not support aggregation metrics.
+- `INVALID_RECORD_FIELD` - This exception is thrown when a record type without a dedicated adapter gets a missing or invalid field value. The message names the record type and field.
+- `UNSUPPORTED_RECORD_FIELD` - This exception is thrown when a record type without a dedicated adapter has a field that the library cannot convert. The message names the record type and field.
 - `UNKNOWN_ERROR` - This exception is thrown when the SDK encounters an error that is not covered by any other specific exception.
