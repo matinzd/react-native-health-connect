@@ -11,11 +11,13 @@ import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import { RecordsScreen } from './screens/RecordsScreen';
 import { StatusScreen } from './screens/StatusScreen';
 import { space, type, useColors } from './theme';
 
 const TABS = [
   { key: 'status', label: 'Status', Screen: StatusScreen },
+  { key: 'records', label: 'Records', Screen: RecordsScreen },
 ] as const;
 
 type TabKey = (typeof TABS)[number]['key'];
