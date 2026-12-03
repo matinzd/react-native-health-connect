@@ -240,4 +240,6 @@ export interface AggregationGroupResult<T extends AggregateResultRecordType> {
   result: AggregateResult<T>;
   startTime: string;
   endTime: string;
+  /** Set on aggregateGroupByDuration buckets only. */
+  zoneOffset?: string;
 }
