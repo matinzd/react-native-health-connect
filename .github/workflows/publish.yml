@@ -34,11 +34,6 @@ jobs:
       - name: Release Please
         id: release
         uses: googleapis/release-please-action@v5
-        with:
-          # GITHUB_TOKEN works, but PRs it opens do not trigger CI. Set the
-          # RELEASE_PLEASE_TOKEN secret (PAT or GitHub App token) to get CI runs on
-          # the release PR.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Checkout
         uses: actions/checkout@v7
