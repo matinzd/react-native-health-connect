@@ -15,7 +15,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactBloodPressureRecord : ReactHealthRecordImpl<BloodPressureRecord> {
+class ReactBloodPressureRecord : LegacyReactHealthRecordImpl<BloodPressureRecord> {
   private val aggregateMetrics = setOf(
     BloodPressureRecord.SYSTOLIC_AVG,
     BloodPressureRecord.SYSTOLIC_MIN,

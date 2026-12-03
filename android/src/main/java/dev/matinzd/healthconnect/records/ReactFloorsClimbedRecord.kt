@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactFloorsClimbedRecord : ReactHealthRecordImpl<FloorsClimbedRecord> {
+class ReactFloorsClimbedRecord : LegacyReactHealthRecordImpl<FloorsClimbedRecord> {
   private val aggregateMetrics = setOf(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<FloorsClimbedRecord> {

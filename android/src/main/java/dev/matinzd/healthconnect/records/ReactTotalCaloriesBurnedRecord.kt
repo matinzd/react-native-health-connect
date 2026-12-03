@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactTotalCaloriesBurnedRecord : ReactHealthRecordImpl<TotalCaloriesBurnedRecord> {
+class ReactTotalCaloriesBurnedRecord : LegacyReactHealthRecordImpl<TotalCaloriesBurnedRecord> {
   private val aggregateMetrics = setOf(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<TotalCaloriesBurnedRecord> {

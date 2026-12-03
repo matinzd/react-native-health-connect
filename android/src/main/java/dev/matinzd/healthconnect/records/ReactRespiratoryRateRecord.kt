@@ -18,7 +18,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.zoneOffsetToJsMap
 import java.time.Instant
 
-class ReactRespiratoryRateRecord : ReactHealthRecordImpl<RespiratoryRateRecord> {
+class ReactRespiratoryRateRecord : LegacyReactHealthRecordImpl<RespiratoryRateRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<RespiratoryRateRecord> {
     return records.toMapList().map { map ->
       RespiratoryRateRecord(

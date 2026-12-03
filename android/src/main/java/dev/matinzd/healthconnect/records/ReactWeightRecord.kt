@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactWeightRecord : ReactHealthRecordImpl<WeightRecord> {
+class ReactWeightRecord : LegacyReactHealthRecordImpl<WeightRecord> {
   private val aggregateMetrics = setOf(
     WeightRecord.WEIGHT_AVG,
     WeightRecord.WEIGHT_MAX,

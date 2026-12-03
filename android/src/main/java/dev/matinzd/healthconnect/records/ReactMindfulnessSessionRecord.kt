@@ -16,7 +16,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactMindfulnessSessionRecord : ReactHealthRecordImpl<MindfulnessSessionRecord> {
+class ReactMindfulnessSessionRecord : LegacyReactHealthRecordImpl<MindfulnessSessionRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<MindfulnessSessionRecord> {
     return records.toMapList().map {
       MindfulnessSessionRecord(

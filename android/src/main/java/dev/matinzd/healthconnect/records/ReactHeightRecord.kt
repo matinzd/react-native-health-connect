@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactHeightRecord : ReactHealthRecordImpl<HeightRecord> {
+class ReactHeightRecord : LegacyReactHealthRecordImpl<HeightRecord> {
   private val aggregateMetrics = setOf(
     HeightRecord.HEIGHT_AVG,
     HeightRecord.HEIGHT_MAX,

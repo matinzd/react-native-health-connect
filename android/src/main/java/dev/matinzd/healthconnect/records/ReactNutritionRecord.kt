@@ -15,7 +15,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactNutritionRecord : ReactHealthRecordImpl<NutritionRecord> {
+class ReactNutritionRecord : LegacyReactHealthRecordImpl<NutritionRecord> {
   private val aggregateMetrics = setOf(
     NutritionRecord.BIOTIN_TOTAL,
     NutritionRecord.CAFFEINE_TOTAL,

@@ -24,7 +24,7 @@ import dev.matinzd.healthconnect.utils.mapJsPeriodToPeriod
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactActiveCaloriesBurnedRecord : ReactHealthRecordImpl<ActiveCaloriesBurnedRecord> {
+class ReactActiveCaloriesBurnedRecord : LegacyReactHealthRecordImpl<ActiveCaloriesBurnedRecord> {
   private val aggregateMetrics = setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<ActiveCaloriesBurnedRecord> {

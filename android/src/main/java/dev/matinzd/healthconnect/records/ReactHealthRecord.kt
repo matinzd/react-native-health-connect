@@ -11,52 +11,40 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.response.InsertRecordsResponse
 import androidx.health.connect.client.response.ReadRecordResponse
 import androidx.health.connect.client.response.ReadRecordsResponse
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableNativeArray
 import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.InvalidRecordType
 import dev.matinzd.healthconnect.utils.convertReactRequestOptionsFromJS
-import dev.matinzd.healthconnect.utils.healthConnectClassToReactClassMap
-import dev.matinzd.healthconnect.utils.reactClassToReactTypeMap
-import dev.matinzd.healthconnect.utils.reactRecordTypeToClassMap
-import dev.matinzd.healthconnect.utils.reactRecordTypeToReactClassMap
+import dev.matinzd.healthconnect.utils.recordAdaptersBySdkClass
+import dev.matinzd.healthconnect.utils.recordAdaptersByType
 import kotlin.reflect.KClass
 
+/**
+ * Dispatches to the adapter for a record type, and converts the adapter's plain Kotlin
+ * results to native React Native values. This is the only place where read results are
+ * converted.
+ */
+@Suppress("UNCHECKED_CAST")
 class ReactHealthRecord {
   companion object {
-    private fun <T : Record> createReactHealthRecordInstance(recordType: String?): ReactHealthRecordImpl<T> {
-      if (!reactRecordTypeToReactClassMap.containsKey(recordType)) {
-        throw InvalidRecordType()
-      }
-
-      val reactClass = reactRecordTypeToReactClassMap[recordType]
-      return reactClass?.newInstance() as ReactHealthRecordImpl<T>
+    private fun adapterFor(recordType: String?): ReactHealthRecordImpl<Record> {
+      return (recordAdaptersByType[recordType] ?: throw InvalidRecordType()) as ReactHealthRecordImpl<Record>
     }
 
-    private fun <T : Record> createReactHealthRecordInstance(recordClass: Class<out Record>): ReactHealthRecordImpl<T> {
-      if (!healthConnectClassToReactClassMap.containsKey(recordClass)) {
-        throw InvalidRecordType()
-      }
-
-      val reactClass = healthConnectClassToReactClassMap[recordClass]
-      return reactClass?.newInstance() as ReactHealthRecordImpl<T>
+    private fun adapterFor(record: Record): ReactHealthRecordImpl<Record> {
+      return (recordAdaptersBySdkClass[record::class] ?: throw InvalidRecordType()) as ReactHealthRecordImpl<Record>
     }
 
     fun getRecordByType(recordType: String): KClass<out Record> {
-      if (!reactRecordTypeToClassMap.containsKey(recordType)) {
-        throw InvalidRecordType()
-      }
-
-      return reactRecordTypeToClassMap[recordType]!!
+      return adapterFor(recordType).recordClass
     }
 
     fun parseWriteRecords(reactRecords: ReadableArray): List<Record> {
       val recordType = reactRecords.getMap(0)?.getString("recordType")
-
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-
-      return recordClass.parseWriteRecord(reactRecords)
+      return adapterFor(recordType).parseWriteRecord(reactRecords)
     }
 
     fun parseWriteResponse(response: InsertRecordsResponse?): WritableNativeArray {
@@ -70,71 +58,54 @@ class ReactHealthRecord {
     }
 
     fun getAggregateRequest(recordType: String, reactRequest: ReadableMap): AggregateRequest {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-
-      return recordClass.getAggregateRequest(reactRequest)
+      return adapterFor(recordType).getAggregateRequest(reactRequest)
     }
 
     fun getAggregateGroupByPeriodRequest(recordType: String, reactRequest: ReadableMap): AggregateGroupByPeriodRequest {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-
-      return recordClass.getAggregateGroupByPeriodRequest(reactRequest)
+      return adapterFor(recordType).getAggregateGroupByPeriodRequest(reactRequest)
     }
 
     fun getAggregateGroupByDurationRequest(recordType: String, reactRequest: ReadableMap): AggregateGroupByDurationRequest {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-
-      return recordClass.getAggregateGroupByDurationRequest(reactRequest)
+      return adapterFor(recordType).getAggregateGroupByDurationRequest(reactRequest)
     }
 
     fun parseAggregationResult(recordType: String, result: AggregationResult): WritableNativeMap {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-
-      return recordClass.parseAggregationResult(result)
+      return Arguments.makeNativeMap(adapterFor(recordType).parseAggregationResult(result))
     }
 
     fun parseAggregationResultGroupedByDuration(recordType: String, result: List<AggregationResultGroupedByDuration>): WritableNativeArray {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-
-      return recordClass.parseAggregationResultGroupedByDuration(result)
+      return Arguments.makeNativeArray(adapterFor(recordType).parseAggregationResultGroupedByDuration(result))
     }
 
     fun parseAggregationResultGroupedByPeriod(recordType: String, result: List<AggregationResultGroupedByPeriod>): WritableNativeArray {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-
-      return recordClass.parseAggregationResultGroupedByPeriod(result)
+      return Arguments.makeNativeArray(adapterFor(recordType).parseAggregationResultGroupedByPeriod(result))
     }
 
     fun parseRecords(
       recordType: String,
       response: ReadRecordsResponse<out Record>
     ): WritableNativeMap {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-      return WritableNativeMap().apply {
-        putString("pageToken", response.pageToken)
-        putArray("records", WritableNativeArray().apply {
-          for (record in response.records) {
-            pushMap(recordClass.parseRecord(record))
-          }
-        })
-      }
+      val adapter = adapterFor(recordType)
+      return Arguments.makeNativeMap(
+        mapOf(
+          "pageToken" to response.pageToken,
+          "records" to response.records.map { adapter.parseRecord(it) },
+        )
+      )
     }
 
     fun parseRecord(
       recordType: String,
       response: ReadRecordResponse<out Record>
     ): WritableNativeMap {
-      val recordClass = createReactHealthRecordInstance<Record>(recordType)
-      return recordClass.parseRecord(response.record)
+      return Arguments.makeNativeMap(adapterFor(recordType).parseRecord(response.record))
     }
 
     fun parseRecord(
       record: Record
     ): WritableNativeMap {
-      val reactRecordClass = createReactHealthRecordInstance<Record>(record.javaClass)
-      val reactRecord = reactRecordClass.parseRecord(record)
-      reactRecord.putString("recordType", reactClassToReactTypeMap[reactRecordClass.javaClass])
-      return reactRecord
+      val adapter = adapterFor(record)
+      return Arguments.makeNativeMap(adapter.parseRecord(record) + ("recordType" to adapter.recordType))
     }
   }
 }

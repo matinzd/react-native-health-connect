@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactHydrationRecord : ReactHealthRecordImpl<HydrationRecord> {
+class ReactHydrationRecord : LegacyReactHealthRecordImpl<HydrationRecord> {
   private val aggregateMetrics = setOf(HydrationRecord.VOLUME_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<HydrationRecord> {

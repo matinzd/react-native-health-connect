@@ -22,7 +22,7 @@ import dev.matinzd.healthconnect.utils.toMapList
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactBloodGlucoseRecord : ReactHealthRecordImpl<BloodGlucoseRecord> {
+class ReactBloodGlucoseRecord : LegacyReactHealthRecordImpl<BloodGlucoseRecord> {
   override fun parseWriteRecord(records: ReadableArray): List<BloodGlucoseRecord> {
     return records.toMapList().map {
       BloodGlucoseRecord(

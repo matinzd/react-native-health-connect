@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactStepsCadenceRecord : ReactHealthRecordImpl<StepsCadenceRecord> {
+class ReactStepsCadenceRecord : LegacyReactHealthRecordImpl<StepsCadenceRecord> {
   private val aggregateMetrics = setOf(
     StepsCadenceRecord.RATE_AVG,
     StepsCadenceRecord.RATE_MAX,

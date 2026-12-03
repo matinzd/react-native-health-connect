@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactSleepSessionRecord : ReactHealthRecordImpl<SleepSessionRecord> {
+class ReactSleepSessionRecord : LegacyReactHealthRecordImpl<SleepSessionRecord> {
   private val aggregateMetrics = setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL)
 
   override fun parseWriteRecord(records: ReadableArray): List<SleepSessionRecord> {

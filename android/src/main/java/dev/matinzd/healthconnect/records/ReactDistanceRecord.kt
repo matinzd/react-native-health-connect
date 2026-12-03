@@ -14,7 +14,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactDistanceRecord : ReactHealthRecordImpl<DistanceRecord> {
+class ReactDistanceRecord : LegacyReactHealthRecordImpl<DistanceRecord> {
   private val aggregateMetrics = setOf(
     DistanceRecord.DISTANCE_TOTAL,
   )
