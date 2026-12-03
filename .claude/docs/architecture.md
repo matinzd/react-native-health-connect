@@ -10,9 +10,8 @@ iOS implementation — `src/index.tsx` swaps in a proxy that throws
 src/index.tsx            public JS API (thin; mostly re-exports the native module)
 src/NativeHealthConnect.ts  TurboModule spec — codegen source of truth (codegenConfig.jsSrcsDir = src)
 src/types/               all record / aggregate / result / changes typings
-   ↓ bridge
-android/src/{newarch,oldarch}/HealthConnectSpec.kt   two hand-written base classes, one per arch
-android/.../HealthConnectModule.kt   @ReactMethod surface; every method just delegates
+   ↓ codegen (NativeHealthConnectSpec, generated at build time)
+android/.../HealthConnectModule.kt   TurboModule surface; every method just delegates
 android/.../HealthConnectManager.kt  all real logic: client lifecycle, coroutines, promises
 android/.../records/                 per-record-type adapters
 android/.../permissions/             permission + exercise route dialogs
@@ -22,10 +21,9 @@ android/.../utils/                   registries, unit conversion, exception → 
 `HealthConnectModule` is deliberately empty of logic — it exists to satisfy the codegen'd spec.
 Put behaviour in `HealthConnectManager`.
 
-The old/new architecture split lives in `android/build.gradle` via `isNewArchitectureEnabled()`,
-which picks `src/oldarch` or `src/newarch` as an extra source dir. Both files declare the same
-abstract methods; if you add a native method you must update **both**, plus
-`src/NativeHealthConnect.ts`.
+The library supports only the New Architecture. `HealthConnectModule` extends the generated
+`NativeHealthConnectSpec`, so adding a native method means updating `src/NativeHealthConnect.ts`
+and `HealthConnectModule.kt`.
 
 ## Record adapter pattern
 
