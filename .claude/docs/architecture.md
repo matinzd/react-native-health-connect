@@ -15,7 +15,7 @@ android/.../HealthConnectModule.kt   TurboModule surface; every method just dele
 android/.../HealthConnectManager.kt  all real logic: client lifecycle, coroutines, promises
 android/.../records/                 per-record-type adapters
 android/.../permissions/             permission + exercise route dialogs
-android/.../utils/                   registries, unit conversion, exception → error-code mapping
+android/.../utils/                   adapter registry, unit conversion, exception → error-code mapping
 ```
 
 `HealthConnectModule` is deliberately empty of logic — it exists to satisfy the codegen'd spec.
@@ -39,9 +39,8 @@ testable on the JVM. `ReactHealthRecord` converts them to native values once, wi
 
 Dispatch uses one list, `recordAdapters` in `utils/HealthConnectUtils.kt`, with the lookups
 `recordAdaptersByType` and `recordAdaptersBySdkClass` (the change feed knows only the SDK class).
-
-**Temporary:** adapters not yet migrated implement `LegacyReactHealthRecordImpl` and are wrapped
-by `LegacyRecordAdapter` in the registry (`records/LegacyReactHealthRecordImpl.kt`).
+`RecordAdapterRegistryTest` reads the `recordType` literals from `src/types/records.types.ts` and
+fails if the JS types and the registry differ.
 
 ## Error handling
 

@@ -40,10 +40,7 @@ abstract class ReactHealthRecordImpl<T : Record>(
     throw AggregationNotSupported()
   }
 
-  // The methods below are open only so that LegacyRecordAdapter can delegate them.
-  // Make them final when it is removed.
-
-  open fun getAggregateRequest(record: ReadableMap): AggregateRequest {
+  fun getAggregateRequest(record: ReadableMap): AggregateRequest {
     requireAggregation()
     return AggregateRequest(
       metrics = aggregateMetrics,
@@ -52,7 +49,7 @@ abstract class ReactHealthRecordImpl<T : Record>(
     )
   }
 
-  open fun getAggregateGroupByDurationRequest(record: ReadableMap): AggregateGroupByDurationRequest {
+  fun getAggregateGroupByDurationRequest(record: ReadableMap): AggregateGroupByDurationRequest {
     requireAggregation()
     return AggregateGroupByDurationRequest(
       metrics = aggregateMetrics,
@@ -62,7 +59,7 @@ abstract class ReactHealthRecordImpl<T : Record>(
     )
   }
 
-  open fun getAggregateGroupByPeriodRequest(record: ReadableMap): AggregateGroupByPeriodRequest {
+  fun getAggregateGroupByPeriodRequest(record: ReadableMap): AggregateGroupByPeriodRequest {
     requireAggregation()
     return AggregateGroupByPeriodRequest(
       metrics = aggregateMetrics,
@@ -72,7 +69,7 @@ abstract class ReactHealthRecordImpl<T : Record>(
     )
   }
 
-  open fun parseAggregationResultGroupedByDuration(
+  fun parseAggregationResultGroupedByDuration(
     record: List<AggregationResultGroupedByDuration>
   ): List<Map<String, Any?>> {
     requireAggregation()
@@ -86,7 +83,7 @@ abstract class ReactHealthRecordImpl<T : Record>(
     }
   }
 
-  open fun parseAggregationResultGroupedByPeriod(
+  fun parseAggregationResultGroupedByPeriod(
     record: List<AggregationResultGroupedByPeriod>
   ): List<Map<String, Any?>> {
     requireAggregation()
