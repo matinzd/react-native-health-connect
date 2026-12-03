@@ -73,6 +73,8 @@
     "!android/gradlew",
     "!android/gradlew.bat",
     "!android/local.properties",
+    "!android/src/test",
+    "!android/sdk-parity",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
