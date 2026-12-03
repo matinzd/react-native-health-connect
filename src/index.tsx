@@ -1,4 +1,4 @@
-import { NativeModules, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { HealthConnectError } from './errors';
 import type {
   AggregateRequest,
@@ -30,9 +30,6 @@ const LINKING_ERROR =
 
 const PLATFORM_NOT_SUPPORTED_ERROR = `Platform not supported. This package only supports Android.`;
 
-// @ts-expect-error
-const isTurboModuleEnabled = global.__turboModuleProxy != null;
-
 const moduleProxy = (message: string) =>
   new Proxy(
     {},
@@ -44,9 +41,7 @@ const moduleProxy = (message: string) =>
   );
 
 const HealthConnectModule = Platform.select({
-  android: isTurboModuleEnabled
-    ? require('./NativeHealthConnect').default
-    : NativeModules.HealthConnect,
+  android: require('./NativeHealthConnect').default,
   ios: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR),
   default: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR),
 });

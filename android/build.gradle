@@ -14,10 +14,6 @@ buildscript {
   }
 }
 
-def isNewArchitectureEnabled() {
-  return rootProject.hasProperty("newArchEnabled") && rootProject.getProperty("newArchEnabled") == "true"
-}
-
 apply plugin: "com.android.library"
 // AGP 9 ships built-in Kotlin support and registers the `kotlin` extension
 // itself. Applying the Kotlin plugin on top of it fails configuration with
@@ -27,9 +23,7 @@ if (project.extensions.findByName('kotlin') == null) {
   apply plugin: "kotlin-android"
 }
 
-if (isNewArchitectureEnabled()) {
-  apply plugin: "com.facebook.react"
-}
+apply plugin: "com.facebook.react"
 
 def getExtOrDefault(name) {
   return rootProject.ext.has(name) ? rootProject.ext.get(name) : project.properties["HealthConnect_" + name]
@@ -51,7 +45,6 @@ android {
   defaultConfig {
     minSdkVersion getExtOrIntegerDefault("minSdkVersion")
     targetSdkVersion getExtOrIntegerDefault("targetSdkVersion")
-    buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
     consumerProguardFiles "proguard-rules.pro"
   }
   buildTypes {
@@ -71,18 +64,8 @@ android {
 
   sourceSets {
     main {
-      if (isNewArchitectureEnabled()) {
-        java.srcDirs += [
-          "src/newarch",
-          // This is needed to build Kotlin project with NewArch enabled
-          "${project.buildDir}/generated/source/codegen/java"
-        ]
-        // AGP 9 built-in Kotlin does not compile .kt files from extra java.srcDirs
-        kotlin.srcDirs += ["src/newarch"]
-      } else {
-        java.srcDirs += ["src/oldarch"]
-        kotlin.srcDirs += ["src/oldarch"]
-      }
+      // Codegen output for NativeHealthConnectSpec
+      java.srcDirs += ["${project.buildDir}/generated/source/codegen/java"]
     }
   }
 }
@@ -106,10 +89,8 @@ dependencies {
   testImplementation "junit:junit:4.13.2"
 }
 
-if (isNewArchitectureEnabled()) {
-  react {
-    jsRootDir = file("../src/")
-    libraryName = "HealthConnect"
-    codegenJavaPackageName = "dev.matinzd.healthconnect"
-  }
+react {
+  jsRootDir = file("../src/")
+  libraryName = "HealthConnect"
+  codegenJavaPackageName = "dev.matinzd.healthconnect"
 }

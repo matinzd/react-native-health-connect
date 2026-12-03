@@ -3,7 +3,7 @@ package dev.matinzd.healthconnect
 import com.facebook.react.bridge.*
 
 class HealthConnectModule internal constructor(context: ReactApplicationContext) :
-  HealthConnectSpec(context) {
+  NativeHealthConnectSpec(context) {
 
   private val manager = HealthConnectManager(context)
 
