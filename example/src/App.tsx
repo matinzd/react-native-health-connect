@@ -11,6 +11,8 @@ import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import { ChangesScreen } from './screens/ChangesScreen';
+import { ErrorsScreen } from './screens/ErrorsScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { RunAllScreen } from './screens/RunAllScreen';
 import { StatusScreen } from './screens/StatusScreen';
@@ -20,6 +22,8 @@ const TABS = [
   { key: 'status', label: 'Status', Screen: StatusScreen },
   { key: 'records', label: 'Records', Screen: RecordsScreen },
   { key: 'runall', label: 'Run all', Screen: RunAllScreen },
+  { key: 'changes', label: 'Changes', Screen: ChangesScreen },
+  { key: 'errors', label: 'Errors', Screen: ErrorsScreen },
 ] as const;
 
 type TabKey = (typeof TABS)[number]['key'];

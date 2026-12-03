@@ -73,13 +73,18 @@ export function Card({
 export function Body({
   children,
   muted,
+  testID,
 }: {
   children: React.ReactNode;
   muted?: boolean;
+  testID?: string;
 }) {
   const c = useColors();
   return (
-    <Text style={[type.body, { color: muted ? c.inkMuted : c.ink }]}>
+    <Text
+      testID={testID}
+      style={[type.body, { color: muted ? c.inkMuted : c.ink }]}
+    >
       {children}
     </Text>
   );
