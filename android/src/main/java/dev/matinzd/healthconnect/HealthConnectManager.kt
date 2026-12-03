@@ -19,7 +19,7 @@ import dev.matinzd.healthconnect.utils.ClientNotInitialized
 import dev.matinzd.healthconnect.utils.ExerciseRouteAccessDenied
 import dev.matinzd.healthconnect.utils.convertChangesTokenRequestOptionsFromJS
 import dev.matinzd.healthconnect.utils.getTimeRangeFilter
-import dev.matinzd.healthconnect.utils.recordAdaptersByType
+import dev.matinzd.healthconnect.utils.resolveRecordAdapter
 import dev.matinzd.healthconnect.utils.rejectWithException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -263,7 +263,7 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
   ) {
     throwUnlessClientIsAvailable(promise) {
       coroutineScope.launch {
-        val record = recordAdaptersByType[recordType]?.recordClass
+        val record = resolveRecordAdapter(recordType)?.recordClass
         if (record != null) {
           try {
             healthConnectClient.deleteRecords(
@@ -285,7 +285,7 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
   ) {
     throwUnlessClientIsAvailable(promise) {
       coroutineScope.launch {
-        val record = recordAdaptersByType[recordType]?.recordClass
+        val record = resolveRecordAdapter(recordType)?.recordClass
         if (record != null) {
           try {
             healthConnectClient.deleteRecords(

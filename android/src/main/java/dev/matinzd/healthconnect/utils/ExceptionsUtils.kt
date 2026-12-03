@@ -17,6 +17,16 @@ class InvalidMass : Exception("Mass is not valid")
 class InvalidLength : Exception("Length is not valid")
 class AggregationNotSupported : Exception("Aggregation is not supported for this record")
 
+private fun fieldLabel(recordType: String, field: String) = if (field.isEmpty()) recordType else "$recordType.$field"
+
+/** A JS value that the reflective record adapter cannot convert to the SDK type. */
+class InvalidRecordField(recordType: String, field: String, reason: String) :
+  Exception("Invalid value for ${fieldLabel(recordType, field)}: $reason")
+
+/** A record type or field that the reflective record adapter cannot handle. */
+class UnsupportedRecordField(recordType: String, field: String, reason: String, cause: Throwable? = null) :
+  Exception("Unsupported field ${fieldLabel(recordType, field)}: $reason", cause)
+
 fun Promise.rejectWithException(exception: Exception) {
   val code = when (exception) {
     is SecurityException -> "PERMISSION_ERROR"
@@ -34,6 +44,8 @@ fun Promise.rejectWithException(exception: Exception) {
     is InvalidBloodPressure -> "INVALID_BLOOD_PRESSURE"
     is InvalidMass -> "INVALID_MASS"
     is AggregationNotSupported -> "AGGREGATION_NOT_SUPPORTED"
+    is InvalidRecordField -> "INVALID_RECORD_FIELD"
+    is UnsupportedRecordField -> "UNSUPPORTED_RECORD_FIELD"
     else -> "UNKNOWN_ERROR"
   }
 
