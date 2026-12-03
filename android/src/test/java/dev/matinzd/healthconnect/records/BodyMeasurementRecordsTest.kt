@@ -1,16 +1,25 @@
 package dev.matinzd.healthconnect.records
 
 import androidx.health.connect.client.records.BasalBodyTemperatureRecord
+import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.BodyTemperatureMeasurementLocation
 import androidx.health.connect.client.records.BodyTemperatureRecord
 import androidx.health.connect.client.records.BodyWaterMassRecord
 import androidx.health.connect.client.records.BoneMassRecord
+import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Mass
+import androidx.health.connect.client.units.Power
 import androidx.health.connect.client.units.Temperature
 import com.facebook.react.bridge.JavaOnlyMap
+import dev.matinzd.healthconnect.utils.InvalidPower
+import dev.matinzd.healthconnect.utils.lengthToJsMap
 import dev.matinzd.healthconnect.utils.massToJsMap
+import dev.matinzd.healthconnect.utils.powerToJsMap
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class BodyMeasurementRecordsTest {
@@ -130,4 +139,90 @@ class BodyMeasurementRecordsTest {
     "mass" to massToJsMap(mass),
     "metadata" to expectedMetadataMap,
   )
+
+  @Test
+  fun basalMetabolicRate() {
+    val adapter = ReactBasalMetabolicRateRecord()
+
+    assertEquals(
+      BasalMetabolicRateRecord(testTime, null, Power.watts(80.0), defaultWriteMetadata),
+      adapter.writeOne("time", testTime.toString(), "basalMetabolicRate", JavaOnlyMap.of("value", 80.0, "unit", "watts")),
+    )
+    // This adapter keeps its own parser, which throws InvalidPower (the shared one throws InvalidVelocity).
+    assertThrows(InvalidPower::class.java) { adapter.writeOne("time", testTime.toString()) }
+    assertEquals(
+      mapOf(
+        "time" to testTime.toString(),
+        "zoneOffset" to testZoneOffsetMap,
+        "basalMetabolicRate" to powerToJsMap(Power.kilocaloriesPerDay(1600.0)),
+        "metadata" to expectedMetadataMap,
+      ),
+      adapter.parseRecord(
+        BasalMetabolicRateRecord(testTime, testZoneOffset, Power.kilocaloriesPerDay(1600.0), testMetadata)
+      ),
+    )
+    assertAggregateRequests(adapter, setOf(BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL))
+    assertEquals(
+      mapOf("BASAL_CALORIES_TOTAL" to zeroEnergyMap, "dataOrigins" to testDataOrigins),
+      adapter.parseAggregationResult(emptyAggregationResult),
+    )
+  }
+
+  @Test
+  fun height() {
+    val adapter = ReactHeightRecord()
+
+    assertEquals(
+      HeightRecord(testTime, null, Length.inches(70.0), defaultWriteMetadata),
+      adapter.writeOne("time", testTime.toString(), "height", JavaOnlyMap.of("value", 70.0, "unit", "inches")),
+    )
+    assertEquals(
+      mapOf(
+        "time" to testTime.toString(),
+        "zoneOffset" to testZoneOffsetMap,
+        "height" to lengthToJsMap(Length.meters(1.8)),
+        "metadata" to expectedMetadataMap,
+      ),
+      adapter.parseRecord(HeightRecord(testTime, testZoneOffset, Length.meters(1.8), testMetadata)),
+    )
+    assertAggregateRequests(adapter, setOf(HeightRecord.HEIGHT_AVG, HeightRecord.HEIGHT_MAX, HeightRecord.HEIGHT_MIN))
+    assertEquals(
+      mapOf(
+        "HEIGHT_AVG" to zeroLengthMap,
+        "HEIGHT_MIN" to zeroLengthMap,
+        "HEIGHT_MAX" to zeroLengthMap,
+        "dataOrigins" to testDataOrigins,
+      ),
+      adapter.parseAggregationResult(emptyAggregationResult),
+    )
+  }
+
+  @Test
+  fun weight() {
+    val adapter = ReactWeightRecord()
+
+    assertEquals(
+      WeightRecord(testTime, null, Mass.kilograms(70.0), defaultWriteMetadata),
+      adapter.writeOne("time", testTime.toString(), "weight", JavaOnlyMap.of("value", 70.0, "unit", "kilograms")),
+    )
+    assertEquals(
+      mapOf(
+        "time" to testTime.toString(),
+        "zoneOffset" to testZoneOffsetMap,
+        "weight" to massToJsMap(Mass.kilograms(70.0)),
+        "metadata" to expectedMetadataMap,
+      ),
+      adapter.parseRecord(WeightRecord(testTime, testZoneOffset, Mass.kilograms(70.0), testMetadata)),
+    )
+    assertAggregateRequests(adapter, setOf(WeightRecord.WEIGHT_AVG, WeightRecord.WEIGHT_MAX, WeightRecord.WEIGHT_MIN))
+    assertEquals(
+      mapOf(
+        "WEIGHT_AVG" to zeroMassMap,
+        "WEIGHT_MAX" to zeroMassMap,
+        "WEIGHT_MIN" to zeroMassMap,
+        "dataOrigins" to testDataOrigins,
+      ),
+      adapter.parseAggregationResult(emptyAggregationResult),
+    )
+  }
 }

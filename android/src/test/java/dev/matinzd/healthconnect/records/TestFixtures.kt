@@ -102,3 +102,16 @@ val testTime: Instant = Instant.parse("2026-01-01T08:00:00Z")
 val testEndTime: Instant = Instant.parse("2026-01-01T09:00:00Z")
 val testZoneOffset: ZoneOffset = ZoneOffset.ofHours(-5)
 val testZoneOffsetMap = mapOf("id" to "-05:00", "totalSeconds" to -18000)
+
+// The unit maps that the shared converters return for a missing value.
+val zeroEnergyMap = mapOf("inCalories" to 0.0, "inJoules" to 0.0, "inKilocalories" to 0.0, "inKilojoules" to 0.0)
+val zeroLengthMap = mapOf("inMeters" to 0.0, "inKilometers" to 0.0, "inMiles" to 0.0, "inInches" to 0.0, "inFeet" to 0.0)
+val zeroMassMap = mapOf(
+  "inGrams" to 0.0, "inKilograms" to 0.0, "inMilligrams" to 0.0,
+  "inMicrograms" to 0.0, "inOunces" to 0.0, "inPounds" to 0.0,
+)
+val zeroPowerMap = mapOf("inWatts" to 0.0, "inKilocaloriesPerDay" to 0.0)
+val zeroVelocityMap = mapOf("inKilometersPerHour" to 0.0, "inMetersPerSecond" to 0.0, "inMilesPerHour" to 0.0)
+val zeroVolumeMap = mapOf("inLiters" to 0.0, "inFluidOuncesUs" to 0.0, "inMilliliters" to 0.0)
+
+val testDataOrigins = listOf("com.example.app")
