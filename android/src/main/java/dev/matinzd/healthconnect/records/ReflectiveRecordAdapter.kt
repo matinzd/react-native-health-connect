@@ -121,7 +121,7 @@ class ReflectiveRecordAdapter<T : Record> private constructor(
         k.java.enumConstants.firstOrNull { (it as Enum<*>).name == name } ?: invalid(path, "unknown value '$name'")
       }
       isUnit(k) -> decodeUnit(k, value, path)
-      k.isSealed -> decodeSealed(k, value, path)
+      isPolymorphic(k) -> decodeSubtype(k, value, path)
       isSdkClass(k) -> decodeObject(k, value as? Map<*, *> ?: invalid(path, "expected an object"), path, null)
       else -> throw UnsupportedRecordField(recordType, path, "type ${k.qualifiedName}")
     }
@@ -175,11 +175,11 @@ class ReflectiveRecordAdapter<T : Record> private constructor(
     return call(factory, mapOf(factory.parameters[0] to companion, factory.parameters[1] to amount))!!
   }
 
-  /** A sealed class value is an object with a `type` key that names the subclass. */
-  private fun decodeSealed(k: KClass<*>, value: Any, path: String): Any {
+  /** A sealed or abstract SDK class value is an object with a `type` key that names the subclass. */
+  private fun decodeSubtype(k: KClass<*>, value: Any, path: String): Any {
     val map = value as? Map<*, *> ?: invalid(path, "expected an object")
     val type = map["type"] as? String ?: invalid(path, "type is required")
-    val subclass = k.sealedSubclasses.firstOrNull { it.simpleName == type }
+    val subclass = subtypesOf(k).firstOrNull { it.simpleName == type }
       ?: invalid(path, "unknown ${k.simpleName} type '$type'")
     return decodeObject(subclass, map, path, null)
   }
@@ -233,9 +233,10 @@ class ReflectiveRecordAdapter<T : Record> private constructor(
   private fun encodeObject(value: Any, path: String): Map<String, Any?> {
     val k = value::class
     val fields = publicProperties(k).associate { p -> p.name to encode(p.getter.call(value), join(path, p.name)) }
-    // A subclass of a sealed class carries its name, so that the write side can rebuild it.
-    val sealedParent = k.supertypes.any { (it.classifier as? KClass<*>)?.isSealed == true }
-    return if (sealedParent) fields + ("type" to k.simpleName) else fields
+    // A subclass of a sealed or abstract SDK class carries its name, so that the write side can
+    // rebuild it.
+    val polymorphic = k.supertypes.any { (it.classifier as? KClass<*>)?.let(::isPolymorphic) == true }
+    return if (polymorphic) fields + ("type" to k.simpleName) else fields
   }
 
   /** Units without a shared converter: every public `in*` property. */
@@ -336,6 +337,15 @@ class ReflectiveRecordAdapter<T : Record> private constructor(
     private fun isUnit(k: KClass<*>) = k.java.name.startsWith("androidx.health.connect.client.units.")
 
     private fun isSdkClass(k: KClass<*>) = k.java.name.startsWith("androidx.health.connect.client.")
+
+    /**
+     * Sealed classes, and abstract SDK classes such as ExerciseCompletionGoal whose subclasses
+     * are nested in them.
+     */
+    private fun isPolymorphic(k: KClass<*>) = isSdkClass(k) && !k.java.isInterface && (k.isSealed || k.isAbstract)
+
+    private fun subtypesOf(k: KClass<*>): List<KClass<*>> =
+      if (k.isSealed) k.sealedSubclasses else k.nestedClasses.filter { it != k && k.java.isAssignableFrom(it.java) }
 
     @Suppress("UNCHECKED_CAST")
     private fun publicProperties(k: KClass<*>): List<KProperty1<Any, *>> = propertiesCache.getOrPut(k) {
