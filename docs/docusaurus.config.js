@@ -199,7 +199,7 @@ const config = {
       prism: {
         theme: themes.github,
         darkTheme: themes.nightOwl,
-        additionalLanguages: ['kotlin', 'groovy', 'bash', 'json'],
+        additionalLanguages: ['kotlin', 'groovy', 'bash', 'json', 'diff'],
       },
     }),
 };
