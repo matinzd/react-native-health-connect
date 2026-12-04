@@ -15,7 +15,7 @@ android/.../HealthConnectModule.kt   TurboModule surface; every method just dele
 android/.../HealthConnectManager.kt  all real logic: client lifecycle, coroutines, promises
 android/.../records/                 per-record-type adapters
 android/.../permissions/             permission + exercise route dialogs
-android/.../utils/                   registries, unit conversion, exception → error-code mapping
+android/.../utils/                   adapter registry, unit conversion, exception → error-code mapping
 ```
 
 `HealthConnectModule` is deliberately empty of logic — it exists to satisfy the codegen'd spec.
@@ -28,20 +28,19 @@ and `HealthConnectModule.kt`.
 ## Record adapter pattern
 
 Every Health Connect record type has a `ReactXxxRecord` class in `android/.../records/`
-implementing `ReactHealthRecordImpl<T : Record>` — parse-from-JS, parse-to-JS, and the three
-aggregate request/result shapes.
+extending the abstract class `ReactHealthRecordImpl<T : Record>(recordType, recordClass,
+aggregateMetrics)`. A subclass implements `parseWriteRecord` and `parseRecord`, and overrides
+`parseAggregationResult` if it is aggregable. The base class builds the three aggregate requests
+and parses the grouped results from `aggregateMetrics`; empty metrics mean `AggregationNotSupported`.
 
-Dispatch is by three parallel maps in `utils/HealthConnectUtils.kt`:
+Read-side methods return plain Kotlin `Map<String, Any?>` / `List<...>`, so they are unit
+testable on the JVM. `ReactHealthRecord` converts them to native values once, with
+`Arguments.makeNativeMap` / `makeNativeArray`. Put `Long` values as `Double`.
 
-| Map | Purpose |
-| --- | --- |
-| `reactRecordTypeToClassMap` | `"Steps"` → `StepsRecord::class` (permissions, deletes, reads) |
-| `reactRecordTypeToReactClassMap` | `"Steps"` → `ReactStepsRecord::class.java` |
-| `healthConnectClassToReactClassMap` | `StepsRecord::class.java` → `ReactStepsRecord::class.java` (used when parsing change feeds, where only the SDK class is known) |
-
-`ReactHealthRecord` reflectively instantiates the adapter from those maps. A record type missing
-from any one of them fails at runtime, not compile time — see
-[adding-a-record-type.md](adding-a-record-type.md).
+Dispatch uses one list, `recordAdapters` in `utils/HealthConnectUtils.kt`, with the lookups
+`recordAdaptersByType` and `recordAdaptersBySdkClass` (the change feed knows only the SDK class).
+`RecordAdapterRegistryTest` reads the `recordType` literals from `src/types/records.types.ts` and
+fails if the JS types and the registry differ.
 
 ## Error handling
 

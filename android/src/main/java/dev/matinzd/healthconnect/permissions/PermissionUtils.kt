@@ -5,7 +5,8 @@ import androidx.health.connect.client.permission.HealthPermission
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.WritableNativeArray
 import dev.matinzd.healthconnect.utils.InvalidRecordType
-import dev.matinzd.healthconnect.utils.reactRecordTypeToClassMap
+import dev.matinzd.healthconnect.utils.recordAdapters
+import dev.matinzd.healthconnect.utils.recordAdaptersByType
 
 class PermissionUtils {
   companion object {
@@ -27,7 +28,7 @@ class PermissionUtils {
           return@mapNotNull HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
         }
 
-        val recordClass = reactRecordTypeToClassMap[recordType] ?: throw InvalidRecordType()
+        val recordClass = recordAdaptersByType[recordType]?.recordClass ?: throw InvalidRecordType()
 
         when (accessType) {
           "write" -> HealthPermission.getWritePermission(recordClass)
@@ -52,9 +53,10 @@ class PermissionUtils {
     fun toReactPermissions(grantedPermissions: Set<String>): List<ReactPermission> {
       return buildList {
         // Handle regular permissions
-        for ((recordType, recordClass) in reactRecordTypeToClassMap) {
-          val readPermissionForRecord = HealthPermission.getReadPermission(recordClass)
-          val writePermissionForRecord = HealthPermission.getWritePermission(recordClass)
+        for (adapter in recordAdapters) {
+          val recordType = adapter.recordType
+          val readPermissionForRecord = HealthPermission.getReadPermission(adapter.recordClass)
+          val writePermissionForRecord = HealthPermission.getWritePermission(adapter.recordClass)
 
           if (grantedPermissions.contains(readPermissionForRecord)) {
             add(ReactPermission(AccessType.READ, recordType))

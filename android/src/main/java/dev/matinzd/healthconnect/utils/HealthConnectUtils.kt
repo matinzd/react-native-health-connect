@@ -1,5 +1,3 @@
-@file:OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
-
 package dev.matinzd.healthconnect.utils
 
 import androidx.health.connect.client.records.*
@@ -12,8 +10,6 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.*
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
-import com.facebook.react.bridge.WritableNativeArray
-import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.records.*
 import java.time.Instant
 import java.time.LocalDateTime
@@ -39,12 +35,8 @@ fun <T : Record> convertReactRequestOptionsFromJS(
   )
 }
 
-fun convertDataOriginsToJsArray(dataOrigin: Set<DataOrigin>): WritableNativeArray {
-  return WritableNativeArray().apply {
-    dataOrigin.forEach {
-      pushString(it.packageName)
-    }
-  }
+fun convertDataOriginsToJsArray(dataOrigin: Set<DataOrigin>): List<String> {
+  return dataOrigin.map { it.packageName }
 }
 
 fun convertJsToDataOriginSet(readableArray: ReadableArray?): Set<DataOrigin> {
@@ -60,7 +52,7 @@ fun convertJsToRecordTypeSet(readableArray: ReadableArray?): Set<KClass<out Reco
     return emptySet()
   }
 
-  return readableArray.toArrayList().mapNotNull { reactRecordTypeToClassMap[it.toString()] }.toSet()
+  return readableArray.toArrayList().mapNotNull { recordAdaptersByType[it.toString()]?.recordClass }.toSet()
 }
 
 fun ReadableArray.toMapList(): List<ReadableMap> {
@@ -221,172 +213,93 @@ fun convertMetadataFromJSMap(meta: ReadableMap?): Metadata {
   }
 }
 
-fun convertMetadataToJSMap(meta: Metadata): WritableNativeMap {
-  return WritableNativeMap().apply {
-    putString("id", meta.id)
-    putString("clientRecordId", meta.clientRecordId)
-    putDouble("clientRecordVersion", meta.clientRecordVersion.toDouble())
-    putString("dataOrigin", meta.dataOrigin.packageName)
-    putString("lastModifiedTime", meta.lastModifiedTime.toString())
-    putMap("device", convertDeviceToJSMap(meta.device))
-    putInt("recordingMethod", meta.recordingMethod)
-    putString("manufacturer", meta.device?.manufacturer)
-    putString("model", meta.device?.model)
-  }
+fun convertMetadataToJSMap(meta: Metadata): Map<String, Any?> {
+  return mapOf(
+    "id" to meta.id,
+    "clientRecordId" to meta.clientRecordId,
+    "clientRecordVersion" to meta.clientRecordVersion.toDouble(),
+    "dataOrigin" to meta.dataOrigin.packageName,
+    "lastModifiedTime" to meta.lastModifiedTime.toString(),
+    "device" to convertDeviceToJSMap(meta.device),
+    "recordingMethod" to meta.recordingMethod,
+    "manufacturer" to meta.device?.manufacturer,
+    "model" to meta.device?.model,
+  )
 }
 
-fun convertDeviceToJSMap(device: Device?): WritableNativeMap? {
+fun convertDeviceToJSMap(device: Device?): Map<String, Any?>? {
   if (device == null) {
     return null
   }
 
-  return WritableNativeMap().apply {
-    putInt("type", device.type)
-    putString("manufacturer", device.manufacturer)
-    putString("model", device.model)
-  }
+  return mapOf(
+    "type" to device.type,
+    "manufacturer" to device.manufacturer,
+    "model" to device.model,
+  )
 }
 
-val reactRecordTypeToClassMap: Map<String, KClass<out Record>> = mapOf(
-  "ActiveCaloriesBurned" to ActiveCaloriesBurnedRecord::class,
-  "BasalBodyTemperature" to BasalBodyTemperatureRecord::class,
-  "BasalMetabolicRate" to BasalMetabolicRateRecord::class,
-  "BloodGlucose" to BloodGlucoseRecord::class,
-  "BloodPressure" to BloodPressureRecord::class,
-  "BodyFat" to BodyFatRecord::class,
-  "BodyTemperature" to BodyTemperatureRecord::class,
-  "BodyWaterMass" to BodyWaterMassRecord::class,
-  "BoneMass" to BoneMassRecord::class,
-  "CervicalMucus" to CervicalMucusRecord::class,
-  "CyclingPedalingCadence" to CyclingPedalingCadenceRecord::class,
-  "Distance" to DistanceRecord::class,
-  "ElevationGained" to ElevationGainedRecord::class,
-  "ExerciseSession" to ExerciseSessionRecord::class,
-  "FloorsClimbed" to FloorsClimbedRecord::class,
-  "HeartRate" to HeartRateRecord::class,
-  "HeartRateVariabilityRmssd" to HeartRateVariabilityRmssdRecord::class,
-  "Height" to HeightRecord::class,
-  "Hydration" to HydrationRecord::class,
-  "LeanBodyMass" to LeanBodyMassRecord::class,
-  "MenstruationFlow" to MenstruationFlowRecord::class,
-  "MindfulnessSession" to MindfulnessSessionRecord::class,
-  "Nutrition" to NutritionRecord::class,
-  "OvulationTest" to OvulationTestRecord::class,
-  "OxygenSaturation" to OxygenSaturationRecord::class,
-  "Power" to PowerRecord::class,
-  "RespiratoryRate" to RespiratoryRateRecord::class,
-  "RestingHeartRate" to RestingHeartRateRecord::class,
-  "SexualActivity" to SexualActivityRecord::class,
-  "SkinTemperature" to SkinTemperatureRecord::class,
-  "SleepSession" to SleepSessionRecord::class,
-  "Speed" to SpeedRecord::class,
-  "StepsCadence" to StepsCadenceRecord::class,
-  "Steps" to StepsRecord::class,
-  "TotalCaloriesBurned" to TotalCaloriesBurnedRecord::class,
-  "Vo2Max" to Vo2MaxRecord::class,
-  "Weight" to WeightRecord::class,
-  "WheelchairPushes" to WheelchairPushesRecord::class,
-  "IntermenstrualBleeding" to IntermenstrualBleedingRecord::class,
-  "MenstruationPeriod" to MenstruationPeriodRecord::class
+/**
+ * The single registry of record adapters. The order is kept stable because
+ * [dev.matinzd.healthconnect.permissions.PermissionUtils.mapPermissionResult] iterates it.
+ */
+val recordAdapters: List<ReactHealthRecordImpl<*>> = listOf(
+  ReactActiveCaloriesBurnedRecord(),
+  ReactBasalBodyTemperatureRecord(),
+  ReactBasalMetabolicRateRecord(),
+  ReactBloodGlucoseRecord(),
+  ReactBloodPressureRecord(),
+  ReactBodyFatRecord(),
+  ReactBodyTemperatureRecord(),
+  ReactBodyWaterMassRecord(),
+  ReactBoneMassRecord(),
+  ReactCervicalMucusRecord(),
+  ReactCyclingPedalingCadenceRecord(),
+  ReactDistanceRecord(),
+  ReactElevationGainedRecord(),
+  ReactExerciseSessionRecord(),
+  ReactFloorsClimbedRecord(),
+  ReactHeartRateRecord(),
+  ReactHeartRateVariabilityRmssdRecord(),
+  ReactHeightRecord(),
+  ReactHydrationRecord(),
+  ReactLeanBodyMassRecord(),
+  ReactMenstruationFlowRecord(),
+  ReactMindfulnessSessionRecord(),
+  ReactNutritionRecord(),
+  ReactOvulationTestRecord(),
+  ReactOxygenSaturationRecord(),
+  ReactPowerRecord(),
+  ReactRespiratoryRateRecord(),
+  ReactRestingHeartRateRecord(),
+  ReactSexualActivityRecord(),
+  ReactSkinTemperatureRecord(),
+  ReactSleepSessionRecord(),
+  ReactSpeedRecord(),
+  ReactStepsCadenceRecord(),
+  ReactStepsRecord(),
+  ReactTotalCaloriesBurnedRecord(),
+  ReactVo2MaxRecord(),
+  ReactWeightRecord(),
+  ReactWheelchairPushesRecord(),
+  ReactIntermenstrualBleedingRecord(),
+  ReactMenstruationPeriodRecord()
 )
 
-val reactRecordTypeToReactClassMap: Map<String, Class<out ReactHealthRecordImpl<*>>> = mapOf(
-  "ActiveCaloriesBurned" to ReactActiveCaloriesBurnedRecord::class.java,
-  "BasalBodyTemperature" to ReactBasalBodyTemperatureRecord::class.java,
-  "BasalMetabolicRate" to ReactBasalMetabolicRateRecord::class.java,
-  "BloodGlucose" to ReactBloodGlucoseRecord::class.java,
-  "BloodPressure" to ReactBloodPressureRecord::class.java,
-  "BodyFat" to ReactBodyFatRecord::class.java,
-  "BodyTemperature" to ReactBodyTemperatureRecord::class.java,
-  "BodyWaterMass" to ReactBodyWaterMassRecord::class.java,
-  "BoneMass" to ReactBoneMassRecord::class.java,
-  "CervicalMucus" to ReactCervicalMucusRecord::class.java,
-  "CyclingPedalingCadence" to ReactCyclingPedalingCadenceRecord::class.java,
-  "Distance" to ReactDistanceRecord::class.java,
-  "ElevationGained" to ReactElevationGainedRecord::class.java,
-  "ExerciseSession" to ReactExerciseSessionRecord::class.java,
-  "FloorsClimbed" to ReactFloorsClimbedRecord::class.java,
-  "HeartRate" to ReactHeartRateRecord::class.java,
-  "HeartRateVariabilityRmssd" to ReactHeartRateVariabilityRmssdRecord::class.java,
-  "Height" to ReactHeightRecord::class.java,
-  "Hydration" to ReactHydrationRecord::class.java,
-  "LeanBodyMass" to ReactLeanBodyMassRecord::class.java,
-  "MenstruationFlow" to ReactMenstruationFlowRecord::class.java,
-  "MindfulnessSession" to ReactMindfulnessSessionRecord::class.java,
-  "Nutrition" to ReactNutritionRecord::class.java,
-  "OvulationTest" to ReactOvulationTestRecord::class.java,
-  "OxygenSaturation" to ReactOxygenSaturationRecord::class.java,
-  "Power" to ReactPowerRecord::class.java,
-  "RespiratoryRate" to ReactRespiratoryRateRecord::class.java,
-  "RestingHeartRate" to ReactRestingHeartRateRecord::class.java,
-  "SexualActivity" to ReactSexualActivityRecord::class.java,
-  "SkinTemperature" to ReactSkinTemperatureRecord::class.java,
-  "SleepSession" to ReactSleepSessionRecord::class.java,
-  "Speed" to ReactSpeedRecord::class.java,
-  "StepsCadence" to ReactStepsCadenceRecord::class.java,
-  "Steps" to ReactStepsRecord::class.java,
-  "TotalCaloriesBurned" to ReactTotalCaloriesBurnedRecord::class.java,
-  "Vo2Max" to ReactVo2MaxRecord::class.java,
-  "Weight" to ReactWeightRecord::class.java,
-  "WheelchairPushes" to ReactWheelchairPushesRecord::class.java,
-  "IntermenstrualBleeding" to ReactIntermenstrualBleedingRecord::class.java,
-  "MenstruationPeriod" to ReactMenstruationPeriodRecord::class.java
-)
+val recordAdaptersByType: Map<String, ReactHealthRecordImpl<*>> = recordAdapters.associateBy { it.recordType }
 
-val reactClassToReactTypeMap = reactRecordTypeToReactClassMap.entries.associateBy({ it.value }) { it.key }
+val recordAdaptersBySdkClass: Map<KClass<out Record>, ReactHealthRecordImpl<*>> =
+  recordAdapters.associateBy { it.recordClass }
 
-val healthConnectClassToReactClassMap = mapOf(
-  ActiveCaloriesBurnedRecord::class.java to ReactActiveCaloriesBurnedRecord::class.java,
-  BasalBodyTemperatureRecord::class.java to ReactBasalBodyTemperatureRecord::class.java,
-  BasalMetabolicRateRecord::class.java to ReactBasalMetabolicRateRecord::class.java,
-  BloodGlucoseRecord::class.java to ReactBloodGlucoseRecord::class.java,
-  BloodPressureRecord::class.java to ReactBloodPressureRecord::class.java,
-  BodyFatRecord::class.java to ReactBodyFatRecord::class.java,
-  BodyTemperatureRecord::class.java to ReactBodyTemperatureRecord::class.java,
-  BodyWaterMassRecord::class.java to ReactBodyWaterMassRecord::class.java,
-  BoneMassRecord::class.java to ReactBoneMassRecord::class.java,
-  CervicalMucusRecord::class.java to ReactCervicalMucusRecord::class.java,
-  CyclingPedalingCadenceRecord::class.java to ReactCyclingPedalingCadenceRecord::class.java,
-  DistanceRecord::class.java to ReactDistanceRecord::class.java,
-  ElevationGainedRecord::class.java to ReactElevationGainedRecord::class.java,
-  ExerciseSessionRecord::class.java to ReactExerciseSessionRecord::class.java,
-  FloorsClimbedRecord::class.java to ReactFloorsClimbedRecord::class.java,
-  HeartRateRecord::class.java to ReactHeartRateRecord::class.java,
-  HeartRateVariabilityRmssdRecord::class.java to ReactHeartRateVariabilityRmssdRecord::class.java,
-  HeightRecord::class.java to ReactHeightRecord::class.java,
-  HydrationRecord::class.java to ReactHydrationRecord::class.java,
-  LeanBodyMassRecord::class.java to ReactLeanBodyMassRecord::class.java,
-  MenstruationFlowRecord::class.java to ReactMenstruationFlowRecord::class.java,
-  MindfulnessSessionRecord::class.java to ReactMindfulnessSessionRecord::class.java,
-  NutritionRecord::class.java to ReactNutritionRecord::class.java,
-  OvulationTestRecord::class.java to ReactOvulationTestRecord::class.java,
-  OxygenSaturationRecord::class.java to ReactOxygenSaturationRecord::class.java,
-  PowerRecord::class.java to ReactPowerRecord::class.java,
-  RespiratoryRateRecord::class.java to ReactRespiratoryRateRecord::class.java,
-  RestingHeartRateRecord::class.java to ReactRestingHeartRateRecord::class.java,
-  SexualActivityRecord::class.java to ReactSexualActivityRecord::class.java,
-  SkinTemperatureRecord::class.java to ReactSkinTemperatureRecord::class.java,
-  SleepSessionRecord::class.java to ReactSleepSessionRecord::class.java,
-  SpeedRecord::class.java to ReactSpeedRecord::class.java,
-  StepsCadenceRecord::class.java to ReactStepsCadenceRecord::class.java,
-  StepsRecord::class.java to ReactStepsRecord::class.java,
-  TotalCaloriesBurnedRecord::class.java to ReactTotalCaloriesBurnedRecord::class.java,
-  Vo2MaxRecord::class.java to ReactVo2MaxRecord::class.java,
-  WeightRecord::class.java to ReactWeightRecord::class.java,
-  WheelchairPushesRecord::class.java to ReactWheelchairPushesRecord::class.java,
-  IntermenstrualBleedingRecord::class.java to ReactIntermenstrualBleedingRecord::class.java,
-  MenstruationPeriodRecord::class.java to ReactMenstruationPeriodRecord::class.java
-)
-
-fun massToJsMap(mass: Mass?): WritableNativeMap {
-  return WritableNativeMap().apply {
-    putDouble("inGrams", mass?.inGrams ?: 0.0)
-    putDouble("inKilograms", mass?.inKilograms ?: 0.0)
-    putDouble("inMilligrams", mass?.inMilligrams ?: 0.0)
-    putDouble("inMicrograms", mass?.inMicrograms ?: 0.0)
-    putDouble("inOunces", mass?.inOunces ?: 0.0)
-    putDouble("inPounds", mass?.inPounds ?: 0.0)
-  }
+fun massToJsMap(mass: Mass?): Map<String, Any?> {
+  return mapOf(
+    "inGrams" to (mass?.inGrams ?: 0.0),
+    "inKilograms" to (mass?.inKilograms ?: 0.0),
+    "inMilligrams" to (mass?.inMilligrams ?: 0.0),
+    "inMicrograms" to (mass?.inMicrograms ?: 0.0),
+    "inOunces" to (mass?.inOunces ?: 0.0),
+    "inPounds" to (mass?.inPounds ?: 0.0),
+  )
 }
 
 fun getMassFromJsMap(massMap: ReadableMap?): Mass {
@@ -422,25 +335,25 @@ fun getLengthFromJsMap(length: ReadableMap?): Length {
   }
 }
 
-fun lengthToJsMap(length: Length?): WritableNativeMap {
-  return WritableNativeMap().apply {
-    putDouble("inMeters", length?.inMeters ?: 0.0)
-    putDouble("inKilometers", length?.inKilometers ?: 0.0)
-    putDouble("inMiles", length?.inMiles ?: 0.0)
-    putDouble("inInches", length?.inInches ?: 0.0)
-    putDouble("inFeet", length?.inFeet ?: 0.0)
-  }
+fun lengthToJsMap(length: Length?): Map<String, Any?> {
+  return mapOf(
+    "inMeters" to (length?.inMeters ?: 0.0),
+    "inKilometers" to (length?.inKilometers ?: 0.0),
+    "inMiles" to (length?.inMiles ?: 0.0),
+    "inInches" to (length?.inInches ?: 0.0),
+    "inFeet" to (length?.inFeet ?: 0.0),
+  )
 }
 
-fun zoneOffsetToJsMap(zoneOffset: ZoneOffset?): WritableNativeMap? {
+fun zoneOffsetToJsMap(zoneOffset: ZoneOffset?): Map<String, Any?>? {
   if (zoneOffset == null) {
     return null
   }
 
-  return WritableNativeMap().apply {
-    putString("id", zoneOffset.id)
-    putInt("totalSeconds", zoneOffset.totalSeconds)
-  }
+  return mapOf(
+    "id" to zoneOffset.id,
+    "totalSeconds" to zoneOffset.totalSeconds,
+  )
 }
 
 fun getVolumeFromJsMap(volume: ReadableMap?): Volume {
@@ -457,12 +370,12 @@ fun getVolumeFromJsMap(volume: ReadableMap?): Volume {
   }
 }
 
-fun volumeToJsMap(volume: Volume?): WritableNativeMap {
-  return WritableNativeMap().apply {
-    putDouble("inLiters", volume?.inLiters ?: 0.0)
-    putDouble("inFluidOuncesUs", volume?.inFluidOuncesUs ?: 0.0)
-    putDouble("inMilliliters", volume?.inMilliliters ?: 0.0)
-  }
+fun volumeToJsMap(volume: Volume?): Map<String, Any?> {
+  return mapOf(
+    "inLiters" to (volume?.inLiters ?: 0.0),
+    "inFluidOuncesUs" to (volume?.inFluidOuncesUs ?: 0.0),
+    "inMilliliters" to (volume?.inMilliliters ?: 0.0),
+  )
 }
 
 fun getEnergyFromJsMap(energyMap: ReadableMap?): Energy {
@@ -480,13 +393,13 @@ fun getEnergyFromJsMap(energyMap: ReadableMap?): Energy {
   }
 }
 
-fun energyToJsMap(energy: Energy?): WritableNativeMap {
-  return WritableNativeMap().apply {
-    putDouble("inCalories", energy?.inCalories ?: 0.0)
-    putDouble("inJoules", energy?.inJoules ?: 0.0)
-    putDouble("inKilocalories", energy?.inKilocalories ?: 0.0)
-    putDouble("inKilojoules", energy?.inKilojoules ?: 0.0)
-  }
+fun energyToJsMap(energy: Energy?): Map<String, Any?> {
+  return mapOf(
+    "inCalories" to (energy?.inCalories ?: 0.0),
+    "inJoules" to (energy?.inJoules ?: 0.0),
+    "inKilocalories" to (energy?.inKilocalories ?: 0.0),
+    "inKilojoules" to (energy?.inKilojoules ?: 0.0),
+  )
 }
 
 fun getVelocityFromJsMap(velocityMap: ReadableMap?): Velocity {
@@ -503,12 +416,12 @@ fun getVelocityFromJsMap(velocityMap: ReadableMap?): Velocity {
   }
 }
 
-fun velocityToJsMap(velocity: Velocity?): WritableNativeMap {
-  return WritableNativeMap().apply {
-    putDouble("inKilometersPerHour", velocity?.inKilometersPerHour ?: 0.0)
-    putDouble("inMetersPerSecond", velocity?.inMetersPerSecond ?: 0.0)
-    putDouble("inMilesPerHour", velocity?.inMilesPerHour ?: 0.0)
-  }
+fun velocityToJsMap(velocity: Velocity?): Map<String, Any?> {
+  return mapOf(
+    "inKilometersPerHour" to (velocity?.inKilometersPerHour ?: 0.0),
+    "inMetersPerSecond" to (velocity?.inMetersPerSecond ?: 0.0),
+    "inMilesPerHour" to (velocity?.inMilesPerHour ?: 0.0),
+  )
 }
 
 fun getPowerFromJsMap(powerMap: ReadableMap?): Power {
@@ -524,11 +437,11 @@ fun getPowerFromJsMap(powerMap: ReadableMap?): Power {
   }
 }
 
-fun powerToJsMap(power: Power?): WritableNativeMap {
-  return WritableNativeMap().apply {
-    putDouble("inWatts", power?.inWatts ?: 0.0)
-    putDouble("inKilocaloriesPerDay", power?.inKilocaloriesPerDay ?: 0.0)
-  }
+fun powerToJsMap(power: Power?): Map<String, Any?> {
+  return mapOf(
+    "inWatts" to (power?.inWatts ?: 0.0),
+    "inKilocaloriesPerDay" to (power?.inKilocaloriesPerDay ?: 0.0),
+  )
 }
 
 fun convertChangesTokenRequestOptionsFromJS(options: ReadableMap): ChangesTokenRequest {

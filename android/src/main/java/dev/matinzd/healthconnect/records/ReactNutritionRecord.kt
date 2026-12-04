@@ -1,22 +1,16 @@
 package dev.matinzd.healthconnect.records
 
 import androidx.health.connect.client.aggregate.AggregationResult
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.MealType
 import androidx.health.connect.client.records.NutritionRecord
-import androidx.health.connect.client.request.AggregateGroupByDurationRequest
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
-import androidx.health.connect.client.request.AggregateRequest
 import com.facebook.react.bridge.ReadableArray
-import com.facebook.react.bridge.ReadableMap
-import com.facebook.react.bridge.WritableNativeArray
-import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactNutritionRecord : ReactHealthRecordImpl<NutritionRecord> {
-  private val aggregateMetrics = setOf(
+class ReactNutritionRecord : ReactHealthRecordImpl<NutritionRecord>(
+  "Nutrition",
+  NutritionRecord::class,
+  setOf(
     NutritionRecord.BIOTIN_TOTAL,
     NutritionRecord.CAFFEINE_TOTAL,
     NutritionRecord.CALCIUM_TOTAL,
@@ -58,7 +52,7 @@ class ReactNutritionRecord : ReactHealthRecordImpl<NutritionRecord> {
     NutritionRecord.VITAMIN_E_TOTAL,
     NutritionRecord.VITAMIN_K_TOTAL,
   )
-
+) {
   override fun parseWriteRecord(records: ReadableArray): List<NutritionRecord> {
     return records.toMapList().map { map ->
       NutritionRecord(
@@ -115,164 +109,103 @@ class ReactNutritionRecord : ReactHealthRecordImpl<NutritionRecord> {
     }
   }
 
-  override fun parseRecord(record: NutritionRecord): WritableNativeMap {
-    return WritableNativeMap().apply {
-      putString("startTime", record.startTime.toString())
-      putString("endTime", record.endTime.toString())
-      putMap("startZoneOffset", zoneOffsetToJsMap(record.startZoneOffset))
-      putMap("endZoneOffset", zoneOffsetToJsMap(record.endZoneOffset))
-      putMap("biotin", massToJsMap(record.biotin))
-      putMap("caffeine", massToJsMap(record.caffeine))
-      putMap("calcium", massToJsMap(record.calcium))
-      putMap("energy", energyToJsMap(record.energy))
-      putMap("energyFromFat", energyToJsMap(record.energyFromFat))
-      putMap("chloride", massToJsMap(record.chloride))
-      putMap("cholesterol", massToJsMap(record.cholesterol))
-      putMap("chromium", massToJsMap(record.chromium))
-      putMap("copper", massToJsMap(record.copper))
-      putMap("dietaryFiber", massToJsMap(record.dietaryFiber))
-      putMap("folate", massToJsMap(record.folate))
-      putMap("folicAcid", massToJsMap(record.folicAcid))
-      putMap("iodine", massToJsMap(record.iodine))
-      putMap("iron", massToJsMap(record.iron))
-      putMap("magnesium", massToJsMap(record.magnesium))
-      putMap("manganese", massToJsMap(record.manganese))
-      putMap("molybdenum", massToJsMap(record.molybdenum))
-      putMap("monounsaturatedFat", massToJsMap(record.monounsaturatedFat))
-      putMap("niacin", massToJsMap(record.niacin))
-      putMap("pantothenicAcid", massToJsMap(record.pantothenicAcid))
-      putMap("phosphorus", massToJsMap(record.phosphorus))
-      putMap("polyunsaturatedFat", massToJsMap(record.polyunsaturatedFat))
-      putMap("potassium", massToJsMap(record.potassium))
-      putMap("protein", massToJsMap(record.protein))
-      putMap("riboflavin", massToJsMap(record.riboflavin))
-      putMap("saturatedFat", massToJsMap(record.saturatedFat))
-      putMap("selenium", massToJsMap(record.selenium))
-      putMap("sodium", massToJsMap(record.sodium))
-      putMap("sugar", massToJsMap(record.sugar))
-      putMap("thiamin", massToJsMap(record.thiamin))
-      putMap("totalCarbohydrate", massToJsMap(record.totalCarbohydrate))
-      putMap("totalFat", massToJsMap(record.totalFat))
-      putMap("transFat", massToJsMap(record.transFat))
-      putMap("unsaturatedFat", massToJsMap(record.unsaturatedFat))
-      putMap("vitaminA", massToJsMap(record.vitaminA))
-      putMap("vitaminB12", massToJsMap(record.vitaminB12))
-      putMap("vitaminB6", massToJsMap(record.vitaminB6))
-      putMap("vitaminC", massToJsMap(record.vitaminC))
-      putMap("vitaminD", massToJsMap(record.vitaminD))
-      putMap("vitaminE", massToJsMap(record.vitaminE))
-      putMap("vitaminK", massToJsMap(record.vitaminK))
-      putMap("zinc", massToJsMap(record.zinc))
-      putString("name", record.name)
-      putInt("mealType", record.mealType)
-      putMap("metadata", convertMetadataToJSMap(record.metadata))
-    }
-  }
-
-  override fun getAggregateRequest(record: ReadableMap): AggregateRequest {
-    return AggregateRequest(
-      metrics = aggregateMetrics,
-      timeRangeFilter = record.getTimeRangeFilter("timeRangeFilter"),
-      dataOriginFilter = convertJsToDataOriginSet(record.getArray("dataOriginFilter"))
+  override fun parseRecord(record: NutritionRecord): Map<String, Any?> {
+    return mapOf(
+      "startTime" to record.startTime.toString(),
+      "endTime" to record.endTime.toString(),
+      "startZoneOffset" to zoneOffsetToJsMap(record.startZoneOffset),
+      "endZoneOffset" to zoneOffsetToJsMap(record.endZoneOffset),
+      "biotin" to massToJsMap(record.biotin),
+      "caffeine" to massToJsMap(record.caffeine),
+      "calcium" to massToJsMap(record.calcium),
+      "energy" to energyToJsMap(record.energy),
+      "energyFromFat" to energyToJsMap(record.energyFromFat),
+      "chloride" to massToJsMap(record.chloride),
+      "cholesterol" to massToJsMap(record.cholesterol),
+      "chromium" to massToJsMap(record.chromium),
+      "copper" to massToJsMap(record.copper),
+      "dietaryFiber" to massToJsMap(record.dietaryFiber),
+      "folate" to massToJsMap(record.folate),
+      "folicAcid" to massToJsMap(record.folicAcid),
+      "iodine" to massToJsMap(record.iodine),
+      "iron" to massToJsMap(record.iron),
+      "magnesium" to massToJsMap(record.magnesium),
+      "manganese" to massToJsMap(record.manganese),
+      "molybdenum" to massToJsMap(record.molybdenum),
+      "monounsaturatedFat" to massToJsMap(record.monounsaturatedFat),
+      "niacin" to massToJsMap(record.niacin),
+      "pantothenicAcid" to massToJsMap(record.pantothenicAcid),
+      "phosphorus" to massToJsMap(record.phosphorus),
+      "polyunsaturatedFat" to massToJsMap(record.polyunsaturatedFat),
+      "potassium" to massToJsMap(record.potassium),
+      "protein" to massToJsMap(record.protein),
+      "riboflavin" to massToJsMap(record.riboflavin),
+      "saturatedFat" to massToJsMap(record.saturatedFat),
+      "selenium" to massToJsMap(record.selenium),
+      "sodium" to massToJsMap(record.sodium),
+      "sugar" to massToJsMap(record.sugar),
+      "thiamin" to massToJsMap(record.thiamin),
+      "totalCarbohydrate" to massToJsMap(record.totalCarbohydrate),
+      "totalFat" to massToJsMap(record.totalFat),
+      "transFat" to massToJsMap(record.transFat),
+      "unsaturatedFat" to massToJsMap(record.unsaturatedFat),
+      "vitaminA" to massToJsMap(record.vitaminA),
+      "vitaminB12" to massToJsMap(record.vitaminB12),
+      "vitaminB6" to massToJsMap(record.vitaminB6),
+      "vitaminC" to massToJsMap(record.vitaminC),
+      "vitaminD" to massToJsMap(record.vitaminD),
+      "vitaminE" to massToJsMap(record.vitaminE),
+      "vitaminK" to massToJsMap(record.vitaminK),
+      "zinc" to massToJsMap(record.zinc),
+      "name" to record.name,
+      "mealType" to record.mealType,
+      "metadata" to convertMetadataToJSMap(record.metadata),
     )
   }
 
-  override fun getAggregateGroupByDurationRequest(record: ReadableMap): AggregateGroupByDurationRequest {
-    return AggregateGroupByDurationRequest(
-      metrics = aggregateMetrics,
-      timeRangeFilter = record.getTimeRangeFilter("timeRangeFilter"),
-      timeRangeSlicer = mapJsDurationToDuration(record.getMap("timeRangeSlicer")),
-      dataOriginFilter = convertJsToDataOriginSet(record.getArray("dataOriginFilter"))
+  override fun parseAggregationResult(record: AggregationResult): Map<String, Any?> {
+    return mapOf(
+      "BIOTIN_TOTAL" to massToJsMap(record[NutritionRecord.BIOTIN_TOTAL]),
+      "CAFFEINE_TOTAL" to massToJsMap(record[NutritionRecord.CAFFEINE_TOTAL]),
+      "CALCIUM_TOTAL" to massToJsMap(record[NutritionRecord.CALCIUM_TOTAL]),
+      "ENERGY_TOTAL" to energyToJsMap(record[NutritionRecord.ENERGY_TOTAL]),
+      "ENERGY_FROM_FAT_TOTAL" to energyToJsMap(record[NutritionRecord.ENERGY_FROM_FAT_TOTAL]),
+      "CHLORIDE_TOTAL" to massToJsMap(record[NutritionRecord.CHLORIDE_TOTAL]),
+      "CHOLESTEROL_TOTAL" to massToJsMap(record[NutritionRecord.CHOLESTEROL_TOTAL]),
+      "CHROMIUM_TOTAL" to massToJsMap(record[NutritionRecord.CHROMIUM_TOTAL]),
+      "COPPER_TOTAL" to massToJsMap(record[NutritionRecord.COPPER_TOTAL]),
+      "DIETARY_FIBER_TOTAL" to massToJsMap(record[NutritionRecord.DIETARY_FIBER_TOTAL]),
+      "FOLATE_TOTAL" to massToJsMap(record[NutritionRecord.FOLATE_TOTAL]),
+      "FOLIC_ACID_TOTAL" to massToJsMap(record[NutritionRecord.FOLIC_ACID_TOTAL]),
+      "IODINE_TOTAL" to massToJsMap(record[NutritionRecord.IODINE_TOTAL]),
+      "IRON_TOTAL" to massToJsMap(record[NutritionRecord.IRON_TOTAL]),
+      "MAGNESIUM_TOTAL" to massToJsMap(record[NutritionRecord.MAGNESIUM_TOTAL]),
+      "MANGANESE_TOTAL" to massToJsMap(record[NutritionRecord.MANGANESE_TOTAL]),
+      "MOLYBDENUM_TOTAL" to massToJsMap(record[NutritionRecord.MOLYBDENUM_TOTAL]),
+      "MONOUNSATURATED_FAT_TOTAL" to massToJsMap(record[NutritionRecord.MONOUNSATURATED_FAT_TOTAL]),
+      "NIACIN_TOTAL" to massToJsMap(record[NutritionRecord.NIACIN_TOTAL]),
+      "PANTOTHENIC_ACID_TOTAL" to massToJsMap(record[NutritionRecord.PANTOTHENIC_ACID_TOTAL]),
+      "PHOSPHORUS_TOTAL" to massToJsMap(record[NutritionRecord.PHOSPHORUS_TOTAL]),
+      "POLYUNSATURATED_FAT_TOTAL" to massToJsMap(record[NutritionRecord.POLYUNSATURATED_FAT_TOTAL]),
+      "POTASSIUM_TOTAL" to massToJsMap(record[NutritionRecord.POTASSIUM_TOTAL]),
+      "PROTEIN_TOTAL" to massToJsMap(record[NutritionRecord.PROTEIN_TOTAL]),
+      "RIBOFLAVIN_TOTAL" to massToJsMap(record[NutritionRecord.RIBOFLAVIN_TOTAL]),
+      "SATURATED_FAT_TOTAL" to massToJsMap(record[NutritionRecord.SATURATED_FAT_TOTAL]),
+      "SELENIUM_TOTAL" to massToJsMap(record[NutritionRecord.SELENIUM_TOTAL]),
+      "SODIUM_TOTAL" to massToJsMap(record[NutritionRecord.SODIUM_TOTAL]),
+      "SUGAR_TOTAL" to massToJsMap(record[NutritionRecord.SUGAR_TOTAL]),
+      "THIAMIN_TOTAL" to massToJsMap(record[NutritionRecord.THIAMIN_TOTAL]),
+      "TOTAL_CARBOHYDRATE_TOTAL" to massToJsMap(record[NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL]),
+      "TOTAL_FAT_TOTAL" to massToJsMap(record[NutritionRecord.TOTAL_FAT_TOTAL]),
+      "ZINC_TOTAL" to massToJsMap(record[NutritionRecord.ZINC_TOTAL]),
+      "VITAMIN_A_TOTAL" to massToJsMap(record[NutritionRecord.VITAMIN_A_TOTAL]),
+      "VITAMIN_B12_TOTAL" to massToJsMap(record[NutritionRecord.VITAMIN_B12_TOTAL]),
+      "VITAMIN_B6_TOTAL" to massToJsMap(record[NutritionRecord.VITAMIN_B6_TOTAL]),
+      "VITAMIN_C_TOTAL" to massToJsMap(record[NutritionRecord.VITAMIN_C_TOTAL]),
+      "VITAMIN_D_TOTAL" to massToJsMap(record[NutritionRecord.VITAMIN_D_TOTAL]),
+      "VITAMIN_E_TOTAL" to massToJsMap(record[NutritionRecord.VITAMIN_E_TOTAL]),
+      "VITAMIN_K_TOTAL" to massToJsMap(record[NutritionRecord.VITAMIN_K_TOTAL]),
+      "dataOrigins" to convertDataOriginsToJsArray(record.dataOrigins),
     )
-  }
-
-  override fun getAggregateGroupByPeriodRequest(record: ReadableMap): AggregateGroupByPeriodRequest {
-    return AggregateGroupByPeriodRequest(
-      metrics = aggregateMetrics,
-      timeRangeFilter = record.getTimeRangeFilterLocal("timeRangeFilter"),
-      timeRangeSlicer = mapJsPeriodToPeriod(record.getMap("timeRangeSlicer")),
-      dataOriginFilter = convertJsToDataOriginSet(record.getArray("dataOriginFilter"))
-    )
-  }
-
-  override fun parseAggregationResult(record: AggregationResult): WritableNativeMap {
-    return WritableNativeMap().apply {
-      putMap("BIOTIN_TOTAL", massToJsMap(record[NutritionRecord.BIOTIN_TOTAL]))
-      putMap("CAFFEINE_TOTAL", massToJsMap(record[NutritionRecord.CAFFEINE_TOTAL]))
-      putMap("CALCIUM_TOTAL", massToJsMap(record[NutritionRecord.CALCIUM_TOTAL]))
-      putMap("ENERGY_TOTAL", energyToJsMap(record[NutritionRecord.ENERGY_TOTAL]))
-      putMap(
-        "ENERGY_FROM_FAT_TOTAL", energyToJsMap(record[NutritionRecord.ENERGY_FROM_FAT_TOTAL])
-      )
-      putMap("CHLORIDE_TOTAL", massToJsMap(record[NutritionRecord.CHLORIDE_TOTAL]))
-      putMap("CHOLESTEROL_TOTAL", massToJsMap(record[NutritionRecord.CHOLESTEROL_TOTAL]))
-      putMap("CHROMIUM_TOTAL", massToJsMap(record[NutritionRecord.CHROMIUM_TOTAL]))
-      putMap("COPPER_TOTAL", massToJsMap(record[NutritionRecord.COPPER_TOTAL]))
-      putMap("DIETARY_FIBER_TOTAL", massToJsMap(record[NutritionRecord.DIETARY_FIBER_TOTAL]))
-      putMap("FOLATE_TOTAL", massToJsMap(record[NutritionRecord.FOLATE_TOTAL]))
-      putMap("FOLIC_ACID_TOTAL", massToJsMap(record[NutritionRecord.FOLIC_ACID_TOTAL]))
-      putMap("IODINE_TOTAL", massToJsMap(record[NutritionRecord.IODINE_TOTAL]))
-      putMap("IRON_TOTAL", massToJsMap(record[NutritionRecord.IRON_TOTAL]))
-      putMap("MAGNESIUM_TOTAL", massToJsMap(record[NutritionRecord.MAGNESIUM_TOTAL]))
-      putMap("MANGANESE_TOTAL", massToJsMap(record[NutritionRecord.MANGANESE_TOTAL]))
-      putMap("MOLYBDENUM_TOTAL", massToJsMap(record[NutritionRecord.MOLYBDENUM_TOTAL]))
-      putMap(
-        "MONOUNSATURATED_FAT_TOTAL", massToJsMap(record[NutritionRecord.MONOUNSATURATED_FAT_TOTAL])
-      )
-      putMap("NIACIN_TOTAL", massToJsMap(record[NutritionRecord.NIACIN_TOTAL]))
-      putMap("PANTOTHENIC_ACID_TOTAL", massToJsMap(record[NutritionRecord.PANTOTHENIC_ACID_TOTAL]))
-      putMap("PHOSPHORUS_TOTAL", massToJsMap(record[NutritionRecord.PHOSPHORUS_TOTAL]))
-      putMap(
-        "POLYUNSATURATED_FAT_TOTAL", massToJsMap(record[NutritionRecord.POLYUNSATURATED_FAT_TOTAL])
-      )
-      putMap("POTASSIUM_TOTAL", massToJsMap(record[NutritionRecord.POTASSIUM_TOTAL]))
-      putMap("PROTEIN_TOTAL", massToJsMap(record[NutritionRecord.PROTEIN_TOTAL]))
-      putMap("RIBOFLAVIN_TOTAL", massToJsMap(record[NutritionRecord.RIBOFLAVIN_TOTAL]))
-      putMap("SATURATED_FAT_TOTAL", massToJsMap(record[NutritionRecord.SATURATED_FAT_TOTAL]))
-      putMap("SELENIUM_TOTAL", massToJsMap(record[NutritionRecord.SELENIUM_TOTAL]))
-      putMap("SODIUM_TOTAL", massToJsMap(record[NutritionRecord.SODIUM_TOTAL]))
-      putMap("SUGAR_TOTAL", massToJsMap(record[NutritionRecord.SUGAR_TOTAL]))
-      putMap("THIAMIN_TOTAL", massToJsMap(record[NutritionRecord.THIAMIN_TOTAL]))
-      putMap(
-        "TOTAL_CARBOHYDRATE_TOTAL", massToJsMap(record[NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL])
-      )
-      putMap("TOTAL_FAT_TOTAL", massToJsMap(record[NutritionRecord.TOTAL_FAT_TOTAL]))
-      putMap("ZINC_TOTAL", massToJsMap(record[NutritionRecord.ZINC_TOTAL]))
-      putMap("VITAMIN_A_TOTAL", massToJsMap(record[NutritionRecord.VITAMIN_A_TOTAL]))
-      putMap("VITAMIN_B12_TOTAL", massToJsMap(record[NutritionRecord.VITAMIN_B12_TOTAL]))
-      putMap("VITAMIN_B6_TOTAL", massToJsMap(record[NutritionRecord.VITAMIN_B6_TOTAL]))
-      putMap("VITAMIN_C_TOTAL", massToJsMap(record[NutritionRecord.VITAMIN_C_TOTAL]))
-      putMap("VITAMIN_D_TOTAL", massToJsMap(record[NutritionRecord.VITAMIN_D_TOTAL]))
-      putMap("VITAMIN_E_TOTAL", massToJsMap(record[NutritionRecord.VITAMIN_E_TOTAL]))
-      putMap("VITAMIN_K_TOTAL", massToJsMap(record[NutritionRecord.VITAMIN_K_TOTAL]))
-      putArray("dataOrigins", convertDataOriginsToJsArray(record.dataOrigins))
-    }
-  }
-
-  override fun parseAggregationResultGroupedByDuration(record: List<AggregationResultGroupedByDuration>): WritableNativeArray {
-    return WritableNativeArray().apply {
-      record.forEach {
-        val map = WritableNativeMap().apply {
-          putMap("result", parseAggregationResult(it.result))
-          putString("startTime", it.startTime.toString())
-          putString("endTime", it.endTime.toString())
-          putString("zoneOffset", it.zoneOffset.toString())
-        }
-        pushMap(map)
-      }
-    }
-  }
-
-  override fun parseAggregationResultGroupedByPeriod(record: List<AggregationResultGroupedByPeriod>): WritableNativeArray {
-    return WritableNativeArray().apply {
-      record.forEach {
-        val map = WritableNativeMap().apply {
-          putMap("result", parseAggregationResult(it.result))
-          putString("startTime", it.startTime.toString())
-          putString("endTime", it.endTime.toString())
-        }
-        pushMap(map)
-      }
-    }
   }
 }

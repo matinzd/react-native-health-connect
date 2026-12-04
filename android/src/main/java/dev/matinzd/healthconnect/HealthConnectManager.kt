@@ -3,6 +3,7 @@ package dev.matinzd.healthconnect
 import android.content.Intent
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.changes.DeletionChange
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReadableArray
@@ -90,7 +91,7 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
         try {
           val exerciseRoute = permissionLauncher.requestExerciseRoute(recordId)
           if (exerciseRoute != null) {
-            promise.resolve(ReactExerciseSessionRecord.parseExerciseRoute(exerciseRoute))
+            promise.resolve(Arguments.makeNativeArray(ReactExerciseSessionRecord.parseExerciseRoute(exerciseRoute)))
           } else {
             promise.rejectWithException(ExerciseRouteAccessDenied())
           }
@@ -231,14 +232,7 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
           val changesResponse = healthConnectClient.getChanges(changesToken)
 
           promise.resolve(WritableNativeMap().apply {
-            val upsertionChanges = WritableNativeArray()
             val deletionChanges = WritableNativeArray()
-
-            for (record in ReactHealthRecord.upsertedRecords(changesResponse.changes)) {
-              upsertionChanges.pushMap(WritableNativeMap().apply {
-                putMap("record", ReactHealthRecord.parseRecord(record))
-              })
-            }
 
             for (change in changesResponse.changes) {
               if (change is DeletionChange) {
@@ -248,7 +242,10 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
               }
             }
 
-            putArray("upsertionChanges", upsertionChanges)
+            putArray(
+              "upsertionChanges",
+              Arguments.makeNativeArray(ReactHealthRecord.parseUpsertionChanges(changesResponse.changes))
+            )
             putArray("deletionChanges", deletionChanges)
             putString("nextChangesToken", changesResponse.nextChangesToken)
             putBoolean("hasMore", changesResponse.hasMore)

@@ -1,30 +1,33 @@
 # Adding or changing a record type
 
-The work is spread across parallel registries on both sides of the bridge. Missing one fails at
-runtime, not at compile time.
+The work is one Kotlin adapter plus the TS unions. The TS unions are not checked at compile time
+against the Kotlin side, but `RecordAdapterRegistryTest` fails if a `recordType` in
+`src/types/records.types.ts` has no adapter, or the reverse.
 
-Using `StepsCadence` as the reference implementation:
+Using `Steps` as the reference implementation:
 
 ## Kotlin
 
-1. `android/src/main/java/dev/matinzd/healthconnect/records/ReactStepsCadenceRecord.kt` —
-   implement `ReactHealthRecordImpl<StepsCadenceRecord>`. If the type does not support
-   aggregation, throw `AggregationNotSupported()` from the aggregate methods (existing records
-   show the convention).
-2. Register in **all three** maps in `utils/HealthConnectUtils.kt`:
-   - `reactRecordTypeToClassMap` — `"StepsCadence" to StepsCadenceRecord::class`
-   - `reactRecordTypeToReactClassMap` — `"StepsCadence" to ReactStepsCadenceRecord::class.java`
-   - `healthConnectClassToReactClassMap` — `StepsCadenceRecord::class.java to ReactStepsCadenceRecord::class.java`
-
-   The third is only exercised by `getChanges`, so omitting it passes every read/write test and
-   breaks the change feed.
+1. `android/src/main/java/dev/matinzd/healthconnect/records/ReactXxxRecord.kt` — extend
+   `ReactHealthRecordImpl<XxxRecord>("Xxx", XxxRecord::class, setOf(...metrics))`. Implement
+   `parseWriteRecord` and `parseRecord` (return a plain `Map<String, Any?>`). If aggregable,
+   pass the metrics and override `parseAggregationResult`; otherwise omit the metrics.
+   `ReactStepsRecord` and `ReactBodyFatRecord` show both cases.
+2. Add one instance to `recordAdapters` in `utils/HealthConnectUtils.kt`. Type and SDK-class
+   lookups derive from it.
+3. Add JVM tests under `android/src/test/.../records`: a write-parse test and a whole-map
+   `parseRecord` test, plus `assertAggregateRequests` and a `parseAggregationResult` test if
+   aggregable. Tests are grouped by family (`ActivityRecordsTest`, `VitalsRecordsTest`, ...).
+   Shared fixtures and helpers (`writeOne`, `testMetadata`, `emptyAggregationResult`, zero unit
+   maps) are in `TestFixtures.kt`. In `RecordAdapterRegistryTest`, update the adapter count, and
+   the non-aggregable list if the type does not aggregate.
 
 ## TypeScript
 
-3. `src/types/records.types.ts` — the record interface with its `recordType` literal, added to the
+4. `src/types/records.types.ts` — the record interface with its `recordType` literal, added to the
    `HealthConnectRecord` union.
-4. `src/types/results.types.ts` — the `...RecordResult` interface and its union entry.
-5. `src/types/aggregate.types.ts` — the aggregate result interface and union entry, if aggregable.
+5. `src/types/results.types.ts` — the `...RecordResult` interface and its union entry.
+6. `src/types/aggregate.types.ts` — the aggregate result interface and union entry, if aggregable.
 
 Reusable unit helpers (`massToJsMap`, energy, power, temperature, velocity, length …) already
 exist in `utils/HealthConnectUtils.kt`; the corresponding `Invalid*` exceptions are in
@@ -32,5 +35,6 @@ exist in `utils/HealthConnectUtils.kt`; the corresponding `Invalid*` exceptions 
 
 ## Verify
 
-`yarn typecheck` catches the TS side. The Kotlin registries are not type-checked against each
-other — exercise the type through the example app (insert → read → aggregate → `getChanges`).
+`yarn typecheck` catches the TS side. Run the JVM tests with
+`cd example/android && ./gradlew :react-native-health-connect:testDebugUnitTest`, then exercise
+the type through the example app (insert → read → aggregate → `getChanges`).
