@@ -187,6 +187,22 @@ headless task with a scheduler such as
 `READ_HEALTH_DATA_IN_BACKGROUND` permission. See the
 [Background tasks guide](https://matinzd.github.io/react-native-health-connect/docs/background-tasks).
 
+## FAQ
+
+Most "missing data" reports are not bugs in this library. Health Connect only stores data, so
+another app must write the data before you can read it. Check the data in the
+[Health Connect Toolbox](https://developer.android.com/health-and-fitness/guides/health-connect/test/health-connect-toolbox)
+first. The [FAQ](https://matinzd.github.io/react-native-health-connect/docs/faq) covers the common
+cases:
+
+- [Empty results](https://matinzd.github.io/react-native-health-connect/docs/faq#empty-results)
+- [`ActiveCaloriesBurned` is empty or 0](https://matinzd.github.io/react-native-health-connect/docs/faq#active-calories)
+- [Exercise sessions without distance, calories or heart rate](https://matinzd.github.io/react-native-health-connect/docs/faq#exercise-session-details)
+- [Wrong or missing step totals](https://matinzd.github.io/react-native-health-connect/docs/faq#step-totals)
+- [Daily buckets split across two days](https://matinzd.github.io/react-native-health-connect/docs/faq#group-by-day)
+- [`getChanges` returns no changes](https://matinzd.github.io/react-native-health-connect/docs/faq#get-changes)
+- [`ExerciseType` values differ from the Android docs](https://matinzd.github.io/react-native-health-connect/docs/faq#exercise-type-values)
+
 ## Alternatives
 
 For iOS there are two alteranatives you can use which is very similar to Health Connect on Android. First one is [@kingstinct/react-native-healthkit](https://github.com/kingstinct/react-native-healthkit) and the other one is [react-native-health](https://github.com/agencyenterprise/react-native-health). These options are similar in functionality and can help you manage your health data on iOS.

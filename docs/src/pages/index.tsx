@@ -122,7 +122,7 @@ const GUIDE_LINKS: [string, string][] = [
   ['Background tasks', '/docs/background-tasks'],
   ['API reference', '/docs/api/overview'],
   ['Exceptions', '/docs/api/exceptions'],
-  ['Troubleshooting', '/docs/troubleshooting'],
+  ['FAQ', '/docs/faq'],
 ];
 
 const AGENT_SNIPPET = `For \`react-native-health-connect\`, read the docs index:

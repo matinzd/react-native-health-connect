@@ -88,7 +88,7 @@ const config = {
           'api/overview.md',
           'api/methods/*',
           'api/exceptions.md',
-          'troubleshooting.md',
+          'faq.md',
           'contributing.md',
         ],
         description:
@@ -161,7 +161,7 @@ const config = {
               { label: 'Permissions', to: '/docs/permissions' },
               { label: 'Background tasks', to: '/docs/background-tasks' },
               { label: 'API reference', to: '/docs/api/overview' },
-              { label: 'Troubleshooting', to: '/docs/troubleshooting' },
+              { label: 'FAQ', to: '/docs/faq' },
             ],
           },
           {
