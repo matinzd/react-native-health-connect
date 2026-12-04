@@ -28,7 +28,8 @@ export const STEPS = [
 
 export type StepKey = (typeof STEPS)[number]['key'];
 // 'na' means the step does not apply: aggregation on a non-aggregable type
-// that was correctly rejected, or a step skipped because insert failed.
+// that was correctly rejected, or a step skipped because insert failed
+// (every step after insert needs the inserted record).
 export type StepResult = 'pass' | 'fail' | 'na';
 
 export type Row = {
@@ -57,6 +58,8 @@ export async function runType(recordType: RecordType): Promise<Row> {
   const id = inserted.ok ? (inserted.value as string[])[0] : undefined;
 
   try {
+    // Every step below checks the inserted record. Without it they would
+    // pass on empty data and prove nothing, so they stay 'na'.
     if (id) {
       const read = await call(async () => {
         const res = await readRecords(recordType, {
@@ -71,28 +74,30 @@ export async function runType(recordType: RecordType): Promise<Row> {
       });
       note('read', read);
       note('readOne', await call(() => readRecord(recordType, id)));
-    }
 
-    // Aggregation does not need the insert to succeed.
-    const filter = windowFor(record);
-    const aggregations: [StepKey, () => Promise<unknown>][] = [
-      ['aggregate', () => aggregate(recordType, filter)],
-      ['duration', () => groupByDuration(recordType, filter)],
-      ['period', () => groupByPeriod(recordType, filter)],
-    ];
-    for (const [step, fn] of aggregations) {
-      const outcome = await call(fn);
-      if (isAggregable(recordType)) {
-        note(step, outcome);
-      } else if (!outcome.ok && outcome.code === 'AGGREGATION_NOT_SUPPORTED') {
-        steps[step] = 'na';
-      } else {
-        steps[step] = 'fail';
-        errors.push(
-          `${step}: expected AGGREGATION_NOT_SUPPORTED, got ${
-            outcome.ok ? 'a result' : outcome.code
-          }`
-        );
+      const filter = windowFor(record);
+      const aggregations: [StepKey, () => Promise<unknown>][] = [
+        ['aggregate', () => aggregate(recordType, filter)],
+        ['duration', () => groupByDuration(recordType, filter)],
+        ['period', () => groupByPeriod(recordType, filter)],
+      ];
+      for (const [step, fn] of aggregations) {
+        const outcome = await call(fn);
+        if (isAggregable(recordType)) {
+          note(step, outcome);
+        } else if (
+          !outcome.ok &&
+          outcome.code === 'AGGREGATION_NOT_SUPPORTED'
+        ) {
+          steps[step] = 'na';
+        } else {
+          steps[step] = 'fail';
+          errors.push(
+            `${step}: expected AGGREGATION_NOT_SUPPORTED, got ${
+              outcome.ok ? 'a result' : outcome.code
+            }`
+          );
+        }
       }
     }
   } finally {

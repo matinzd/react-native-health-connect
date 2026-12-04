@@ -106,8 +106,9 @@ export function RunAllScreen() {
         </ButtonRow>
         <Text style={[type.caption, { color: c.inkMuted }]}>
           Grant all permissions on the Status screen first. A dash means the
-          step does not apply: the type does not aggregate and the native side
-          rejected it correctly, or insert failed. Each line is also logged to
+          step did not run or does not apply: insert failed, so the steps that
+          need the inserted record were skipped, or the type does not aggregate
+          and the native side rejected it correctly. Each line is also logged to
           logcat with the prefix [RunAll].
         </Text>
       </Card>

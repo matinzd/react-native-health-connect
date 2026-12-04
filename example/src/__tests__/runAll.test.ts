@@ -110,3 +110,24 @@ it('reports the insert error and skips the id steps', async () => {
   });
   expect(mockLib.deleteRecordsByUuids).not.toHaveBeenCalled();
 });
+
+it('skips the aggregate steps when insert fails', async () => {
+  mockLib.insertRecords.mockRejectedValue(nativeError('UNKNOWN_ERROR'));
+  const row = await runType('StepsCadence');
+  expect(row.status).toBe('fail');
+  expect(row.steps).toEqual({
+    insert: 'fail',
+    read: 'na',
+    readOne: 'na',
+    aggregate: 'na',
+    duration: 'na',
+    period: 'na',
+    delete: 'na',
+  });
+  expect(row.error).toBe('insert: UNKNOWN_ERROR unknown_error');
+  expect(mockLib.readRecords).not.toHaveBeenCalled();
+  expect(mockLib.readRecord).not.toHaveBeenCalled();
+  expect(mockLib.aggregateRecord).not.toHaveBeenCalled();
+  expect(mockLib.aggregateGroupByDuration).not.toHaveBeenCalled();
+  expect(mockLib.aggregateGroupByPeriod).not.toHaveBeenCalled();
+});
