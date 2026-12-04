@@ -305,10 +305,14 @@ export const RECORDS: { [T in RecordType]: Entry<T> } = {
   },
   MenstruationPeriod: {
     category: 'Cycle tracking',
-    // The TS type says `time`, but the native adapter reads startTime and
-    // endTime. This sample follows the TS type on purpose, so the mismatch
-    // shows up as a failure.
-    sample: (c) => ({ recordType: 'MenstruationPeriod', ...instant(c) }),
+    sample: (c) => ({
+      recordType: 'MenstruationPeriod',
+      // `time` only satisfies the old instantaneous TS type. The native
+      // adapter reads startTime and endTime and ignores it. Remove it once the
+      // interval type ships.
+      ...instant(c),
+      ...interval(c),
+    }),
   },
   OvulationTest: {
     category: 'Cycle tracking',
