@@ -173,17 +173,11 @@ export function StatusScreen() {
         ) : null}
         {SPECIAL_PERMISSIONS.map(({ label, permission }) => {
           const has = grantedKeys.has(key(permission));
-          // Older library versions never report ReadHealthDataHistory from
-          // getGrantedPermissions, so a missing entry is not proof it is denied.
-          const unknown =
-            !has && permission.recordType === 'ReadHealthDataHistory';
           return (
             <Line key={label} label={label}>
               <Pill
-                status={unknown ? 'idle' : has ? 'pass' : 'unsupported'}
-                label={
-                  unknown ? 'Not reported' : has ? 'Granted' : 'Not granted'
-                }
+                status={has ? 'pass' : 'unsupported'}
+                label={has ? 'Granted' : 'Not granted'}
               />
             </Line>
           );

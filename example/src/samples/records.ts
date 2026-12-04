@@ -307,10 +307,6 @@ export const RECORDS: { [T in RecordType]: Entry<T> } = {
     category: 'Cycle tracking',
     sample: (c) => ({
       recordType: 'MenstruationPeriod',
-      // `time` only satisfies the old instantaneous TS type. The native
-      // adapter reads startTime and endTime and ignores it. Remove it once the
-      // interval type ships.
-      ...instant(c),
       ...interval(c),
     }),
   },
