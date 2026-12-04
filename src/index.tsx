@@ -173,18 +173,18 @@ export function insertRecords(
   records: HealthConnectRecord[]
 ): Promise<string[]> {
   if (records.length === 0) {
-    throw new HealthConnectError(
-      'You must provide at least one record',
-      'insertRecords'
-    );
+    return Promise.resolve([]);
   }
 
   const recordTypes = records.map((record) => record.recordType);
   const uniqueRecordTypes = new Set(recordTypes);
   if (uniqueRecordTypes.size > 1) {
-    throw new HealthConnectError(
-      'All records must have the same type',
-      'insertRecords'
+    return Promise.reject(
+      new HealthConnectError(
+        'All records must have the same type',
+        'insertRecords',
+        'ARGUMENT_VALIDATION_ERROR'
+      )
     );
   }
 
