@@ -23,11 +23,36 @@ On Android it uses WorkManager. It also works in apps that are not Expo apps.
 ## 1. Install the scheduler
 
 ```sh
-npx expo install expo-background-task expo-task-manager
+npx expo install expo-background-task expo-task-manager @react-native-async-storage/async-storage
 ```
 
+The example task in step 3 uses AsyncStorage to keep the changes token between runs. You can use
+a different persistent storage instead.
+
 If your app does not use Expo, [install the `expo` package](https://docs.expo.dev/bare/installing-expo-modules/)
-first.
+first. These packages contain native code, so build the app again after you install them. Expo Go
+does not run background tasks. Use a development build or a release build.
+
+:::warning Release builds with R8
+WorkManager stores its jobs in a Room database. If R8 minifies your release build, it can remove
+the constructor of that database, and the app crashes at launch with
+`NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>`. Add this keep rule:
+
+```proguard title="android/app/proguard-rules.pro"
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+```
+
+With Expo, add it with the
+[`expo-build-properties`](https://docs.expo.dev/versions/latest/sdk/build-properties/) plugin:
+
+```json title="app.json"
+["expo-build-properties", {
+  "android": {
+    "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+  }
+}]
+```
+:::
 
 ## 2. Declare the background read permission
 
@@ -70,8 +95,9 @@ not granted. Check the result of `getGrantedPermissions` before you rely on it.
 
 ## 3. Define the task
 
-Define the task in your app's entry file (`index.js`), outside of all components. Android can
-start the task when no screen is open, so the task must not depend on React state.
+Define the task at the top level of a file, outside of all components, and import that file from
+your app's entry file. Android can start the task when no screen is open, so the task must not
+depend on React state.
 
 The task runs in a new JavaScript context when the app is closed, so:
 
@@ -123,7 +149,9 @@ TaskManager.defineTask(HEALTH_SYNC_TASK, async () => {
         return BackgroundTask.BackgroundTaskResult.Failed;
       }
 
-      await uploadToServer(result.upsertionChanges, result.deletionChanges);
+      if (result.upsertionChanges.length > 0 || result.deletionChanges.length > 0) {
+        await uploadToServer(result.upsertionChanges, result.deletionChanges);
+      }
 
       changesToken = result.nextChangesToken;
       await AsyncStorage.setItem(TOKEN_KEY, changesToken);
@@ -141,13 +169,15 @@ TaskManager.defineTask(HEALTH_SYNC_TASK, async () => {
 Import the file from your entry file, so that the task exists before Android starts it:
 
 ```js title="index.js"
-import { AppRegistry } from 'react-native';
+import { registerRootComponent } from 'expo';
 import './src/healthSyncTask';
-import App from './src/App';
-import { name as appName } from './app.json';
+import App from './App';
 
-AppRegistry.registerComponent(appName, () => App);
+registerRootComponent(App);
 ```
+
+- In an app without Expo, import the file before `AppRegistry.registerComponent(...)`.
+- With Expo Router, import the file at the top of `app/_layout.tsx`.
 
 :::note
 If you request `recordTypes` in the first `getChanges` call without a token, you get a token and
@@ -175,36 +205,63 @@ To stop the task:
 await BackgroundTask.unregisterTaskAsync(HEALTH_SYNC_TASK);
 ```
 
+If the task is already registered, `registerTaskAsync` does not change its options. To change
+`minimumInterval`, unregister the task first, then register it again.
+
 ## 5. Test the task
 
 Background tasks are difficult to test because Android decides when they run. You can start them
-yourself.
+yourself with `adb`. This works in a release build and tests the real case, where the app is
+closed:
 
-In a development build, call:
-
-```ts
-await BackgroundTask.triggerTaskWorkerForTestingAsync();
-```
-
-In a release build, use `adb`:
-
-1. Open the app, register the task, then put the app in the background.
+1. Open the app and register the task. Then swipe the app away from the recent apps screen.
 2. Find the job ID:
 
    ```sh
-   adb shell dumpsys jobscheduler | grep -A 40 -m 1 -E "JOB #.* <your.package.name>"
+   adb shell dumpsys jobscheduler <your.package.name> | grep "JOB "
+   ```
+
+   On Android 14 and later, the line looks like this. The job ID is the number after the `/`,
+   here `0`:
+
+   ```text
+   JOB androidx.work.systemjobscheduler:u0a472/0: ... #BackgroundTaskWork#@androidx.work.systemjobscheduler@<your.package.name>/...
    ```
 
 3. Run the job:
 
    ```sh
+   # Android 14 and later
+   adb shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler <your.package.name> <JOB_ID>
+
+   # Android 13 and earlier
    adb shell cmd jobscheduler run -f <your.package.name> <JOB_ID>
    ```
 
-4. Look at the output with `adb logcat`.
+4. Look at the output:
 
-Also test the task after you swipe the app away from the recent apps screen. Then the task runs
-with no screen open.
+   ```sh
+   adb logcat -s ReactNativeJS BackgroundTaskWork BackgroundTaskScheduler TaskService
+   ```
+
+:::tip
+- Each run schedules a new job with a new job ID. Find the job ID again before each run.
+- When the app process is not running, WorkManager can reschedule the job while it starts, and
+  the first forced run does nothing. If you see no output, run the same command again.
+:::
+
+`BackgroundTask.triggerTaskWorkerForTestingAsync()` is also available in development builds. On
+Android it does nothing while the app is in the foreground, so call it when the app goes to the
+background, for example from an `AppState` listener. It runs the task in the JavaScript context
+that is already open, so it does not test a closed app.
+
+```ts
+AppState.addEventListener('change', (state) => {
+  if (state === 'background') {
+    BackgroundTask.triggerTaskWorkerForTestingAsync();
+  }
+});
+```
 
 ## Limits
 
@@ -219,6 +276,8 @@ with no screen open.
 - **Device makers.** Some device makers stop background work more than standard Android does. See
   [dontkillmyapp.com](https://dontkillmyapp.com).
 - **Time limit.** WorkManager stops a task after approximately 10 minutes. Keep each run short.
+- **Network.** On Android, `expo-background-task` runs the task only when the device has a network
+  connection.
 
 ## Other schedulers
 
