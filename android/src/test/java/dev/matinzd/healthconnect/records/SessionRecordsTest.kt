@@ -64,7 +64,7 @@ class SessionRecordsTest {
     val adapter = ReactSleepSessionRecord()
     val stage = SleepSessionRecord.Stage(testTime, testTime.plusSeconds(1800), SleepSessionRecord.STAGE_TYPE_DEEP)
 
-    // The write side reads the notes from "description", while the read side returns "notes".
+    // "description" is the legacy write key, still accepted when "notes" is absent.
     assertEquals(
       SleepSessionRecord(
         startTime = testTime,
@@ -124,5 +124,20 @@ class SessionRecordsTest {
       mapOf("SLEEP_DURATION_TOTAL" to 0.0, "dataOrigins" to testDataOrigins),
       adapter.parseAggregationResult(emptyAggregationResult),
     )
+  }
+
+  @Test
+  fun sleepSessionWriteReadsNotes() {
+    val adapter = ReactSleepSessionRecord()
+    fun write(vararg notes: String) = adapter.writeOne(
+      "startTime", testTime.toString(),
+      "endTime", testEndTime.toString(),
+      *notes,
+    ).notes
+
+    // SleepSessionRecord in records.types.ts has `notes`, the same key the read side returns.
+    assertEquals("Slept well", write("notes", "Slept well"))
+    assertEquals("Slept well", write("notes", "Slept well", "description", "Legacy"))
+    assertEquals(null, write())
   }
 }
