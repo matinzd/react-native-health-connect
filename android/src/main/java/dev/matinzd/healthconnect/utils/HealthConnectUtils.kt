@@ -283,7 +283,8 @@ val recordAdapters: List<ReactHealthRecordImpl<*>> = listOf(
   ReactWeightRecord(),
   ReactWheelchairPushesRecord(),
   ReactIntermenstrualBleedingRecord(),
-  ReactMenstruationPeriodRecord()
+  ReactMenstruationPeriodRecord(),
+  ReactPlannedExerciseSessionRecord(),
 )
 
 val recordAdaptersByType: Map<String, ReactHealthRecordImpl<*>> = recordAdapters.associateBy { it.recordType }
