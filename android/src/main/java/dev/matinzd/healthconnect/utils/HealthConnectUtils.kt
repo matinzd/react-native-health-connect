@@ -447,7 +447,10 @@ fun powerToJsMap(power: Power?): Map<String, Any?> {
 fun convertChangesTokenRequestOptionsFromJS(options: ReadableMap): ChangesTokenRequest {
   return ChangesTokenRequest(
     recordTypes = convertJsToRecordTypeSet(options.getArray("recordTypes")),
-    dataOriginFilters = convertJsToDataOriginSet(options.getArray("dataOriginFilters")),
+    // `dataOriginFilter` is the documented name; `dataOriginFilters` was the only one read before.
+    dataOriginFilters = convertJsToDataOriginSet(
+      options.getArray("dataOriginFilter") ?: options.getArray("dataOriginFilters")
+    ),
   )
 }
 
