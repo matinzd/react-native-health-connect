@@ -25,7 +25,8 @@ class ReactStepsCadenceRecord : ReactHealthRecordImpl<StepsCadenceRecord>(
         samples = map.getArray("samples")?.toMapList()?.map { sample ->
           StepsCadenceRecord.Sample(
             time = Instant.parse(sample.getString("time")),
-            rate = sample.getDouble("count")
+            // "count" was the old write key; accept it for apps that worked around that bug.
+            rate = if (sample.hasKey("rate")) sample.getDouble("rate") else sample.getDouble("count")
           )
         } ?: emptyList(),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))

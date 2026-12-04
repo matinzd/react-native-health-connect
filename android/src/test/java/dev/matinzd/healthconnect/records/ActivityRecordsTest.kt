@@ -223,7 +223,7 @@ class ActivityRecordsTest {
     val adapter = ReactStepsCadenceRecord()
     val sample = StepsCadenceRecord.Sample(sampleTime, 160.0)
 
-    // The write side reads the sample rate from "count", while the read side returns "rate".
+    // "count" is the legacy write key, still accepted for apps that worked around the old bug.
     assertEquals(
       StepsCadenceRecord(testTime, null, testEndTime, null, listOf(sample), defaultWriteMetadata),
       adapter.writeOne(
@@ -243,6 +243,21 @@ class ActivityRecordsTest {
     assertEquals(
       mapOf("RATE_AVG" to 0.0, "RATE_MAX" to 0.0, "RATE_MIN" to 0.0, "dataOrigins" to testDataOrigins),
       adapter.parseAggregationResult(emptyAggregationResult),
+    )
+  }
+
+  @Test
+  fun stepsCadenceWriteReadsRate() {
+    val adapter = ReactStepsCadenceRecord()
+
+    // StepsCadenceSample in base.types.ts is { time, rate }, the same key the read side returns.
+    assertEquals(
+      listOf(StepsCadenceRecord.Sample(sampleTime, 160.0)),
+      adapter.writeOne(
+        "startTime", testTime.toString(),
+        "endTime", testEndTime.toString(),
+        "samples", JavaOnlyArray.of(JavaOnlyMap.of("time", sampleTime.toString(), "rate", 160.0)),
+      ).samples,
     )
   }
 
