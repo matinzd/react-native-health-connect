@@ -3,6 +3,8 @@ package dev.matinzd.healthconnect.records
 import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
+import androidx.health.connect.client.changes.Change
+import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
@@ -126,6 +128,16 @@ class ReactHealthRecord {
     ): WritableNativeMap {
       val recordClass = createReactHealthRecordInstance<Record>(recordType)
       return recordClass.parseRecord(response.record)
+    }
+
+    /**
+     * Skips records whose SDK class has no adapter (for example a type added in a newer SDK),
+     * so that one such change does not fail the whole call.
+     */
+    fun upsertedRecords(changes: List<Change>): List<Record> {
+      return changes.filterIsInstance<UpsertionChange>()
+        .map { it.record }
+        .filter { healthConnectClassToReactClassMap.containsKey(it.javaClass) }
     }
 
     fun parseRecord(
