@@ -202,6 +202,33 @@ Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BA
 
 See the [Background Access Permission](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/backgroundAccessPermission.md) documentation for more details.
 
+### Read Health Data History Permission
+
+This permission allows your app to read health data recorded more than 30 days before permissions were first granted.
+
+First, add the health data history permission to your `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+```
+
+Then, request the permission in your app:
+
+```ts
+// Request health data history permission
+requestPermission([
+  {
+    accessType: 'read',
+    recordType: 'ReadHealthDataHistory',
+  },
+  // Other permissions...
+]);
+```
+
+Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API.
+
+See the [Read Health Data History Permission](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/readHealthDataHistoryPermission.md) documentation for more details.
+
 ### Exercise Route Permission
 
 This special permission is required to write exercise routes:

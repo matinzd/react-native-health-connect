@@ -429,6 +429,33 @@ Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BA
 
 See the [Background Access Permission](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/backgroundAccessPermission.md) documentation for more details.
 
+#### Read Health Data History Permission
+
+This permission allows your app to read health data recorded more than 30 days before permissions were first granted.
+
+First, add the health data history permission to your `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+```
+
+Then, request the permission in your app:
+
+```ts
+// Request health data history permission
+requestPermission([
+  {
+    accessType: 'read',
+    recordType: 'ReadHealthDataHistory',
+  },
+  // Other permissions...
+]);
+```
+
+Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API.
+
+See the [Read Health Data History Permission](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/readHealthDataHistoryPermission.md) documentation for more details.
+
 #### Exercise Route Permission
 
 This special permission is required to write exercise routes:
@@ -755,6 +782,7 @@ task, and do not call `requestPermission` in the task.
 | **Permission Type**        | **Description**                                                                                                                                                                                                                           |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | BackgroundAccessPermission | Allows your app to read health data in the background, even when your app is not in the foreground. |
+| ReadHealthDataHistory | Allows your app to read health data recorded more than 30 days before permissions were first granted. |
 
 ---
 
@@ -1580,6 +1608,73 @@ Changes tokens are only valid for 30 days. Ensure your app does the following:
 - It regularly updates data for any changes within 30 days or less to avoid stale tokens.
 - It handles cases where the token is no longer valid.
 - It must have a fallback mechanism for obtaining the necessary data. ()
+
+---
+
+## Read Health Data History Permission
+
+Health Connect provides a special permission that allows your app to read health data recorded
+more than 30 days before your app was first granted a Health Connect permission. Without it, reads
+are limited to data from the 30 days prior to the first permission grant onward. This is useful for
+apps that want to show historical trends the first time a user connects their data.
+
+### Setup
+
+#### 1. Add the permission to your AndroidManifest.xml
+
+First, you need to declare the health data history permission in your app's `AndroidManifest.xml` file:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+```
+
+#### 2. Request the permission in your app
+
+Then, include the health data history permission in your permission request:
+
+```ts
+import { requestPermission } from 'react-native-health-connect';
+
+const requestPermissions = () => {
+  requestPermission([
+    {
+      accessType: 'read',
+      recordType: 'ReadHealthDataHistory',
+    },
+    // Other permissions...
+  ]).then((permissions) => {
+    console.log('Granted permissions ', { permissions });
+  });
+};
+```
+
+### Android Implementation
+
+Under the hood, this permission maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API. Without it, reads are limited to records from the 30 days before your app was first granted any Health Connect permission.
+
+### Checking for Health Data History Access
+
+You can check if your app has been granted health data history permission using the `getGrantedPermissions` method:
+
+```ts
+import { getGrantedPermissions } from 'react-native-health-connect';
+
+const checkHistoryAccess = async () => {
+  const permissions = await getGrantedPermissions();
+  const hasHistoryAccess = permissions.some(
+    (permission) =>
+      permission.accessType === 'read' &&
+      permission.recordType === 'ReadHealthDataHistory'
+  );
+
+  console.log('Has health data history access:', hasHistoryAccess);
+};
+```
+
+### Important Notes
+
+- This permission is only available on Android devices with Health Connect support
+- Make sure to explain to users why your app needs access to their historical health data
 
 ---
 
