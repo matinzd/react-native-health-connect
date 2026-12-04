@@ -44,6 +44,14 @@ class PermissionUtils {
 
     fun mapPermissionResult(grantedPermissions: Set<String>): WritableNativeArray {
       return WritableNativeArray().apply {
+        for (permission in toReactPermissions(grantedPermissions)) {
+          pushMap(permission.toReadableMap())
+        }
+      }
+    }
+
+    fun toReactPermissions(grantedPermissions: Set<String>): List<ReactPermission> {
+      return buildList {
         // Handle regular permissions
         for (adapter in recordAdapters) {
           val recordType = adapter.recordType
@@ -51,22 +59,26 @@ class PermissionUtils {
           val writePermissionForRecord = HealthPermission.getWritePermission(adapter.recordClass)
 
           if (grantedPermissions.contains(readPermissionForRecord)) {
-            pushMap(ReactPermission(AccessType.READ, recordType).toReadableMap())
+            add(ReactPermission(AccessType.READ, recordType))
           }
 
           if (grantedPermissions.contains(writePermissionForRecord)) {
-            pushMap(ReactPermission(AccessType.WRITE, recordType).toReadableMap())
+            add(ReactPermission(AccessType.WRITE, recordType))
           }
         }
 
         // Handle special permissions
         if (grantedPermissions.contains(HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE)) {
-          pushMap(ReactPermission(AccessType.WRITE, "ExerciseRoute").toReadableMap())
+          add(ReactPermission(AccessType.WRITE, "ExerciseRoute"))
         }
 
         if (grantedPermissions.contains(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND)
         ) {
-          pushMap(ReactPermission(AccessType.READ, "BackgroundAccessPermission").toReadableMap())
+          add(ReactPermission(AccessType.READ, "BackgroundAccessPermission"))
+        }
+
+        if (grantedPermissions.contains(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)) {
+          add(ReactPermission(AccessType.READ, "ReadHealthDataHistory"))
         }
       }
     }
