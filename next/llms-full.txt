@@ -1,0 +1,1391 @@
+# React Native Health Connect
+
+> Android-only React Native library for Health Connect. Read, write, aggregate and delete health records, request permissions, and sync changes.
+> 
+> Version: Next
+
+This file contains all documentation content in a single document following the llmstxt.org standard.
+
+## Introduction
+
+![](https://developer.android.com/static/images/health-connect/health-connect.svg)
+
+React Native Health Connect
+
+      ![](https://img.shields.io/npm/v/react-native-health-connect.svg?style=for-the-badge&color=4284F3)
+
+      ![](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)
+
+---
+
+This library is a wrapper around Health Connect for react native. Health Connect is an Android API and platform. It unifies data from multiple devices and apps into an ecosystem. For Android developers, it provides a single interface for reading and writing a user’s health and fitness data. For Android users, it offers a place for control over which apps have read and/or write access to different types of data. Health Connect also provides on-device storage. Read more [here](https://developer.android.com/guide/health-and-fitness/health-connect).
+
+:::note
+If your app integrates with Health Connect, before going to production, you need to fill out a form explaining what data types the app reads/writes, and how this data is used. For more information, see [How do I request access to read/write data types?](https://developer.android.com/guide/health-and-fitness/health-connect/frequently-asked-questions#q_how_do_i_request_access_to_readwrite_data_types).
+:::
+
+:::note
+Health Connect is now currently on alpha channel. Check [here](https://developer.android.com/jetpack/androidx/releases/health-connect) for more information.
+:::
+
+Read more about health connect architecture [here](https://developer.android.com/guide/health-and-fitness/health-connect/platform-overview/architecture).
+
+### Features
+
+- Typescript :white_check_mark:
+- Supports both old and new architecture :white_check_mark:
+
+### Tips
+
+1. Keep in mind that this library is **Android only**.
+1. Health Connect is now currently on alpha version. Check [here](https://developer.android.com/jetpack/androidx/releases/health-connect).
+1. If the user declines your permission request twice, your app is permanently locked out, and cannot request permissions again.
+
+Read more about health connect architecture [here](https://developer.android.com/guide/health-and-fitness/health-connect/platform-overview/architecture).
+
+### License
+
+MIT
+
+---
+
+## Get started
+
+### Requirements
+
+React Native 0.89 or higher is required. The library launches the Health Connect dialogs through `ReactContext.registerForActivityResult`, which React Native added in 0.89.
+
+- [Health Connect](https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata&hl=en&gl=US) needs to be installed on the user's device. Starting from Android 14 (Upside Down Cake), Health Connect is part of the Android Framework. Read more [here](https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started#step-1).
+- Health Connect API requires `minSdkVersion=26` (Android Oreo / 8.0).
+- Your app must use the React Native New Architecture, which is the default since React Native 0.76. If your app still uses the old architecture, stay on v4 of this library.
+- If you are planning to release your app on Google Play, you must declare your Health Connect data access. This is now done in the [Play Console](https://play.google.com/apps/publish/signup) — the standalone Google Form previously used for these requests is being retired on September 3rd, 2026, and all submissions go through the Play Console instead. See Google's [health apps declaration guidance](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en), or [how to sign up for a Play Console developer account](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en#zippy=%2Cstep-sign-up-for-a-play-console-developer-account) if you do not have one yet. Approval can take up to 7 days.
+- Approval does not grant you immediate access to Health Connect. A whitelist must propagate to the Health Connect servers, which take an additional 5-7 business days. The whitelist is updated every Monday according to Google Fit AHP support.
+
+:::note
+Health Connect does not appear on the Home screen by default. To open Health Connect, go to Settings > Apps > Health Connect, or add Health Connect to your Quick Settings menu.
+:::
+
+:::note
+Health Connect requires the user to have screen lock enabled with a PIN, pattern, or password so that the health data being stored within Health connect is protected from malicious parties while the device is locked. Please go to Settings > Security > Screen lock to set a screen lock.
+:::
+
+### Compatibility
+
+| react-native-health-connect | React Native | `MainActivity` setup |
+| --- | --- | --- |
+| 6.x | 0.89 or higher | None |
+| 5.x | 0.76 or higher (New Architecture only) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 4.x | 0.71 or higher (latest patch) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 2.x – 3.x | 0.71 or higher | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+
+If your app uses React Native 0.88 or lower, stay on 5.x. If it still uses the old architecture, stay on 4.x.
+
+### Installation
+
+To install react-native-health-connect, use the following command:
+
+```bash
+npm install react-native-health-connect
+```
+
+No `MainActivity` changes are required. The library launches the permission dialogs on your app's existing `ReactActivity`, with no extra activity or manifest entry.
+
+:::warning Breaking change in 6.0
+React Native 0.89 or higher is required. If you are upgrading from 5.x or lower, remove the
+`HealthConnectPermissionDelegate.setPermissionDelegate(this)` call from your `MainActivity`. It is
+deprecated and does nothing. If you cannot upgrade React Native yet, stay on 5.x.
+:::
+
+You also need to setup permissions in your `AndroidManifest.xml` file. For more information, check [here](https://matinzd.github.io/react-native-health-connect/docs/permissions).
+
+### Expo installation
+
+This package cannot be used in the [Expo Go](https://expo.io/client) app, but it can be used with custom managed apps.
+
+:::note
+6.x requires an Expo SDK that uses React Native 0.89 or higher. No stable Expo SDK does yet
+(SDK 58 uses React Native 0.88). Until one does, Expo apps must stay on 5.x.
+:::
+
+:::note
+As of v4, the Expo integration ships **inside** `react-native-health-connect`. There is no longer a
+separate `expo-health-connect` package to install — see [Migrating from
+`expo-health-connect`](#migrating-from-expo-health-connect) below.
+:::
+
+Install the package with yarn, npm, or [`expo install`](https://docs.expo.io/workflow/expo-cli/#expo-install):
+
+```sh
+npm install react-native-health-connect
+npm install expo-build-properties --save-dev
+```
+
+Then add the [config plugin](https://docs.expo.io/guides/config-plugins/) to the [`plugins`](https://docs.expo.io/versions/latest/config/app/#plugins) array of your `app.json` or `app.config.js`:
+
+```json
+{
+  "expo": {
+    ...
+    "plugins": [
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "minSdkVersion": 26
+          }
+        }
+      ]
+    ]
+   ...
+  }
+}
+```
+
+Then rebuild the native app:
+
+- Run `expo prebuild`
+  - This will apply the config plugin using [prebuilding](https://expo.fyi/prebuilding).
+- Rebuild the app
+  - `yarn android` -- Build on Android.
+
+> If the project doesn't build correctly with `yarn android`, please file an issue and try setting the project up manually.
+
+Finally create a new EAS development build
+
+`eas build --profile development --platform android`
+
+A complete working Expo app lives in [`example-expo/`](https://github.com/matinzd/react-native-health-connect/tree/main/example-expo).
+
+#### Migrating from `expo-health-connect`
+
+`expo-health-connect` is deprecated; everything it did is now part of this package.
+
+1. Remove it: `npm uninstall expo-health-connect`
+2. In your `app.json` `plugins` array, replace `"expo-health-connect"` with `"react-native-health-connect"`.
+3. Re-run `npx expo prebuild --clean`.
+
+Leaving `expo-health-connect` installed is not supported: both packages apply a config plugin to
+the same manifest entries, and it still ships a native Expo module that this package no longer
+needs.
+
+### Example
+
+A quick example at a glance:
+
+```ts
+import {
+  initialize,
+  requestPermission,
+  readRecords,
+} from 'react-native-health-connect';
+
+const readSampleData = async () => {
+  // initialize the client
+  const isInitialized = await initialize();
+
+  // request permissions
+  const grantedPermissions = await requestPermission([
+    { accessType: 'read', recordType: 'ActiveCaloriesBurned' },
+  ]);
+
+  // check if granted
+
+  const { records } = await readRecords('ActiveCaloriesBurned', {
+    timeRangeFilter: {
+      operator: 'between',
+      startTime: '2023-01-09T12:00:00.405Z',
+      endTime: '2023-01-09T23:53:15.405Z',
+    },
+  });
+  // {
+  //   records: [
+  //     {
+  //       startTime: '2023-01-09T12:00:00.405Z',
+  //       endTime: '2023-01-09T23:53:15.405Z',
+  //       energy: {
+  //         inCalories: 15000000,
+  //         inJoules: 62760000.00989097,
+  //         inKilojoules: 62760.00000989097,
+  //         inKilocalories: 15000,
+  //       },
+  //       metadata: {
+  //         id: '239a8cfd-990d-42fc-bffc-c494b829e8e1',
+  //         lastModifiedTime: '2023-01-17T21:06:23.335Z',
+  //         clientRecordId: null,
+  //         dataOrigin: 'com.healthconnectexample',
+  //         clientRecordVersion: 0,
+  //         device: 0,
+  //       },
+  //     },
+  //   ],
+  // }
+};
+```
+
+---
+
+## Permissions
+
+### Setting up permissions in React Native CLI template
+
+To access health data from the Health Connect app in your own app, you need to add the necessary permissions and filters to the app manifest.
+
+- Add the necessary permissions to `AndroidManifest.xml`:
+
+```diff title="android/src/main/AndroidManifest.xml"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
++   <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
++   <uses-permission android:name="android.permission.health.WRITE_HEART_RATE"/>
++   <uses-permission android:name="android.permission.health.READ_STEPS"/>
++   <uses-permission android:name="android.permission.health.WRITE_STEPS"/>
+</manifest>
+```
+
+- Create `PermissionRationaleActivity.kt`
+
+```diff title="android/app/src/main/java/com/healthconnectexample/PermissionRationaleActivity.kt"
+package com.healthconnectexample
+
+import android.os.Bundle
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.appcompat.app.AppCompatActivity
+
+class PermissionsRationaleActivity: AppCompatActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    val webView = WebView(this)
+    webView.webViewClient = object : WebViewClient() {
+      override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+        return false
+      }
+    }
+
+    webView.loadUrl("https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started")
+
+    setContentView(webView)
+  }
+}
+```
+
+- Add the following highlighted code inside the application tag as well:
+
+```diff title="android/src/main/AndroidManifest.xml"
+    <activity
+      android:name=".MainActivity"
+      android:label="@string/app_name"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+      android:launchMode="singleTask"
+      android:windowSoftInputMode="adjustResize"
+      android:exported="true">
+      <intent-filter>
+          <action android:name="android.intent.action.MAIN" />
+          <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
++      <!-- For supported versions through Android 13, create an activity to show the rationale
++           of Health Connect permissions once users click the privacy policy link. -->
++      <intent-filter>
++        <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
++      </intent-filter>
+    </activity>
+
++    <activity
++      android:name=".PermissionsRationaleActivity"
++      android:exported="true">
++      <intent-filter>
++        <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
++      </intent-filter>
++    </activity>
++
++    <!-- For versions starting Android 14, create an activity alias to show the rationale
++         of Health Connect permissions once users click the privacy policy link. -->
++    <activity-alias
++      android:name="ViewPermissionUsageActivity"
++      android:exported="true"
++      android:targetActivity=".MainActivity"
++      android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
++      <intent-filter>
++        <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
++        <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
++      </intent-filter>
++    </activity-alias>
+```
+
+### Setting up permissions in Expo
+
+You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins](https://docs.expo.dev/config-plugins/introduction/) in your project.
+
+- Edit `app.json` and add the permissions you need.
+
+```json
+{
+  "expo": {
+    ...
+    "android": {
+      ...
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.WRITE_STEPS",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+      ]
+    },
+   ...
+  }
+}
+```
+
+### Complete list of permissions
+
+| Record class type      | Read permission declaration                           | Write permission declaration                           |
+| ---------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| ActiveCaloriesBurned   | android.permission.health.READ_ACTIVE_CALORIES_BURNED | android.permission.health.WRITE_ACTIVE_CALORIES_BURNED |
+| BasalBodyTemperature   | android.permission.health.READ_BASAL_BODY_TEMPERATURE | android.permission.health.WRITE_BASAL_BODY_TEMPERATURE |
+| BasalMetabolicRate     | android.permission.health.READ_BASAL_METABOLIC_RATE   | android.permission.health.WRITE_BASAL_METABOLIC_RATE   |
+| BloodGlucose           | android.permission.health.READ_BLOOD_GLUCOSE          | android.permission.health.WRITE_BLOOD_GLUCOSE          |
+| BloodPressure          | android.permission.health.READ_BLOOD_PRESSURE         | android.permission.health.WRITE_BLOOD_PRESSURE         |
+| BodyFat                | android.permission.health.READ_BODY_FAT               | android.permission.health.WRITE_BODY_FAT               |
+| BodyTemperature        | android.permission.health.READ_BODY_TEMPERATURE       | android.permission.health.WRITE_BODY_TEMPERATURE       |
+| BodyWaterMass          | android.permission.health.READ_BODY_WATER_MASS        | android.permission.health.WRITE_BODY_WATER_MASS        |
+| BoneMass               | android.permission.health.READ_BONE_MASS              | android.permission.health.WRITE_BONE_MASS              |
+| CervicalMucus          | android.permission.health.READ_CERVICAL_MUCUS         | android.permission.health.WRITE_CERVICAL_MUCUS         |
+| CyclingPedalingCadence | android.permission.health.READ_EXERCISE               | android.permission.health.WRITE_EXERCISE               |
+| Distance               | android.permission.health.READ_DISTANCE               | android.permission.health.WRITE_DISTANCE               |
+| ElevationGained        | android.permission.health.READ_ELEVATION_GAINED       | android.permission.health.WRITE_ELEVATION_GAINED       |
+| ExerciseSession        | android.permission.health.READ_EXERCISE               | android.permission.health.WRITE_EXERCISE               |
+| FloorsClimbed          | android.permission.health.READ_FLOORS_CLIMBED         | android.permission.health.WRITE_FLOORS_CLIMBED         |
+| HeartRate              | android.permission.health.READ_HEART_RATE             | android.permission.health.WRITE_HEART_RATE             |
+| HeartRateVariabilityRmssd | android.permission.health.READ_HEART_RATE_VARIABILITY | android.permission.health.WRITE_HEART_RATE_VARIABILITY |
+| Height                 | android.permission.health.READ_HEIGHT                 | android.permission.health.WRITE_HEIGHT                 |
+| Hydration              | android.permission.health.READ_HYDRATION              | android.permission.health.WRITE_HYDRATION              |
+| IntermenstrualBleeding | android.permission.health.READ_INTERMENSTRUAL_BLEEDING | android.permission.health.WRITE_INTERMENSTRUAL_BLEEDING |
+| LeanBodyMass           | android.permission.health.READ_LEAN_BODY_MASS         | android.permission.health.WRITE_LEAN_BODY_MASS         |
+| MenstruationFlow       | android.permission.health.READ_MENSTRUATION           | android.permission.health.WRITE_MENSTRUATION           |
+| MenstruationPeriod     | android.permission.health.READ_MENSTRUATION           | android.permission.health.WRITE_MENSTRUATION           |
+| MindfulnessSession \*  | android.permission.health.READ_MINDFULNESS            | android.permission.health.WRITE_MINDFULNESS            |
+| Nutrition              | android.permission.health.READ_NUTRITION              | android.permission.health.WRITE_NUTRITION              |
+| OvulationTest          | android.permission.health.READ_OVULATION_TEST         | android.permission.health.WRITE_OVULATION_TEST         |
+| OxygenSaturation       | android.permission.health.READ_OXYGEN_SATURATION      | android.permission.health.WRITE_OXYGEN_SATURATION      |
+| Power                  | android.permission.health.READ_POWER                  | android.permission.health.WRITE_POWER                  |
+| RespiratoryRate        | android.permission.health.READ_RESPIRATORY_RATE       | android.permission.health.WRITE_RESPIRATORY_RATE       |
+| RestingHeartRate       | android.permission.health.READ_RESTING_HEART_RATE     | android.permission.health.WRITE_RESTING_HEART_RATE     |
+| SexualActivity         | android.permission.health.READ_SEXUAL_ACTIVITY        | android.permission.health.WRITE_SEXUAL_ACTIVITY        |
+| SkinTemperature        | android.permission.health.READ_SKIN_TEMPERATURE       | android.permission.health.WRITE_SKIN_TEMPERATURE       |
+| SleepSession           | android.permission.health.READ_SLEEP                  | android.permission.health.WRITE_SLEEP                  |
+| Speed                  | android.permission.health.READ_SPEED                  | android.permission.health.WRITE_SPEED                  |
+| StepsCadence           | android.permission.health.READ_STEPS                  | android.permission.health.WRITE_STEPS                  |
+| Steps                  | android.permission.health.READ_STEPS                  | android.permission.health.WRITE_STEPS                  |
+| TotalCaloriesBurned    | android.permission.health.READ_TOTAL_CALORIES_BURNED  | android.permission.health.WRITE_TOTAL_CALORIES_BURNED  |
+| Vo2Max                 | android.permission.health.READ_VO2_MAX                | android.permission.health.WRITE_VO2_MAX                |
+| Weight                 | android.permission.health.READ_WEIGHT                 | android.permission.health.WRITE_WEIGHT                 |
+| WheelchairPushes       | android.permission.health.READ_WHEELCHAIR_PUSHES      | android.permission.health.WRITE_WHEELCHAIR_PUSHES      |
+| WriteExerciseRoute       | android.permission.health.WRITE_EXERCISE_ROUTE      | N/A      |
+
+You can read more about data types and permissions [here](https://developer.android.com/guide/health-and-fitness/health-connect/data-and-data-types/data-types).
+
+:::caution MindfulnessSession is experimental
+
+\* `MindfulnessSession` is still marked experimental by Health Connect — it is
+guarded by `ExperimentalMindfulnessSessionApi` as of `connect-client:1.1.0`. Its
+permissions, fields and session types may change in a future Health Connect
+release, and it may not be available on every device or Health Connect version.
+
+:::
+
+### Special Permissions
+
+In addition to the standard record type permissions, Health Connect provides special permissions for specific functionality:
+
+#### Background Access Permission
+
+This permission allows your app to read health data in the background, even when your app is not in the foreground.
+
+First, add the background access permission to your `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
+```
+
+Then, request the permission in your app:
+
+```ts
+// Request background access permission
+requestPermission([
+  {
+    accessType: 'read',
+    recordType: 'BackgroundAccessPermission',
+  },
+  // Other permissions...
+]);
+```
+
+Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND` in the Android Health Connect API.
+
+See the [Background Access Permission](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/backgroundAccessPermission.md) documentation for more details.
+
+#### Exercise Route Permission
+
+This special permission is required to write exercise routes:
+
+```ts
+requestPermission([
+  {
+    accessType: 'write',
+    recordType: 'ExerciseRoute',
+  },
+  // Other permissions...
+]);
+```
+
+---
+
+## Overview
+
+### Available methods
+
+| **Method**                | **Description**                                                                                                                                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| getSdkStatus              | Determines whether an implementation of HealthConnectClient is available on the device at the moment. If none is available, apps may choose to redirect to package installers to find suitable providers.                                 |
+| initialize                | Initialize the health connect client.                                                                                                                                                                                                     |
+| openHealthConnectSettings | Opens Health Connect app's settings app.                                                                                                                                                                                                  |
+| openHealthConnectDataManagement | Opens Health Connect data management screen app.                                                                                                                                                                                                  |
+| requestPermission         | Request permission for specified record types and access types.                                                                                                                                                                           |
+| getGrantedPermissions     | Returns a set of all health permissions granted by the user to the calling provider app.                                                                                                                                                  |
+| revokeAllPermissions      | Revokes all previously granted permissions by the user to the calling app.                                                                                                                                                                |
+| insertRecords             | Inserts one or more records and returns newly assigned generated UUIDs. Insertion of multiple records is executed in a transaction - if one fails, none is inserted.                                                                      |
+| readRecords               | Retrieves a collection of records.                                                                                                                                                                                                        |
+| readRecord               | Retrieves a single record of the specified type.                                                                                                                                                                                                        |
+| aggregateRecord           | Reads aggregated results according to requested read criteria, for e.g, data origin filter and within a time range.                                                                                                                       |
+| deleteRecordsByUuids      | Deletes one or more records by their identifiers. Deletion of multiple records is executed in a single transaction - if one fails, none is deleted.                                                                                       |
+| deleteRecordsByTimeRange  | Deletes any record of the given record type in the given time range (automatically filtered to a record belonging to the calling application). Deletion of multiple records is executed in a transaction - if one fails, none is deleted. |
+| requestExerciseRoute | Requests permission to access exercise route data for a specific exercise session. |
+
+### Special Permissions
+
+| **Permission Type**        | **Description**                                                                                                                                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BackgroundAccessPermission | Allows your app to read health data in the background, even when your app is not in the foreground. |
+
+---
+
+## initialize
+
+## `initialize`
+
+Initializes the health connect client with specific providers. If `providerPackageName` is not provided, the default Health Connect application package name will be considered `com.google.android.apps.healthdata`.
+
+## Method
+
+```ts
+initialize(providerPackageName: string): Promise<boolean>;
+```
+
+## Example
+
+```ts
+import { initialize } from 'react-native-health-connect';
+
+const initializeHealthConnect = async () => {
+  const isInitialized = await initialize();
+  console.log({ isInitialized });
+};
+```
+
+---
+
+## getSdkStatus
+
+## `getSdkStatus`
+
+Determines whether an implementation of HealthConnectClient is available on the device at the moment. If none is available, apps may choose to redirect to package installers to find suitable providers. If `providerPackageName` is not provided, the default Health Connect application package name will be considered `com.google.android.apps.healthdata`.
+
+## Method
+
+```ts
+getSdkStatus(providerPackageName: string): Promise<number>;
+```
+
+## Example
+
+```ts
+import {
+  getSdkStatus,
+  SdkAvailabilityStatus,
+} from 'react-native-health-connect';
+
+const checkAvailability = async () => {
+  const status = await getSdkStatus();
+  if (status === SdkAvailabilityStatus.SDK_AVAILABLE) {
+    console.log('SDK is available');
+  }
+
+  if (status === SdkAvailabilityStatus.SDK_UNAVAILABLE) {
+    console.log('SDK is not available');
+  }
+
+  if (
+    status === SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED
+  ) {
+    console.log('SDK is not available, provider update required');
+  }
+};
+```
+
+---
+
+## requestPermission
+
+## `requestPermission`
+
+Request permission for specified record types and access types.
+
+## Method
+
+```ts
+requestPermission(permissions: Permission[]): Promise<Permission[]>
+```
+
+## Example
+
+```ts
+import { requestPermission } from 'react-native-health-connect';
+
+const requestPermissions = () => {
+  requestPermission([
+    {
+      accessType: 'read',
+      recordType: 'ActiveCaloriesBurned',
+    },
+    {
+      accessType: 'write',
+      recordType: 'ActiveCaloriesBurned',
+    },
+  ]).then((permissions) => {
+    console.log('Granted permissions ', { permissions });
+  });
+};
+```
+
+### Special Permissions
+
+#### Exercise Route Permission
+
+If your app needs to write exercise routes, you can include it as a special permission:
+
+```ts
+import { requestPermission } from 'react-native-health-connect';
+
+const requestPermissions = () => {
+  requestPermission([
+    {
+      accessType: 'read',
+      recordType: 'ExerciseSession',
+    },
+    {
+      accessType: 'write',
+      recordType: 'ExerciseSession',
+    },
+    {
+      accessType: 'write',
+      recordType: 'ExerciseRoute'
+    }
+  ]).then((permissions) => {
+    console.log('Granted permissions ', { permissions });
+  });
+};
+```
+
+#### Background Access Permission
+
+If your app needs to read health data in the background, you can request the background access permission:
+
+```ts
+import { requestPermission } from 'react-native-health-connect';
+
+const requestBackgroundAccess = () => {
+  requestPermission([
+    {
+      accessType: 'read',
+      recordType: 'BackgroundAccessPermission',
+    },
+    // Other permissions you need...
+    {
+      accessType: 'read',
+      recordType: 'Steps',
+    },
+    {
+      accessType: 'read',
+      recordType: 'HeartRate',
+    }
+  ]).then((permissions) => {
+    console.log('Granted permissions ', { permissions });
+  });
+};
+```
+
+---
+
+## getGrantedPermissions
+
+## `getGrantedPermissions`
+
+Returns a set of all health permissions granted by the user to the calling provider app.
+
+:::caution Results are stale after calling `revokeAllPermissions`
+
+If your app called [`revokeAllPermissions`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/revokeAllPermissions.md), this keeps returning the revoked permissions until the app process restarts. That is a Health Connect platform limitation — see [`revokeAllPermissions`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/revokeAllPermissions.md) for details and for what to do instead.
+
+:::
+
+## Method
+
+```ts
+getGrantedPermissions(): Promise<
+  (
+    | Permission
+    | WriteExerciseRoutePermission
+    | BackgroundAccessPermission
+    | ReadHealthDataHistoryPermission
+  )[]
+>
+```
+
+Special permissions come back in the same shape that [`requestPermission`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/requestPermission.md) uses for them, for example `{ accessType: 'read', recordType: 'ReadHealthDataHistory' }`.
+
+## Example
+
+```ts
+import { getGrantedPermissions } from 'react-native-health-connect';
+
+const readGrantedPermissions = () => {
+  getGrantedPermissions().then((permissions) => {
+    console.log('Granted permissions ', { permissions });
+  });
+};
+```
+
+---
+
+## revokeAllPermissions
+
+## `revokeAllPermissions`
+
+Revokes all previously granted permissions by the user to the calling app.
+
+:::caution The revocation does not take effect until the app restarts
+
+This is a documented Health Connect platform limitation, not a bug in this library. After calling `revokeAllPermissions()`, the running process keeps behaving as if the permissions were still granted:
+
+- [`getGrantedPermissions`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/getGrantedPermissions.md) keeps returning the revoked permissions.
+- Reads and writes keep succeeding, and written data really is persisted.
+
+The permissions are only actually revoked once the app process is restarted.
+
+Because of this, do not use `revokeAllPermissions()` as the mechanism behind an in-app "disconnect from Health Connect" toggle — the user will turn it off and your app will keep syncing. Instead:
+
+- Send the user to Health Connect to revoke there, using [`openHealthConnectSettings`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/openHealthConnectSettings.md).
+- If you do call `revokeAllPermissions()`, tell the user the change takes effect after restarting the app.
+- Track the "disconnected" state in your own app and stop reading and writing yourself, rather than relying on Health Connect to start rejecting your calls.
+
+See Google's guidance on the ["Sync with Health Connect" toggle](https://developer.android.com/health-and-fitness/health-connect/ui/permissions#sync-with-health-connect).
+
+:::
+
+## Method
+
+```ts
+revokeAllPermissions(): Promise<void>
+```
+
+## Example
+
+```ts
+import { revokeAllPermissions } from 'react-native-health-connect';
+
+// ...
+revokeAllPermissions();
+```
+
+---
+
+## insertRecords
+
+## `insertRecords`
+
+Inserts one or more record and returns newly generated records' uuids. Insertion of multiple records is executed in a transaction - if one fails, none is inserted.
+
+All records in one call must have the same `recordType`. If they do not, the promise rejects with the code `ARGUMENT_VALIDATION_ERROR` and nothing is inserted. To insert records of different types, call `insertRecords` once for each type. An empty array resolves with `[]` and does not call Health Connect.
+
+## Method
+
+```ts
+insertRecords(records: HealthConnectRecord[]): Promise<string[]>;
+```
+
+## Example
+
+```ts
+import { insertRecords } from 'react-native-health-connect';
+
+const insertSampleData = () => {
+  insertRecords([
+    {
+      recordType: 'ActiveCaloriesBurned',
+      energy: { unit: 'kilocalories', value: 10000 },
+      startTime: '2023-01-09T10:00:00.405Z',
+      endTime: '2023-01-09T11:53:15.405Z',
+      metadata: {
+        recordingMethod:
+          RecordingMethod.RECORDING_METHOD_AUTOMATICALLY_RECORDED,
+        device: {
+          manufacturer: 'Google',
+          model: 'Pixel 4',
+          type: DeviceType.TYPE_PHONE,
+        },
+      },
+    },
+    {
+      recordType: 'ActiveCaloriesBurned',
+      energy: { unit: 'kilocalories', value: 15000 },
+      startTime: '2023-01-09T12:00:00.405Z',
+      endTime: '2023-01-09T23:53:15.405Z',
+    },
+  ]).then((ids) => {
+    console.log('Records inserted ', { ids }); // Records inserted  {"ids": ["06bef46e-9383-4cc1-94b6-07a5045b764a", "a7bdea65-86ce-4eb2-a9ef-a87e6a7d9df2"]}
+  });
+};
+```
+
+---
+
+## readRecords
+
+## `readRecords`
+
+Retrieves a collection of records.
+
+## Method
+
+```ts
+function readRecords<T extends RecordType>(
+    // record type e.g activeCaloriesBurned
+    recordType: T,
+
+    // read options such as time range filter, data origin filter, ordering and pagination
+    options: ReadRecordsOptions
+): Promise<ReadRecordsResult<T>>
+```
+
+## Example
+
+```ts
+import { readRecords } from 'react-native-health-connect';
+
+const readSampleData = () => {
+  readRecords('ActiveCaloriesBurned', {
+    timeRangeFilter: {
+      operator: 'between',
+      startTime: '2023-01-09T12:00:00.405Z',
+      endTime: '2023-01-09T23:53:15.405Z',
+    },
+  }).then(({ records }) => {
+    console.log('Retrieved records: ', JSON.stringify({ records }, null, 2)); // Retrieved records:  {"records":[{"startTime":"2023-01-09T12:00:00.405Z","endTime":"2023-01-09T23:53:15.405Z","energy":{"inCalories":15000000,"inJoules":62760000.00989097,"inKilojoules":62760.00000989097,"inKilocalories":15000},"metadata":{"id":"239a8cfd-990d-42fc-bffc-c494b829e8e1","lastModifiedTime":"2023-01-17T21:06:23.335Z","clientRecordId":null,"dataOrigin":"com.healthconnectexample","clientRecordVersion":0,"device":0}}]}
+  });
+};
+```
+
+---
+
+## readRecord
+
+## `readRecord`
+
+Retrieves a single record of the specified type.
+
+## Method
+
+```ts
+function readRecord<T extends RecordType>(
+  recordType: T,
+  recordId: string
+): Promise<RecordResult<T>>;
+```
+
+## Example
+
+```ts
+import { readRecord } from 'react-native-health-connect';
+
+const readSampleDataSingle = () => {
+  readRecord(
+    'ActiveCaloriesBurned',
+    'a7bdea65-86ce-4eb2-a9ef-a87e6a7d9df2'
+  ).then((result) => {
+    console.log('Retrieved record: ', JSON.stringify({ result }, null, 2));
+  });
+};
+```
+
+---
+
+## aggregateRecord
+
+## `aggregateRecord`
+
+Reads aggregated result according to requested read criteria, for e.g, data origin filter and within a time range. Some record types do not support aggregation.
+
+## Method
+
+```ts
+aggregateRecord<T extends AggregateResultRecordType>(
+    request: AggregateRequest<T>
+): Promise<AggregateResult<T>>
+```
+
+## Example
+
+```ts
+import { aggregateRecord } from 'react-native-health-connect';
+
+const aggregateSampleData = () => {
+  aggregateRecord({
+    recordType: 'ActiveCaloriesBurned',
+    timeRangeFilter: {
+      operator: 'between',
+      startTime: '2023-01-09T12:00:00.405Z',
+      endTime: '2023-01-09T23:53:15.405Z',
+    },
+  }).then((result) => {
+    console.log('Aggregated record: ', { result }); // Aggregated record:  {"result": {"dataOrigins": ["com.healthconnectexample"], "inCalories": 15000000, "inJoules": 62760000.00989097, "inKilocalories": 15000, "inKilojoules": 62760.00000989097}}
+  });
+};
+```
+
+---
+
+## aggregateGroupByDuration
+
+## `aggregateGroupByDuration`
+
+Reads aggregated group result by Duration according to requested read criteria. `timeRangeSlicer` needs to be specified for the Duration type (`MILLIS' | 'SECONDS' | 'MINUTES' | 'HOURS' | 'DAYS`) and length. Some record types do not support aggregation.
+
+## Method
+
+```ts
+aggregateGroupByDuration<T extends AggregateResultRecordType>(
+  request: AggregateGroupByDurationRequest<T>
+): Promise<AggregationGroupResult<T>[]>
+```
+
+## Example
+
+```ts
+import { aggregateGroupByDuration } from 'react-native-health-connect';
+
+const aggregateSampleData = () => {
+  aggregateGroupByDuration({
+    recordType: 'Steps',
+    timeRangeFilter: {
+      operator: 'between',
+      startTime: '2024-10-04T15:00:00Z',
+      endTime: '2024-10-12T14:57:39.714Z',
+    },
+    timeRangeSlicer: {
+      duration: 'DAYS',
+      length: 2,
+    },
+  }).then((result) => {
+    console.log('Aggregated Group by Duration: ', { result }); // Aggregated record: {"result": [{"endTime": "2024-10-06T15:00:00Z", "startTime": "2024-10-04T15:00:00Z", "zoneOffset": "+09:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 3000}}, {"endTime": "2024-10-08T15:00:00Z", "startTime": "2024-10-06T15:00:00Z", "zoneOffset": "+09:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 7000}}, {"endTime": "2024-10-10T15:00:00Z", "startTime": "2024-10-08T15:00:00Z", "zoneOffset": "+09:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 11000}}, {"endTime": "2024-10-12T14:57:39.714Z", "startTime": "2024-10-10T15:00:00Z", "zoneOffset": "+09:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 7000}}]}
+  });
+};
+```
+
+---
+
+## aggregateGroupByPeriod
+
+## `aggregateGroupByPeriod`
+
+Reads aggregated group result by Period according to requested read criteria. `timeRangeSlicer` needs to be specified for the Period type (`'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS'`) and length. `Period` is date-based amount of time as opposed to `Duration`, which is a fixed length of time. Some record types do not support aggregation.
+
+## Method
+
+```ts
+aggregateGroupByPeriod<T extends AggregateResultRecordType>(
+  request: AggregateGroupByPeriodRequest<T>
+): Promise<AggregationGroupResult<T>[]>
+```
+
+## Example
+
+```ts
+import { aggregateGroupByPeriod } from 'react-native-health-connect';
+
+const aggregateSampleData = () => {
+  aggregateGroupByPeriod({
+    recordType: 'Steps',
+    timeRangeFilter: {
+      operator: 'between',
+      startTime: '2024-09-03T15:00',
+      endTime: '2024-09-11T10:50:12.182',
+    },
+    timeRangeSlicer: {
+      period: 'DAYS',
+      length: 1,
+    },
+  }).then((result) => {
+    console.log('Aggregated Group by Period: ', { result }); // Aggregated record: {"result": [{"endTime": "2024-09-04T15:00", "startTime": "2024-09-03T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 1000}}, {"endTime": "2024-09-05T15:00", "startTime": "2024-09-04T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 2000}}, {"endTime": "2024-09-06T15:00", "startTime": "2024-09-05T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 3000}}, {"endTime": "2024-09-07T15:00", "startTime": "2024-09-06T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 4000}}, {"endTime": "2024-09-08T15:00", "startTime": "2024-09-07T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 5000}}, {"endTime": "2024-09-09T15:00", "startTime": "2024-09-08T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 6000}}, {"endTime": "2024-09-10T15:00", "startTime": "2024-09-09T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 7000}}, {"endTime": "2024-09-11T10:50:12.182", "startTime": "2024-09-10T15:00", "result": {"dataOrigins": [], "COUNT_TOTAL": 0}}]}
+  });
+};
+```
+
+---
+
+## deleteRecordsByTimeRange
+
+## `deleteRecordsByTimeRange`
+
+Deletes one or more record by their identifiers. Deletion of multiple record is executed in single transaction - if one fails, none is deleted.
+
+## Method
+
+```ts
+deleteRecordsByTimeRange(
+    recordType: RecordType,
+    timeRangeFilter: TimeRangeFilter
+): Promise<void>
+```
+
+## Example
+
+```ts
+import { deleteRecordsByTimeRange } from 'react-native-health-connect';
+
+// ...
+deleteRecordsByTimeRange('ActiveCaloriesBurned', {
+  operator: 'between',
+  startTime: '2023-01-09T12:00:00.405Z',
+  endTime: '2023-01-09T23:53:15.405Z',
+});
+```
+
+---
+
+## deleteRecordsByUuids
+
+## `deleteRecordsByUuids`
+
+Deletes one or more Record by their identifiers. Deletion of multiple Record is executed in single transaction - if one fails, none is deleted.
+
+## Method
+
+```ts
+deleteRecordsByUuids(
+    recordType: RecordType,
+    recordIdsList: string[],
+    clientRecordIdsList: string[] = []
+): Promise<void>
+```
+
+## Example
+
+```ts
+import { deleteRecordsByUuids } from 'react-native-health-connect';
+
+// ...
+deleteRecordsByUuids('ActiveCaloriesBurned', [
+  '47066a7c-8994-4caf-b031-c54b2b6a2023',
+  '2279fa69-683b-44c7-8cfa-930fb5fc64eb',
+]);
+```
+
+---
+
+## openHealthConnectSettings
+
+## `openHealthConnectSettings`
+
+Opens Health Connect app's settings.
+
+## Method
+
+```ts
+openHealthConnectSettings(): void
+```
+
+## Example
+
+```ts
+import { openHealthConnectSettings } from 'react-native-health-connect';
+
+// ...
+openHealthConnectSettings();
+```
+
+---
+
+## openHealthConnectDataManagement
+
+## `openHealthConnectDataManagement`
+
+Opens Health Connect data management screen
+
+## Method
+
+```ts
+openHealthConnectDataManagement(providerPackageName?: string): void
+```
+
+## Example
+
+```ts
+import { openHealthConnectDataManagement } from 'react-native-health-connect';
+
+// ...
+openHealthConnectDataManagement();
+```
+
+---
+
+## requestExerciseRoute
+
+## `requestExerciseRoute`
+
+Health Connect requires users' permission to access routes for exercise records ([see Android docs](https://developer.android.com/health-and-fitness/guides/health-connect/develop/exercise-routes)). When exercise records are fetched, they will include an `exerciseRoute` field with a `type` (and possibly a `route`). This method should be called to request permissions to fetch the route if the `type` is `"CONSENT_REQUIRED"`.
+
+`type` is the string Health Connect returns (`"DATA"`, `"NO_DATA"`, or `"CONSENT_REQUIRED"`), not the numeric `ExerciseRouteResultType` enum. Route points on the read path use `LengthResult` (`inMeters`, `inKilometers`, …), not the write-side `Length` (`value` / `unit`).
+
+NOTE: To read exercise routes, you need to declare the required permissions in your app's `AndroidManifest.xml`:
+
+```xml
+<application>
+  <uses-permission
+android:name="android.permission.health.READ_EXERCISE_ROUTES" />
+  <uses-permission
+android:name="android.permission.health.READ_EXERCISE" />
+...
+</application>
+```
+
+## Method
+
+```ts
+requestExerciseRoute(recordId: string): Promise<LocationResult[]>
+```
+
+## Example
+
+```ts
+import {
+  requestExerciseRoute,
+  readRecord,
+} from "react-native-health-connect";
+
+const recordId = "6bd8109d-349b-319a-890a-c5a20902b530";
+
+readRecord("ExerciseSession", recordId)
+  .then((exercise) => {
+    console.log("Exercise record: ", JSON.stringify(exercise, null, 2));
+
+    // Check if consent is required to read route:
+    if (exercise.exerciseRoute?.type === "CONSENT_REQUIRED") {
+      requestExerciseRoute(recordId).then((route) => {
+        console.log(route[0]?.altitude?.inMeters);
+      });
+    }
+  })
+  .catch((err) => {
+    console.error("Error reading exercise record", { err });
+  });
+  
+```
+
+---
+
+## Background Access Permission
+
+Health Connect provides a special permission that allows your app to read health data in the background. This is useful for apps that need to monitor health data continuously, such as fitness tracking apps.
+
+### Setup
+
+#### 1. Add the permission to your AndroidManifest.xml
+
+First, you need to declare the background access permission in your app's `AndroidManifest.xml` file:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
+```
+
+#### 2. Request the permission in your app
+
+Then, include the background access permission in your permission request:
+
+```ts
+import { requestPermission } from 'react-native-health-connect';
+
+const requestPermissions = () => {
+  requestPermission([
+    {
+      accessType: 'read',
+      recordType: 'BackgroundAccessPermission',
+    },
+    // Other permissions...
+  ]).then((permissions) => {
+    console.log('Granted permissions ', { permissions });
+  });
+};
+```
+
+### Android Implementation
+
+Under the hood, this permission maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND` in the Android Health Connect API. This permission allows your app to read health data even when it's not in the foreground.
+
+### Checking for Background Access
+
+You can check if your app has been granted background access permission using the `getGrantedPermissions` method:
+
+```ts
+import { getGrantedPermissions } from 'react-native-health-connect';
+
+const checkBackgroundAccess = async () => {
+  const permissions = await getGrantedPermissions();
+  const hasBackgroundAccess = permissions.some(
+    (permission) =>
+      permission.accessType === 'read' &&
+      permission.recordType === 'BackgroundAccessPermission'
+  );
+
+  console.log('Has background access:', hasBackgroundAccess);
+};
+```
+
+### Important Notes
+
+- Background access is a powerful permission that should be used responsibly
+- Make sure to explain to users why your app needs background access to their health data
+- This permission is only available on Android devices with Health Connect support
+
+---
+
+## getChanges
+
+## `getChanges`
+
+## Method
+
+```ts
+getChanges(changeRequest:GetChangesRequest): Promise<GetChangesResults>
+```
+
+## Example
+
+```ts
+import {
+  getChanges,
+} from "react-native-health-connect";
+
+const changeRes = await getChanges({
+  recordTypes: ['Nutrition', 'HeartRate'], // RecordType[]
+  changesToken: undefined, // string | undefined
+  dataOriginFilter: [] // optional array for more specific filtering by dataOrigin
+})
+
+const {
+  upsertionChanges, // Array<{ record: HealthConnectRecordResult }>
+  deletionChanges, // Array<{ recordId: string }>
+  nextChangesToken, // string
+  changesTokenExpired, // boolean
+  hasMore // boolean
+} = changeRes
+```
+
+## Reading upserted records
+
+Upserted records are serialized exactly like [`readRecords`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/readRecords.md) results, **not** like the objects you pass to `insertRecords`. Unit-bearing fields therefore come back as the `*Result` variants — a `Weight` record exposes `inKilograms`, `inGrams`, … rather than `{ value, unit }`:
+
+```json
+{
+  "recordType": "Weight",
+  "weight": {
+    "inGrams": 75000,
+    "inKilograms": 75,
+    "inMilligrams": 75000000,
+    "inMicrograms": 75000000000,
+    "inOunces": 2645.5474378402178,
+    "inPounds": 165.3466966386582
+  }
+}
+```
+
+Narrow on `recordType` to get at the typed record:
+
+```ts
+const weightsInKilograms = upsertionChanges.flatMap(({ record }) =>
+  record.recordType === 'Weight' ? [record.weight.inKilograms] : []
+);
+```
+
+**Note:** `upsertionChanges` includes both updated existing records, and new records since last change token fetch
+
+If Health Connect returns an upserted record of a type that this library does not support, that record is left out of `upsertionChanges`. The rest of the result is returned as usual.
+
+Changes tokens are only valid for 30 days. Ensure your app does the following:
+
+- It regularly updates data for any changes within 30 days or less to avoid stale tokens.
+- It handles cases where the token is no longer valid.
+- It must have a fallback mechanism for obtaining the necessary data. ()
+
+---
+
+## Exceptions
+
+The SDK throws exceptions for operations when an issue is encountered and you should make sure that these are appropriately caught and handled. Each exception contains a code and a message that describes the error. In general, the following exceptions may occur:
+
+- `PERMISSION_ERROR` - This exception is thrown when the SDK does not have the required permissions to perform the operation. You need to define nessesary permissions inside your application manifest as described [here](https://matinzd.github.io/react-native-health-connect/next/docs/next/permissions.md).
+- `SDK_VERSION_ERROR` - This exception is thrown when the SDK version is incompatible with the service or the operation being performed.
+- `IO_EXCEPTION` - This exception is thrown when there is an issue with input/output operations, such as file reading or writing.
+- `SERVICE_UNAVAILABLE` - This exception is thrown when the service that the SDK is trying to connect to is unavailable on device or not supported.
+- `ARGUMENT_VALIDATION_ERROR` - This exception is thrown when one or more of the arguments passed to a method is invalid.
+- `UNDERLYING_ERROR` - This exception is thrown when there is an error with the underlying service or technology the SDK is using.
+- `INVALID_RECORD_TYPE` - This exception is thrown when the type of record passed to a method is not valid.
+- `CLIENT_NOT_INITIALIZED` - This exception is thrown when the SDK client has not been properly initialized.
+- `INVALID_TEMPERATURE` - This exception is thrown when an invalid temperature value is passed to a method.
+- `INVALID_ENERGY` - This exception is thrown when an invalid energy value is passed to a method.
+- `INVALID_BLOOD_GLUCOSE_LEVEL` - This exception is thrown when an invalid blood glucose value is passed to a method.
+- `INVALID_BLOOD_PRESSURE` - This exception is thrown when an invalid blood pressure value is passed to a method.
+- `INVALID_MASS` - This exception is thrown when an invalid mass value is passed to a method.
+- `INVALID_POWER` - This exception is thrown when an invalid power value is passed to a method.
+- `INVALID_VELOCITY` - This exception is thrown when an invalid velocity value is passed to a method.
+- `INVALID_LENGTH` - This exception is thrown when an invalid length value is passed to a method.
+- `INVALID_VOLUME` - This exception is thrown when an invalid volume value is passed to a method.
+- `INVALID_TIME_RANGE_FILTER` - This exception is thrown when a time range filter is missing, or does not have the start or end time that its operator needs.
+- `EXERCISE_ROUTE_ACCESS_DENIED` - This exception is thrown by `requestExerciseRoute` when the user does not give access to the exercise route.
+- `AGGREGATION_NOT_SUPPORTED` - This exception is thrown for some records that does not support aggregation metrics.
+- `ACTIVITY_NOT_AVAILABLE` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when no activity is available to show the dialog, for example when the app is in the background.
+- `REQUEST_ALREADY_IN_PROGRESS` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when a permission or exercise route dialog is already open. Wait for the first request to finish before you start a new one.
+- `UNKNOWN_ERROR` - This exception is thrown when the SDK encounters an error that is not covered by any other specific exception.
+
+---
+
+## Troubleshooting
+
+Troubleshooting page
+
+---
+
+## Contributing
+
+Contributions are always welcome, no matter how large or small!
+
+We want this community to be friendly and respectful to each other. Please follow it in all your interactions with the project.
+
+### Development workflow
+
+To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
+
+```sh
+yarn
+```
+
+> While it's possible to use [`npm`](https://github.com/npm/cli), the tooling is built around [`yarn`](https://classic.yarnpkg.com/), so you'll have an easier time if you use `yarn` for development.
+
+While developing, you can run the example app to test your changes. Any changes you make in your library's JavaScript code will be reflected in the example app without a rebuild. If you change any native code, then you'll need to rebuild the example app.
+
+To start the packager:
+
+```sh
+yarn example start
+```
+
+To run the example app on Android:
+
+```sh
+yarn example android
+```
+
+To run the example app on iOS:
+
+```sh
+yarn example ios
+```
+
+The library supports only the New Architecture, and the example builds with it.
+
+To remove all build folders, run:
+
+```sh
+yarn clean
+```
+
+Make sure your code passes TypeScript and ESLint. Run the following to verify:
+
+```sh
+yarn typecheck
+yarn lint
+```
+
+To fix formatting errors, run the following:
+
+```sh
+yarn lint --fix
+```
+
+Remember to add tests for your change if possible. Run the unit tests by:
+
+```sh
+yarn test
+```
+
+To edit the Objective-C or Swift files, open `example/ios/HealthConnectExample.xcworkspace` in XCode and find the source files at `Pods > Development Pods > react-native-health-connect`.
+
+To edit the Java or Kotlin files, open `example/android` in Android studio and find the source files at `react-native-health-connect` under `Android`.
+
+#### Commit message convention
+
+We follow the [conventional commits specification](https://www.conventionalcommits.org/en) for our commit messages:
+
+- `fix`: bug fixes, e.g. fix crash due to deprecated method.
+- `feat`: new features, e.g. add new method to the module.
+- `refactor`: code refactor, e.g. migrate from class components to hooks.
+- `docs`: changes into documentation, e.g. add usage example for the module..
+- `test`: adding or updating tests, e.g. add integration tests using detox.
+- `chore`: tooling changes, e.g. change CI config.
+
+Our pre-commit hooks verify that your commit message matches this format when committing.
+
+#### Linting and tests
+
+[ESLint](https://eslint.org/), [Prettier](https://prettier.io/), [TypeScript](https://www.typescriptlang.org/)
+
+We use [TypeScript](https://www.typescriptlang.org/) for type checking, [ESLint](https://eslint.org/) with [Prettier](https://prettier.io/) for linting and formatting the code, and [Jest](https://jestjs.io/) for testing.
+
+Our pre-commit hooks verify that the linter and tests pass when committing.
+
+#### Scripts
+
+The `package.json` file contains various scripts for common tasks:
+
+- `yarn bootstrap`: setup project by installing all dependencies and pods.
+- `yarn typecheck`: type-check files with TypeScript.
+- `yarn lint`: lint files with ESLint.
+- `yarn test`: run unit tests with Jest.
+- `yarn example start`: start the Metro server for the example app.
+- `yarn example android`: run the example app on Android.
+- `yarn example ios`: run the example app on iOS.
+
+#### Sending a pull request
+
+> **Working on your first pull request?** You can learn how from this _free_ series: [How to Contribute to an Open Source Project on GitHub](https://app.egghead.io/playlists/how-to-contribute-to-an-open-source-project-on-github).
+
+When you're sending a pull request:
+
+- Prefer small pull requests focused on one change.
+- Verify that linters and tests are passing.
+- Review the documentation to make sure it looks good.
+- Follow the pull request template when opening a pull request.
+- For pull requests that change the API or implementation, discuss with maintainers first by opening an issue.

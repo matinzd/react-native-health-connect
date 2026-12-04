@@ -1,1 +1,0 @@
-"use strict";(globalThis.webpackChunkdocs||=[]).push([[2256],{743(t){t.exports=JSON.parse('{"metadata":{"permalink":"/react-native-health-connect/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":0,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
