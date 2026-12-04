@@ -11,6 +11,7 @@ import type {
   SpeedSampleResult,
   TemperatureResult,
   VolumeResult,
+  ZoneOffset,
 } from './base.types';
 import type {
   ActiveCaloriesBurnedRecord,
@@ -272,7 +273,11 @@ interface SpeedRecordResult
 
 interface MenstruationFlowRecordResult extends MenstruationFlowRecord {}
 
-interface MenstruationPeriodRecordResult extends MenstruationPeriodRecord {}
+// Zone offsets are read-only: the native write side does not set them yet (#268).
+interface MenstruationPeriodRecordResult extends MenstruationPeriodRecord {
+  startZoneOffset?: ZoneOffset;
+  endZoneOffset?: ZoneOffset;
+}
 
 interface MindfulnessSessionRecordResult extends MindfulnessSessionRecord {}
 
