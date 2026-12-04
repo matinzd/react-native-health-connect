@@ -191,6 +191,15 @@ export const MindfulnessSessionType = {
   UNGUIDED: 5,
 } as const;
 
+export const ExercisePhase = {
+  UNKNOWN: 0,
+  WARMUP: 1,
+  REST: 2,
+  ACTIVE: 3,
+  COOLDOWN: 4,
+  RECOVERY: 5,
+} as const;
+
 export const SleepStageType = {
   UNKNOWN: 0,
   AWAKE: 1,

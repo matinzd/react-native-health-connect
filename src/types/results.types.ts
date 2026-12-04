@@ -5,6 +5,7 @@ import type {
   IntervalRecord,
   LengthResult,
   MassResult,
+  PlannedExerciseBlockResult,
   PowerSampleResult,
   PressureResult,
   SkinTemperatureDeltaResult,
@@ -38,6 +39,7 @@ import type {
   MenstruationFlowRecord,
   MenstruationPeriodRecord,
   MindfulnessSessionRecord,
+  PlannedExerciseSessionRecord,
   OvulationTestRecord,
   OxygenSaturationRecord,
   PowerRecord,
@@ -281,6 +283,14 @@ interface MenstruationPeriodRecordResult extends MenstruationPeriodRecord {
 
 interface MindfulnessSessionRecordResult extends MindfulnessSessionRecord {}
 
+interface PlannedExerciseSessionRecordResult
+  extends Omit<PlannedExerciseSessionRecord, 'blocks' | 'hasExplicitTime'> {
+  hasExplicitTime: boolean;
+  blocks: PlannedExerciseBlockResult[];
+  /** The id of the ExerciseSession that completed this plan, if any. */
+  completedExerciseSessionId?: string;
+}
+
 interface SleepSessionRecordResult extends SleepSessionRecord {}
 
 interface RespiratoryRateRecordResult extends RespiratoryRateRecord {}
@@ -333,6 +343,7 @@ export type HealthConnectRecordResult =
   | MenstruationFlowRecordResult
   | MenstruationPeriodRecordResult
   | MindfulnessSessionRecordResult
+  | PlannedExerciseSessionRecordResult
   | SleepSessionRecordResult
   | RespiratoryRateRecordResult
   | WheelchairPushesRecordResult
