@@ -4,6 +4,7 @@ import {
   CervicalMucusAppearance,
   CervicalMucusSensation,
   DeviceType,
+  ExercisePhase,
   ExerciseSegmentType,
   ExerciseType,
   MealType,
@@ -163,6 +164,39 @@ export const RECORDS: { [T in RecordType]: Entry<T> } = {
   FloorsClimbed: {
     category: 'Activity',
     sample: (c) => ({ recordType: 'FloorsClimbed', floors: 6, ...interval(c) }),
+  },
+  PlannedExerciseSession: {
+    category: 'Activity',
+    sample: (c) => ({
+      recordType: 'PlannedExerciseSession',
+      exerciseType: ExerciseType.RUNNING,
+      title: 'Intervals',
+      notes: 'Inserted by the example app',
+      blocks: [
+        {
+          repetitions: 4,
+          steps: [
+            {
+              exerciseType: ExerciseType.RUNNING,
+              exercisePhase: ExercisePhase.ACTIVE,
+              completionGoal: {
+                type: 'distance',
+                distance: { value: 400, unit: 'meters' },
+              },
+              performanceTargets: [
+                { type: 'heartRate', minHeartRate: 150, maxHeartRate: 170 },
+              ],
+            },
+            {
+              exerciseType: ExerciseType.RUNNING,
+              exercisePhase: ExercisePhase.REST,
+              completionGoal: { type: 'duration', duration: { inSeconds: 90 } },
+            },
+          ],
+        },
+      ],
+      ...interval(c),
+    }),
   },
   Power: {
     category: 'Activity',

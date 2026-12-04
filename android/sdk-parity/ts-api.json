@@ -27,6 +27,7 @@
     "Nutrition",
     "OvulationTest",
     "OxygenSaturation",
+    "PlannedExerciseSession",
     "Power",
     "RespiratoryRate",
     "RestingHeartRate",
@@ -291,6 +292,19 @@
       "recordType",
       "time",
       "zoneOffset"
+    ],
+    "PlannedExerciseSession": [
+      "blocks",
+      "endTime",
+      "endZoneOffset",
+      "exerciseType",
+      "hasExplicitTime",
+      "metadata",
+      "notes",
+      "recordType",
+      "startTime",
+      "startZoneOffset",
+      "title"
     ],
     "Power": [
       "endTime",
@@ -644,6 +658,20 @@
       "time",
       "zoneOffset"
     ],
+    "PlannedExerciseSession": [
+      "blocks",
+      "completedExerciseSessionId",
+      "endTime",
+      "endZoneOffset",
+      "exerciseType",
+      "hasExplicitTime",
+      "metadata",
+      "notes",
+      "recordType",
+      "startTime",
+      "startZoneOffset",
+      "title"
+    ],
     "Power": [
       "endTime",
       "metadata",
@@ -940,6 +968,7 @@
     "read:Nutrition",
     "read:OvulationTest",
     "read:OxygenSaturation",
+    "read:PlannedExerciseSession",
     "read:Power",
     "read:ReadHealthDataHistory",
     "read:RespiratoryRate",
@@ -982,6 +1011,7 @@
     "write:Nutrition",
     "write:OvulationTest",
     "write:OxygenSaturation",
+    "write:PlannedExerciseSession",
     "write:Power",
     "write:RespiratoryRate",
     "write:RestingHeartRate",
@@ -1025,6 +1055,7 @@
     "read:Nutrition",
     "read:OvulationTest",
     "read:OxygenSaturation",
+    "read:PlannedExerciseSession",
     "read:Power",
     "read:ReadHealthDataHistory",
     "read:RespiratoryRate",
@@ -1067,6 +1098,7 @@
     "write:Nutrition",
     "write:OvulationTest",
     "write:OxygenSaturation",
+    "write:PlannedExerciseSession",
     "write:Power",
     "write:RespiratoryRate",
     "write:RestingHeartRate",
@@ -1120,6 +1152,14 @@
       "TYPE_SCALE": 3,
       "TYPE_SMART_DISPLAY": 8,
       "TYPE_UNKNOWN": 0
+    },
+    "ExercisePhase": {
+      "ACTIVE": 3,
+      "COOLDOWN": 4,
+      "RECOVERY": 5,
+      "REST": 2,
+      "UNKNOWN": 0,
+      "WARMUP": 1
     },
     "ExerciseSegmentType": {
       "ARM_CURL": 1,

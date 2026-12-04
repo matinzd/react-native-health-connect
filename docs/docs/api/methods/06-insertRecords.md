@@ -47,3 +47,59 @@ const insertSampleData = () => {
   });
 };
 ```
+
+# Planned exercise sessions
+
+A `PlannedExerciseSession` is a training plan: blocks of steps, each with a completion goal and
+optional performance targets. Goals and targets are objects with a `type` field. Units use the
+usual `{ value, unit }` shape, and durations use `{ inSeconds }`. On read, units come back in the
+`{ inMeters, ... }` result shape, and `completedExerciseSessionId` links the plan to the
+`ExerciseSession` that completed it.
+
+```ts
+import {
+  insertRecords,
+  ExercisePhase,
+  ExerciseType,
+} from 'react-native-health-connect';
+
+insertRecords([
+  {
+    recordType: 'PlannedExerciseSession',
+    startTime: '2026-01-09T07:00:00.000Z',
+    endTime: '2026-01-09T08:00:00.000Z',
+    exerciseType: ExerciseType.RUNNING,
+    title: 'Intervals',
+    blocks: [
+      {
+        repetitions: 4,
+        steps: [
+          {
+            exerciseType: ExerciseType.RUNNING,
+            exercisePhase: ExercisePhase.ACTIVE,
+            completionGoal: {
+              type: 'distance',
+              distance: { value: 400, unit: 'meters' },
+            },
+            performanceTargets: [
+              { type: 'heartRate', minHeartRate: 150, maxHeartRate: 170 },
+            ],
+          },
+          {
+            exerciseType: ExerciseType.RUNNING,
+            exercisePhase: ExercisePhase.REST,
+            completionGoal: { type: 'duration', duration: { inSeconds: 90 } },
+          },
+        ],
+      },
+    ],
+  },
+]);
+```
+
+Goal types: `distance`, `distanceAndDuration`, `steps`, `duration`, `repetitions`,
+`totalCaloriesBurned`, `activeCaloriesBurned`, `manualCompletion`, `unknown`. Target types:
+`power`, `speed`, `cadence`, `heartRate`, `weight`, `rateOfPerceivedExertion`, `amrap`,
+`unknown`. Set `hasExplicitTime: false` for a plan with a day but no time: Health Connect stores
+it at noon of that day. Planned exercise works only on devices whose Health Connect version
+supports it.
