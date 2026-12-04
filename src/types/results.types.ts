@@ -1,14 +1,18 @@
 import type {
   EnergyResult,
+  ExerciseLapResult,
+  ExerciseRouteResult,
   IntervalRecord,
   LengthResult,
   MassResult,
+  PlannedExerciseBlockResult,
   PowerSampleResult,
   PressureResult,
   SkinTemperatureDeltaResult,
   SpeedSampleResult,
   TemperatureResult,
   VolumeResult,
+  ZoneOffset,
 } from './base.types';
 import type {
   ActiveCaloriesBurnedRecord,
@@ -35,6 +39,7 @@ import type {
   MenstruationFlowRecord,
   MenstruationPeriodRecord,
   MindfulnessSessionRecord,
+  PlannedExerciseSessionRecord,
   OvulationTestRecord,
   OxygenSaturationRecord,
   PowerRecord,
@@ -128,7 +133,11 @@ interface ElevationGainedRecordResult
   elevation: LengthResult;
 }
 
-interface ExerciseSessionRecordResult extends ExerciseSessionRecord {}
+interface ExerciseSessionRecordResult
+  extends Omit<ExerciseSessionRecord, 'laps' | 'exerciseRoute'> {
+  laps?: ExerciseLapResult[];
+  exerciseRoute?: ExerciseRouteResult;
+}
 
 interface FloorsClimbedRecordResult extends FloorsClimbedRecord {}
 
@@ -266,9 +275,21 @@ interface SpeedRecordResult
 
 interface MenstruationFlowRecordResult extends MenstruationFlowRecord {}
 
-interface MenstruationPeriodRecordResult extends MenstruationPeriodRecord {}
+// Zone offsets are read-only: the native write side does not set them yet (#268).
+interface MenstruationPeriodRecordResult extends MenstruationPeriodRecord {
+  startZoneOffset?: ZoneOffset;
+  endZoneOffset?: ZoneOffset;
+}
 
 interface MindfulnessSessionRecordResult extends MindfulnessSessionRecord {}
+
+interface PlannedExerciseSessionRecordResult
+  extends Omit<PlannedExerciseSessionRecord, 'blocks' | 'hasExplicitTime'> {
+  hasExplicitTime: boolean;
+  blocks: PlannedExerciseBlockResult[];
+  /** The id of the ExerciseSession that completed this plan, if any. */
+  completedExerciseSessionId?: string;
+}
 
 interface SleepSessionRecordResult extends SleepSessionRecord {}
 
@@ -322,6 +343,7 @@ export type HealthConnectRecordResult =
   | MenstruationFlowRecordResult
   | MenstruationPeriodRecordResult
   | MindfulnessSessionRecordResult
+  | PlannedExerciseSessionRecordResult
   | SleepSessionRecordResult
   | RespiratoryRateRecordResult
   | WheelchairPushesRecordResult

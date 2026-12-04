@@ -29,6 +29,7 @@ interface BloodPressureAggregateResult extends BaseAggregate {
   recordType: 'BloodPressure';
   SYSTOLIC_AVG: PressureResult;
   SYSTOLIC_MIN: PressureResult;
+  SYSTOLIC_MAX: PressureResult;
   DIASTOLIC_AVG: PressureResult;
   DIASTOLIC_MIN: PressureResult;
   DIASTOLIC_MAX: PressureResult;
@@ -240,4 +241,6 @@ export interface AggregationGroupResult<T extends AggregateResultRecordType> {
   result: AggregateResult<T>;
   startTime: string;
   endTime: string;
+  /** Set on aggregateGroupByDuration buckets only. */
+  zoneOffset?: string;
 }

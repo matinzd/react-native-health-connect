@@ -215,6 +215,94 @@ export interface ExerciseLap {
   length: Length;
 }
 
+export interface ExerciseLapResult {
+  startTime: string;
+  endTime: string;
+  length: LengthResult;
+}
+
+/** A length of time, in seconds. */
+export interface PlannedExerciseDuration {
+  inSeconds: number;
+}
+
+export type ExerciseCompletionGoal =
+  | { type: 'distance'; distance: Length }
+  | {
+      type: 'distanceAndDuration';
+      distance: Length;
+      duration: PlannedExerciseDuration;
+    }
+  | { type: 'steps'; steps: number }
+  | { type: 'duration'; duration: PlannedExerciseDuration }
+  | { type: 'repetitions'; repetitions: number }
+  | { type: 'totalCaloriesBurned'; totalCalories: Energy }
+  | { type: 'activeCaloriesBurned'; activeCalories: Energy }
+  | { type: 'manualCompletion' }
+  | { type: 'unknown' };
+
+export type ExerciseCompletionGoalResult =
+  | { type: 'distance'; distance: LengthResult }
+  | {
+      type: 'distanceAndDuration';
+      distance: LengthResult;
+      duration: PlannedExerciseDuration;
+    }
+  | { type: 'steps'; steps: number }
+  | { type: 'duration'; duration: PlannedExerciseDuration }
+  | { type: 'repetitions'; repetitions: number }
+  | { type: 'totalCaloriesBurned'; totalCalories: EnergyResult }
+  | { type: 'activeCaloriesBurned'; activeCalories: EnergyResult }
+  | { type: 'manualCompletion' }
+  | { type: 'unknown' };
+
+export type ExercisePerformanceTarget =
+  | { type: 'power'; minPower: Power; maxPower: Power }
+  | { type: 'speed'; minSpeed: Velocity; maxSpeed: Velocity }
+  | { type: 'cadence'; minCadence: number; maxCadence: number }
+  | { type: 'heartRate'; minHeartRate: number; maxHeartRate: number }
+  | { type: 'weight'; mass: Mass }
+  | { type: 'rateOfPerceivedExertion'; rpe: number }
+  | { type: 'amrap' }
+  | { type: 'unknown' };
+
+export type ExercisePerformanceTargetResult =
+  | { type: 'power'; minPower: PowerResult; maxPower: PowerResult }
+  | { type: 'speed'; minSpeed: VelocityResult; maxSpeed: VelocityResult }
+  | { type: 'cadence'; minCadence: number; maxCadence: number }
+  | { type: 'heartRate'; minHeartRate: number; maxHeartRate: number }
+  | { type: 'weight'; mass: MassResult }
+  | { type: 'rateOfPerceivedExertion'; rpe: number }
+  | { type: 'amrap' }
+  | { type: 'unknown' };
+
+export interface PlannedExerciseStep {
+  // Use ExerciseType constant
+  exerciseType: number;
+  // Use ExercisePhase constant
+  exercisePhase: number;
+  completionGoal: ExerciseCompletionGoal;
+  performanceTargets?: ExercisePerformanceTarget[];
+  description?: string;
+}
+
+export interface PlannedExerciseStepResult
+  extends Omit<PlannedExerciseStep, 'completionGoal' | 'performanceTargets'> {
+  completionGoal: ExerciseCompletionGoalResult;
+  performanceTargets: ExercisePerformanceTargetResult[];
+}
+
+export interface PlannedExerciseBlock {
+  repetitions: number;
+  steps: PlannedExerciseStep[];
+  description?: string;
+}
+
+export interface PlannedExerciseBlockResult
+  extends Omit<PlannedExerciseBlock, 'steps'> {
+  steps: PlannedExerciseStepResult[];
+}
+
 export interface SleepStage {
   startTime: string;
   endTime: string;
@@ -231,6 +319,15 @@ export interface Location {
   altitude?: Length;
 }
 
+export interface LocationResult {
+  time: string;
+  latitude: number;
+  longitude: number;
+  horizontalAccuracy?: LengthResult;
+  verticalAccuracy?: LengthResult;
+  altitude?: LengthResult;
+}
+
 export enum ExerciseRouteResultType {
   DATA,
   NO_DATA,
@@ -238,6 +335,13 @@ export enum ExerciseRouteResultType {
 }
 
 export interface ExerciseRoute {
-  type?: ExerciseRouteResultType; // ReadRecord(s) will always populate this, write and readExerciseRoute will not
+  // type is unused on write; insertRecords only sends `route`
+  type?: ExerciseRouteResultType;
   route: Location[];
+}
+
+export interface ExerciseRouteResult {
+  // ReadRecord(s) always populate this via putString ("DATA" | "NO_DATA" | "CONSENT_REQUIRED")
+  type: 'DATA' | 'NO_DATA' | 'CONSENT_REQUIRED';
+  route: LocationResult[];
 }

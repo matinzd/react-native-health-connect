@@ -1,4 +1,5 @@
 ---
+description: "Overview of the React Native Health Connect API: initialize the client, request permissions, and read, write, aggregate and delete records."
 sidebar_position: 1
 title: Overview
 ---

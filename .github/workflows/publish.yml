@@ -1,3 +1,10 @@
+# Keep this filename: npm trusted publishing (OIDC) is bound to "publish.yml".
+#
+# Runs after CI passes on a push to main:
+# - If release-please creates a release (its release PR was merged), publish that
+#   version to npm as `latest`. release-please creates the tag and GitHub release.
+# - Otherwise, open or update the release PR and publish a prerelease to the `next`
+#   dist-tag, e.g. 5.0.0-next.gabc1234.
 name: Release & Publish To NPM
 
 on:
@@ -7,57 +14,66 @@ on:
       - main
     types:
       - completed
-  workflow_dispatch:
 
 permissions:
   contents: write
-  issues: write
   pull-requests: write
   id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    # workflow_run fires for failed CI runs too; workflow_dispatch has no conclusion.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # workflow_run also fires for failed CI runs, and for PRs from forks whose
+    # head branch is named "main".
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - name: Checkout code
+      - name: Release Please
+        id: release
+        uses: googleapis/release-please-action@v5
+
+      - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          ssh-key: ${{ secrets.DEPLOY_KEY_GITHUB_ACTIONS }}
-
-      - name: Initialize The Github Actions Bot User
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The release tag for a stable release, else the commit CI tested.
+          # Not github.sha: under workflow_run it is the current tip of main.
+          ref: ${{ steps.release.outputs.release_created && steps.release.outputs.tag_name || github.event.workflow_run.head_sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
+          # npm >= 11.5.1 is required for trusted publishing.
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-          cache: 'yarn'
 
       - name: Enable corepack
         run: corepack enable
 
-      - name: Check if semantic release is needed
-        id: should_release
-        run: |
-          if npx should-semantic-release; then
-            echo "result=true" >> $GITHUB_OUTPUT
-          else
-            echo "result=false" >> $GITHUB_OUTPUT
-          fi
-
       - name: Install dependencies
-        if: steps.should_release.outputs.result == 'true'
         run: yarn install --immutable
 
-      - name: Publish to NPM using OIDC Trusted Publishing
-        if: steps.should_release.outputs.result == 'true'
-        run: yarn release --ci
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_CONFIG_PROVENANCE: true
+      - name: Publish stable release
+        if: ${{ steps.release.outputs.release_created }}
+        run: npm publish
+
+      - name: Publish next prerelease
+        if: ${{ !steps.release.outputs.release_created }}
+        run: |
+          # The "g" prefix keeps the identifier valid semver when the sha is all digits.
+          sha=$(git rev-parse --short=7 HEAD)
+          base=$(node -p "require('./package.json').version")
+          npm version "${base}-next.g${sha}" --no-git-tag-version
+          npm publish --tag next
+
+  version-docs:
+    needs: publish
+    if: ${{ needs.publish.outputs.release_created }}
+    uses: ./.github/workflows/docs-version.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag_name }}

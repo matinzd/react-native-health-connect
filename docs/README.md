@@ -24,6 +24,18 @@ $ yarn build
 
 This command generates static content into the `build` directory and can be served using any static contents hosting service.
 
+### Versions
+
+`docs/` describes the unreleased version and is served at `/docs/next/`. Released versions live in `versioned_docs/`, and the first entry in `versions.json` is the default at `/docs/`.
+
+After each stable release, the Version Docs workflow (`.github/workflows/docs-version.yml`) runs `scripts/version-docs.sh <tag>` and opens a PR. The script copies `docs/docs` at the release tag to `versioned_docs/version-<major>.x`, so a minor or patch release refreshes the snapshot and a new major version becomes the default. To redo a snapshot, run the workflow by hand or run the script locally:
+
+```
+$ scripts/version-docs.sh v6.0.0
+```
+
+A fix that is also true for an older version must be made in its `versioned_docs/version-<name>/` folder too.
+
 ### Deployment
 
 Using SSH:

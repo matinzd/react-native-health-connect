@@ -1,26 +1,20 @@
 package dev.matinzd.healthconnect.records
 
 import androidx.health.connect.client.aggregate.AggregationResult
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.RestingHeartRateRecord
-import androidx.health.connect.client.request.AggregateGroupByDurationRequest
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
-import androidx.health.connect.client.request.AggregateRequest
 import com.facebook.react.bridge.ReadableArray
-import com.facebook.react.bridge.ReadableMap
-import com.facebook.react.bridge.WritableNativeArray
-import com.facebook.react.bridge.WritableNativeMap
 import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
-class ReactRestingHeartRateRecord : ReactHealthRecordImpl<RestingHeartRateRecord> {
-  private val aggregateMetrics = setOf(
+class ReactRestingHeartRateRecord : ReactHealthRecordImpl<RestingHeartRateRecord>(
+  "RestingHeartRate",
+  RestingHeartRateRecord::class,
+  setOf(
     RestingHeartRateRecord.BPM_AVG,
     RestingHeartRateRecord.BPM_MAX,
     RestingHeartRateRecord.BPM_MIN,
   )
-
+) {
   override fun parseWriteRecord(records: ReadableArray): List<RestingHeartRateRecord> {
     return records.toMapList().map { map ->
       RestingHeartRateRecord(
@@ -32,75 +26,21 @@ class ReactRestingHeartRateRecord : ReactHealthRecordImpl<RestingHeartRateRecord
     }
   }
 
-  override fun parseRecord(record: RestingHeartRateRecord): WritableNativeMap {
-    return WritableNativeMap().apply {
-      putString("time", record.time.toString())
-      putMap("zoneOffset", zoneOffsetToJsMap(record.zoneOffset))
-      putDouble("beatsPerMinute", record.beatsPerMinute.toDouble())
-      putMap("metadata", convertMetadataToJSMap(record.metadata))
-    }
-  }
-
-  override fun getAggregateRequest(record: ReadableMap): AggregateRequest {
-    return AggregateRequest(
-      metrics = aggregateMetrics,
-      timeRangeFilter = record.getTimeRangeFilter("timeRangeFilter"),
-      dataOriginFilter = convertJsToDataOriginSet(record.getArray("dataOriginFilter"))
+  override fun parseRecord(record: RestingHeartRateRecord): Map<String, Any?> {
+    return mapOf(
+      "time" to record.time.toString(),
+      "zoneOffset" to zoneOffsetToJsMap(record.zoneOffset),
+      "beatsPerMinute" to record.beatsPerMinute.toDouble(),
+      "metadata" to convertMetadataToJSMap(record.metadata),
     )
   }
 
-  override fun getAggregateGroupByDurationRequest(record: ReadableMap): AggregateGroupByDurationRequest {
-    return AggregateGroupByDurationRequest(
-      metrics = aggregateMetrics,
-      timeRangeFilter = record.getTimeRangeFilter("timeRangeFilter"),
-      timeRangeSlicer = mapJsDurationToDuration(record.getMap("timeRangeSlicer")),
-      dataOriginFilter = convertJsToDataOriginSet(record.getArray("dataOriginFilter"))
+  override fun parseAggregationResult(record: AggregationResult): Map<String, Any?> {
+    return mapOf(
+      "BPM_AVG" to (record[RestingHeartRateRecord.BPM_AVG]?.toDouble() ?: 0.0),
+      "BPM_MAX" to (record[RestingHeartRateRecord.BPM_MAX]?.toDouble() ?: 0.0),
+      "BPM_MIN" to (record[RestingHeartRateRecord.BPM_MIN]?.toDouble() ?: 0.0),
+      "dataOrigins" to convertDataOriginsToJsArray(record.dataOrigins),
     )
-  }
-
-
-  override fun getAggregateGroupByPeriodRequest(record: ReadableMap): AggregateGroupByPeriodRequest {
-    return AggregateGroupByPeriodRequest(
-      metrics = aggregateMetrics,
-      timeRangeFilter = record.getTimeRangeFilterLocal("timeRangeFilter"),
-      timeRangeSlicer = mapJsPeriodToPeriod(record.getMap("timeRangeSlicer")),
-      dataOriginFilter = convertJsToDataOriginSet(record.getArray("dataOriginFilter"))
-    )
-  }
-
-  override fun parseAggregationResult(record: AggregationResult): WritableNativeMap {
-    return WritableNativeMap().apply {
-      putDouble("BPM_AVG", record[RestingHeartRateRecord.BPM_AVG]?.toDouble() ?: 0.0)
-      putDouble("BPM_MAX", record[RestingHeartRateRecord.BPM_MAX]?.toDouble() ?: 0.0)
-      putDouble("BPM_MIN", record[RestingHeartRateRecord.BPM_MIN]?.toDouble() ?: 0.0)
-      putArray("dataOrigins", convertDataOriginsToJsArray(record.dataOrigins))
-    }
-  }
-
-  override fun parseAggregationResultGroupedByDuration(record: List<AggregationResultGroupedByDuration>): WritableNativeArray {
-    return WritableNativeArray().apply {
-      record.forEach {
-        val map = WritableNativeMap().apply {
-          putMap("result", parseAggregationResult(it.result))
-          putString("startTime", it.startTime.toString())
-          putString("endTime", it.endTime.toString())
-          putString("zoneOffset", it.zoneOffset.toString())
-        }
-        pushMap(map)
-      }
-    }
-  }
-
-  override fun parseAggregationResultGroupedByPeriod(record: List<AggregationResultGroupedByPeriod>): WritableNativeArray {
-    return WritableNativeArray().apply {
-      record.forEach {
-        val map = WritableNativeMap().apply {
-          putMap("result", parseAggregationResult(it.result))
-          putString("startTime", it.startTime.toString())
-          putString("endTime", it.endTime.toString())
-        }
-        pushMap(map)
-      }
-    }
   }
 }

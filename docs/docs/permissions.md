@@ -1,4 +1,5 @@
 ---
+description: "Declare Health Connect permissions in AndroidManifest.xml or with the Expo config plugin, and find the permission for each record type."
 sidebar_position: 3
 title: Permissions
 ---
@@ -12,18 +13,18 @@ To access health data from the Health Connect app in your own app, you need to a
 - Add the necessary permissions to `AndroidManifest.xml`:
 
 ```diff title="android/src/main/AndroidManifest.xml"
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
 +   <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
 +   <uses-permission android:name="android.permission.health.WRITE_HEART_RATE"/>
 +   <uses-permission android:name="android.permission.health.READ_STEPS"/>
 +   <uses-permission android:name="android.permission.health.WRITE_STEPS"/>
-</manifest>
+ </manifest>
 ```
 
 - Create `PermissionRationaleActivity.kt`
 
-```diff title="android/app/src/main/java/com/healthconnectexample/PermissionRationaleActivity.kt"
+```kotlin title="android/app/src/main/java/com/healthconnectexample/PermissionRationaleActivity.kt"
 package com.healthconnectexample
 
 import android.os.Bundle
@@ -128,6 +129,7 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | BloodPressure          | android.permission.health.READ_BLOOD_PRESSURE         | android.permission.health.WRITE_BLOOD_PRESSURE         |
 | BodyFat                | android.permission.health.READ_BODY_FAT               | android.permission.health.WRITE_BODY_FAT               |
 | BodyTemperature        | android.permission.health.READ_BODY_TEMPERATURE       | android.permission.health.WRITE_BODY_TEMPERATURE       |
+| BodyWaterMass          | android.permission.health.READ_BODY_WATER_MASS        | android.permission.health.WRITE_BODY_WATER_MASS        |
 | BoneMass               | android.permission.health.READ_BONE_MASS              | android.permission.health.WRITE_BONE_MASS              |
 | CervicalMucus          | android.permission.health.READ_CERVICAL_MUCUS         | android.permission.health.WRITE_CERVICAL_MUCUS         |
 | CyclingPedalingCadence | android.permission.health.READ_EXERCISE               | android.permission.health.WRITE_EXERCISE               |
@@ -136,8 +138,10 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | ExerciseSession        | android.permission.health.READ_EXERCISE               | android.permission.health.WRITE_EXERCISE               |
 | FloorsClimbed          | android.permission.health.READ_FLOORS_CLIMBED         | android.permission.health.WRITE_FLOORS_CLIMBED         |
 | HeartRate              | android.permission.health.READ_HEART_RATE             | android.permission.health.WRITE_HEART_RATE             |
+| HeartRateVariabilityRmssd | android.permission.health.READ_HEART_RATE_VARIABILITY | android.permission.health.WRITE_HEART_RATE_VARIABILITY |
 | Height                 | android.permission.health.READ_HEIGHT                 | android.permission.health.WRITE_HEIGHT                 |
 | Hydration              | android.permission.health.READ_HYDRATION              | android.permission.health.WRITE_HYDRATION              |
+| IntermenstrualBleeding | android.permission.health.READ_INTERMENSTRUAL_BLEEDING | android.permission.health.WRITE_INTERMENSTRUAL_BLEEDING |
 | LeanBodyMass           | android.permission.health.READ_LEAN_BODY_MASS         | android.permission.health.WRITE_LEAN_BODY_MASS         |
 | MenstruationFlow       | android.permission.health.READ_MENSTRUATION           | android.permission.health.WRITE_MENSTRUATION           |
 | MenstruationPeriod     | android.permission.health.READ_MENSTRUATION           | android.permission.health.WRITE_MENSTRUATION           |
@@ -145,6 +149,7 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | Nutrition              | android.permission.health.READ_NUTRITION              | android.permission.health.WRITE_NUTRITION              |
 | OvulationTest          | android.permission.health.READ_OVULATION_TEST         | android.permission.health.WRITE_OVULATION_TEST         |
 | OxygenSaturation       | android.permission.health.READ_OXYGEN_SATURATION      | android.permission.health.WRITE_OXYGEN_SATURATION      |
+| PlannedExerciseSession | android.permission.health.READ_PLANNED_EXERCISE       | android.permission.health.WRITE_PLANNED_EXERCISE       |
 | Power                  | android.permission.health.READ_POWER                  | android.permission.health.WRITE_POWER                  |
 | RespiratoryRate        | android.permission.health.READ_RESPIRATORY_RATE       | android.permission.health.WRITE_RESPIRATORY_RATE       |
 | RestingHeartRate       | android.permission.health.READ_RESTING_HEART_RATE     | android.permission.health.WRITE_RESTING_HEART_RATE     |

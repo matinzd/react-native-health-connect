@@ -1,23 +1,543 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
+.page {
+  --gutter: clamp(1rem, 4vw, 3rem);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
 
-.heroBanner {
-  padding: 4rem 0;
-  text-align: center;
-  position: relative;
+/* Hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  padding: clamp(3rem, 8vw, 6.5rem) 0 clamp(3rem, 6vw, 5rem);
+}
+
+.logo {
+  display: block;
+  margin-bottom: 1.75rem;
+}
+
+.title {
+  font-family: var(--hc-font-display);
+  font-size: clamp(2.75rem, 6.2vw, 4.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-variation-settings: 'opsz' 96;
+  margin: 0 0 1.5rem;
+  text-wrap: balance;
+}
+
+.lede {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: var(--hc-ink-soft);
+  max-width: 34ch;
+  margin-bottom: 2rem;
+}
+
+.install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--hc-line);
+  border-radius: 10px;
+  background: var(--hc-surface);
+}
+
+.install code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.prompt {
+  color: var(--hc-ink-soft);
+  user-select: none;
+}
+
+.copy {
+  flex: none;
+  font: 600 0.85rem var(--hc-font-body);
+  color: var(--hc-ink);
+  background: var(--hc-blue-wash);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  min-width: 4.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.primary,
+.secondary {
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 0.75rem 1.25rem;
+  transition: background-color 0.15s;
+}
+
+.primary {
+  background: var(--hc-ink);
+  color: var(--hc-paper);
+}
+
+.primary:hover {
+  color: var(--hc-paper);
+  text-decoration: none;
+  background: var(--ifm-color-primary-darkest);
+}
+
+.secondary {
+  color: var(--hc-ink);
+  box-shadow: inset 0 0 0 1px var(--hc-line);
+}
+
+.secondary:hover {
+  color: var(--hc-ink);
+  text-decoration: none;
+  background: var(--hc-surface);
+}
+
+/* Demo: the code and its result */
+
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--hc-line);
+  border-radius: 16px;
+  background: var(--hc-surface);
   overflow: hidden;
 }
 
-@media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem;
+.code {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-size: 0.82rem;
+}
+
+.chart {
+  margin: 0;
+  padding: 1.25rem 1.25rem 1rem;
+  border-top: 1px solid var(--hc-line);
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--hc-ink-soft);
+}
+
+.chart figcaption code {
+  background: none;
+  padding: 0;
+}
+
+.grid {
+  stroke: var(--hc-line);
+  stroke-width: 1;
+}
+
+.axis {
+  font: 12px var(--hc-font-mono);
+  fill: var(--hc-ink-soft);
+}
+
+.trace {
+  fill: none;
+  stroke: var(--hc-pulse);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+}
+
+.peak {
+  fill: var(--hc-surface);
+  stroke: var(--hc-pulse);
+  stroke-width: 2.5;
+  opacity: 0;
+  animation: appear 0.3s ease-out 1.7s forwards;
+}
+
+.peakLabel {
+  font: 600 12px var(--hc-font-mono);
+  fill: var(--hc-pulse);
+  opacity: 0;
+  animation: appear 0.3s ease-out 1.7s forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
-.buttons {
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace,
+  .peak,
+  .peakLabel {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* Sections */
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+  border-top: 1px solid var(--hc-line);
+}
+
+.sectionHead h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.75rem;
+}
+
+.sectionHead p {
+  color: var(--hc-ink-soft);
+  max-width: 36ch;
+}
+
+.records {
+  margin: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.group dt {
+  font-family: var(--hc-font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.group dd {
+  margin: 0;
+}
+
+.group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.group li {
+  font: 0.85rem var(--hc-font-mono);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--hc-blue-wash);
+  margin: 0;
+}
+
+.compat {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  align-self: start;
+}
+
+.compat tr,
+.compat th,
+.compat td {
+  background: transparent !important;
+  border: 0;
+  text-align: left;
+  padding: 0.85rem 1rem 0.85rem 0;
+}
+
+.compat thead {
+  background: transparent;
+}
+
+.compat thead tr {
+  border-bottom: 2px solid var(--hc-line);
+}
+
+.compat tbody tr {
+  border-bottom: 1px solid var(--hc-line);
+}
+
+.compat td:first-child {
+  font-family: var(--hc-font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Docs for LLMs and skills */
+
+.sectionHead code {
+  font-size: 0.85rem;
+  background: var(--hc-blue-wash);
+  color: var(--hc-ink);
+  border: 0;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+
+.discoverLabel {
+  font-family: var(--hc-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hc-ink-soft);
+  margin: 1.5rem 0 0.65rem;
+}
+
+.guideLinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.guideLinks a {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--hc-ink);
+  background: var(--hc-blue-wash);
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+}
+
+.guideLinks a:hover {
+  color: var(--hc-blue);
+  text-decoration: none;
+}
+
+.llmCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.endpoints {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.endpoints tr,
+.endpoints td {
+  background: transparent !important;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.endpoints tr {
+  border-bottom: 1px solid var(--hc-line);
+}
+
+.endpoints tr:first-child {
+  border-top: 1px solid var(--hc-line);
+}
+
+.endpoints td {
+  padding: 0.8rem 0.75rem 0.8rem 0;
+}
+
+.endpoints td:last-child {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.endpointLink,
+.endpointPattern {
+  font-family: var(--hc-font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.endpointPattern {
+  color: var(--hc-ink);
+}
+
+.endpointDesc {
+  color: var(--hc-ink-soft);
+  font-size: 0.92rem;
+}
+
+.endpointDesc a {
+  font-family: var(--hc-font-mono);
+  font-size: 0.84rem;
+}
+
+.skillCard {
+  border: 1px solid var(--hc-line);
+  border-radius: 14px;
+  background: var(--hc-surface);
+  overflow: hidden;
+}
+
+.skillHead {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--hc-line);
+}
+
+.skillTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.skillTitle strong {
+  font-family: var(--hc-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hc-ink);
+  line-height: 1.25;
+}
+
+.skillFiles {
+  font-family: var(--hc-font-mono);
+  font-size: 0.78rem;
+  color: var(--hc-ink-soft);
+}
+
+.skillCode {
+  margin: 0;
+  padding: 1rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--hc-font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--hc-ink);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.skillCode code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.skillFoot {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--hc-line);
+  font-size: 0.84rem;
+  color: var(--hc-ink-soft);
+  background: color-mix(in srgb, var(--hc-paper) 45%, var(--hc-surface));
+}
+
+.skillFoot code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--hc-ink);
+}
+
+/* Small screens */
+
+@media (max-width: 996px) {
+  .hero,
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .install code {
+    font-size: 0.8rem;
+  }
+
+  .endpoints,
+  .endpoints tbody,
+  .endpoints tr,
+  .endpoints td {
+    display: block;
+    width: 100%;
+  }
+
+  .endpoints td {
+    padding: 0.25rem 0;
+  }
+
+  .endpoints td:first-child {
+    padding-top: 0.8rem;
+  }
+
+  .endpoints td:last-child {
+    text-align: left;
+    padding-bottom: 0.8rem;
+  }
+
+  .endpoints td:empty {
+    display: none;
+  }
+
+  .endpoints tr:has(td:empty) td:nth-child(2) {
+    padding-bottom: 0.8rem;
+  }
 }
