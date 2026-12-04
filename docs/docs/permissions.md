@@ -209,7 +209,7 @@ See the [Background Access Permission](./api/methods/17-backgroundAccessPermissi
 
 ### Read Health Data History Permission
 
-This permission allows your app to read health data recorded before it was granted access, instead of only data written from the grant date forward.
+This permission allows your app to read health data recorded more than 30 days before permissions were first granted.
 
 First, add the health data history permission to your `AndroidManifest.xml`:
 

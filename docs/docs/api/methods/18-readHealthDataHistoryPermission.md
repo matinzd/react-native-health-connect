@@ -1,12 +1,14 @@
 ---
+description: "Declare, request, and check the READ_HEALTH_DATA_HISTORY permission to read Health Connect records older than 30 days before permissions were first granted."
 title: Read Health Data History Permission
 ---
 
 # Read Health Data History Permission
 
 Health Connect provides a special permission that allows your app to read health data recorded
-before it was granted access, rather than only data written from the grant date forward. This is
-useful for apps that want to show historical trends the first time a user connects their data.
+more than 30 days before your app was first granted a Health Connect permission. Without it, reads
+are limited to data from the 30 days prior to the first permission grant onward. This is useful for
+apps that want to show historical trends the first time a user connects their data.
 
 ## Setup
 
@@ -40,7 +42,7 @@ const requestPermissions = () => {
 
 ## Android Implementation
 
-Under the hood, this permission maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API. Without it, reads are limited to records created after your app was first granted access.
+Under the hood, this permission maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API. Without it, reads are limited to records from the 30 days before your app was first granted any Health Connect permission.
 
 ## Checking for Health Data History Access
 
