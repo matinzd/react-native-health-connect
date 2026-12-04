@@ -1,4 +1,5 @@
 ---
+description: "React Native Health Connect is an Android-only library that lets React Native apps read and write health and fitness data through Google's Health Connect."
 sidebar_position: 1
 title: Introduction
 ---
