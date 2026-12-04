@@ -45,14 +45,14 @@ class ReactExerciseSessionRecord : ReactHealthRecordImpl<ExerciseSessionRecord> 
         ),
         notes = it.getString("notes"),
         title = it.getString("title"),
-        laps = it.getArray("samples")?.toMapList()?.map { sample ->
+        laps = it.getArray("laps")?.toMapList()?.map { sample ->
           ExerciseLap(
             startTime = Instant.parse(sample.getString("startTime")),
             endTime = Instant.parse(sample.getString("endTime")),
             length = getLengthFromJsMap(sample.getMap("length")),
           )
         } ?: emptyList(),
-        segments = it.getArray("samples")?.toMapList()?.map { sample ->
+        segments = it.getArray("segments")?.toMapList()?.map { sample ->
           ExerciseSegment(
             startTime = Instant.parse(sample.getString("startTime")),
             endTime = Instant.parse(sample.getString("endTime")),

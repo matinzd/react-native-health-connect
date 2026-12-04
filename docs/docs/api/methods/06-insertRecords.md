@@ -6,6 +6,8 @@ title: insertRecords
 
 Inserts one or more record and returns newly generated records' uuids. Insertion of multiple records is executed in a transaction - if one fails, none is inserted.
 
+All records in one call must have the same `recordType`. If they do not, the promise rejects with the code `ARGUMENT_VALIDATION_ERROR` and nothing is inserted. To insert records of different types, call `insertRecords` once for each type. An empty array resolves with `[]` and does not call Health Connect.
+
 # Method
 
 ```ts

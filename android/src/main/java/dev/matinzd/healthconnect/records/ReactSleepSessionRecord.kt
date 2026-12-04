@@ -32,7 +32,8 @@ class ReactSleepSessionRecord : ReactHealthRecordImpl<SleepSessionRecord> {
         startZoneOffset = null,
         endZoneOffset = null,
         title = map.getString("title"),
-        notes = map.getString("description"),
+        // "description" was the old write key; accept it when "notes" is absent.
+        notes = if (map.hasKey("notes")) map.getString("notes") else map.getString("description"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

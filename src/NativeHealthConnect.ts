@@ -56,7 +56,7 @@ export interface Spec extends TurboModule {
   getChanges(request: {
     changesToken?: string;
     recordTypes?: string[];
-    dataOriginFilters?: string[];
+    dataOriginFilter?: string[];
   }): Promise<{}>;
   deleteRecordsByUuids(
     recordType: string,

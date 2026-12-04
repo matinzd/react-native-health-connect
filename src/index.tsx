@@ -18,7 +18,6 @@ import type {
   WriteExerciseRoutePermission,
   ReadHealthDataHistoryPermission,
   BackgroundAccessPermission,
-  RevokeAllPermissionsResponse,
 } from './types';
 import type { LocationResult, TimeRangeFilter } from './types/base.types';
 
@@ -121,7 +120,9 @@ export function requestExerciseRoute(
 
 /**
  * Returns a set of all health permissions granted by the user to the calling app.
- * This includes regular permissions as well as special permissions like WriteExerciseRoutePermission and BackgroundAccessPermission.
+ * This includes regular permissions as well as the special permissions WriteExerciseRoutePermission,
+ * BackgroundAccessPermission and ReadHealthDataHistoryPermission, in the same shape that
+ * {@link requestPermission} accepts and returns them.
  *
  * If your app called {@link revokeAllPermissions}, this keeps returning the revoked permissions
  * until the app process restarts. See {@link revokeAllPermissions} for details.
@@ -129,7 +130,12 @@ export function requestExerciseRoute(
  * @returns A promise that resolves to an array of granted permissions
  */
 export function getGrantedPermissions(): Promise<
-  (Permission | WriteExerciseRoutePermission | BackgroundAccessPermission)[]
+  (
+    | Permission
+    | WriteExerciseRoutePermission
+    | BackgroundAccessPermission
+    | ReadHealthDataHistoryPermission
+  )[]
 > {
   return HealthConnect.getGrantedPermissions();
 }
@@ -148,10 +154,9 @@ export function getGrantedPermissions(): Promise<
  * tell the user the change takes effect after restarting the app.
  *
  * @see https://developer.android.com/health-and-fitness/health-connect/ui/permissions#sync-with-health-connect
- * @returns A promise that resolves to a RevokeAllPermissionsResponse object containing information about the revocation status,
- * or void for backward compatibility with older versions
+ * @returns A promise that resolves when the revocation request is sent
  */
-export function revokeAllPermissions(): Promise<RevokeAllPermissionsResponse | void> {
+export function revokeAllPermissions(): Promise<void> {
   return HealthConnect.revokeAllPermissions();
 }
 
@@ -173,18 +178,18 @@ export function insertRecords(
   records: HealthConnectRecord[]
 ): Promise<string[]> {
   if (records.length === 0) {
-    throw new HealthConnectError(
-      'You must provide at least one record',
-      'insertRecords'
-    );
+    return Promise.resolve([]);
   }
 
   const recordTypes = records.map((record) => record.recordType);
   const uniqueRecordTypes = new Set(recordTypes);
   if (uniqueRecordTypes.size > 1) {
-    throw new HealthConnectError(
-      'All records must have the same type',
-      'insertRecords'
+    return Promise.reject(
+      new HealthConnectError(
+        'All records must have the same type',
+        'insertRecords',
+        'ARGUMENT_VALIDATION_ERROR'
+      )
     );
   }
 
