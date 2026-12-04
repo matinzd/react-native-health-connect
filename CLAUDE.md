@@ -54,3 +54,6 @@ cd example/android && ./gradlew :react-native-health-connect:compileDebugKotlin
   `HealthConnectManager`).
 - User-facing docs live in two places that drift easily: `README.md` and the Docusaurus site under
   `docs/docs/`. Update both.
+- The docs site is versioned. `docs/docs/` is the unreleased "Next" version; the latest release is a
+  snapshot in `docs/versioned_docs/` and is the default. A fix that is also true for the released
+  version must go in its snapshot too. A workflow snapshots each release; see `docs/README.md`.

@@ -30,6 +30,17 @@ const config = {
       ({
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
+          // The latest stable release is the default at /docs/. The docs in
+          // docs/docs describe the unreleased version and live at /docs/next/.
+          // scripts/version-docs.sh puts the newest version first in versions.json.
+          lastVersion: require('./versions.json')[0],
+          versions: {
+            current: {
+              label: 'Next',
+              path: 'next',
+              banner: 'unreleased',
+            },
+          },
           editUrl:
             'https://github.com/matinzd/react-native-health-connect/tree/main/docs',
         },
@@ -60,6 +71,10 @@ const config = {
             docId: 'get-started',
             position: 'left',
             label: 'Docs',
+          },
+          {
+            type: 'docsVersionDropdown',
+            position: 'right',
           },
           {
             href: 'https://github.com/matinzd/react-native-health-connect',
