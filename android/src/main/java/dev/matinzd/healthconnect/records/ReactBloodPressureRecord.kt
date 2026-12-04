@@ -81,29 +81,23 @@ class ReactBloodPressureRecord : ReactHealthRecordImpl<BloodPressureRecord> {
 
   override fun parseAggregationResult(record: AggregationResult): WritableNativeMap {
     return WritableNativeMap().apply {
-
-      putMap(
-        "SYSTOLIC_AVG",
-        getPressureMap(record[BloodPressureRecord.SYSTOLIC_AVG]?.inMillimetersOfMercury ?: 0.0)
-      )
-      putMap(
-        "SYSTOLIC_MIN",
-        getPressureMap(record[BloodPressureRecord.SYSTOLIC_MIN]?.inMillimetersOfMercury ?: 0.0)
-      )
-      putMap(
-        "DIASTOLIC_AVG",
-        getPressureMap(record[BloodPressureRecord.DIASTOLIC_AVG]?.inMillimetersOfMercury ?: 0.0)
-      )
-      putMap(
-        "DIASTOLIC_MIN",
-        getPressureMap(record[BloodPressureRecord.DIASTOLIC_MIN]?.inMillimetersOfMercury ?: 0.0)
-      )
-      putMap(
-        "DIASTOLIC_MAX",
-        getPressureMap(record[BloodPressureRecord.DIASTOLIC_MAX]?.inMillimetersOfMercury ?: 0.0)
-      )
+      aggregateValuesInMillimetersOfMercury(record).forEach { (key, value) ->
+        putMap(key, getPressureMap(value))
+      }
       putArray("dataOrigins", convertDataOriginsToJsArray(record.dataOrigins))
     }
+  }
+
+  // Plain values, so that the JS keys can be tested on the JVM.
+  internal fun aggregateValuesInMillimetersOfMercury(record: AggregationResult): Map<String, Double> {
+    return mapOf(
+      "SYSTOLIC_AVG" to BloodPressureRecord.SYSTOLIC_AVG,
+      "SYSTOLIC_MIN" to BloodPressureRecord.SYSTOLIC_MIN,
+      "SYSTOLIC_MAX" to BloodPressureRecord.SYSTOLIC_MAX,
+      "DIASTOLIC_AVG" to BloodPressureRecord.DIASTOLIC_AVG,
+      "DIASTOLIC_MIN" to BloodPressureRecord.DIASTOLIC_MIN,
+      "DIASTOLIC_MAX" to BloodPressureRecord.DIASTOLIC_MAX,
+    ).mapValues { (_, metric) -> record[metric]?.inMillimetersOfMercury ?: 0.0 }
   }
 
   override fun parseAggregationResultGroupedByDuration(record: List<AggregationResultGroupedByDuration>): WritableNativeArray {
