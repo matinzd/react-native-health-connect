@@ -27,4 +27,6 @@ The SDK throws exceptions for operations when an issue is encountered and you sh
 - `INVALID_TIME_RANGE_FILTER` - This exception is thrown when a time range filter is missing, or does not have the start or end time that its operator needs.
 - `EXERCISE_ROUTE_ACCESS_DENIED` - This exception is thrown by `requestExerciseRoute` when the user does not give access to the exercise route.
 - `AGGREGATION_NOT_SUPPORTED` - This exception is thrown for some records that does not support aggregation metrics.
+- `ACTIVITY_NOT_AVAILABLE` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when no activity is available to show the dialog, for example when the app is in the background.
+- `REQUEST_ALREADY_IN_PROGRESS` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when a permission or exercise route dialog is already open. Wait for the first request to finish before you start a new one.
 - `UNKNOWN_ERROR` - This exception is thrown when the SDK encounters an error that is not covered by any other specific exception.
