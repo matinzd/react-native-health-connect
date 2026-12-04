@@ -1,34 +1,254 @@
-/**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+/*
+ * Site theme. Colors are tokens; dark mode redefines them under [data-theme='dark'].
+ * Headings: Bricolage Grotesque. Body and code: Atkinson Hyperlegible Next / Mono.
  */
 
-/* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #4484f1;
-  --ifm-color-primary-dark: #4f769e;
-  --ifm-color-primary-darker: #4f769e;
-  --ifm-color-primary-darkest: #063345;
-  --ifm-color-primary-light: #4484f1;
-  --ifm-color-primary-lighter: #4f769e;
-  --ifm-color-primary-lightest: #063345;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --hc-paper: #f6f8fb;
+  --hc-surface: #ffffff;
+  --hc-ink: #0f2240;
+  --hc-ink-soft: #4a5a74;
+  --hc-line: #dde3ec;
+  --hc-blue: #2f6feb;
+  --hc-blue-wash: #e8effd;
+  --hc-pulse: #e5484d;
+
+  --hc-font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --hc-font-body: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  --hc-font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ifm-color-primary: #2f6feb;
+  --ifm-color-primary-dark: #1f5fdc;
+  --ifm-color-primary-darker: #1d5ad0;
+  --ifm-color-primary-darkest: #184aab;
+  --ifm-color-primary-light: #4a82ee;
+  --ifm-color-primary-lighter: #578bef;
+  --ifm-color-primary-lightest: #7ea6f3;
+
+  --ifm-background-color: var(--hc-paper);
+  --ifm-background-surface-color: var(--hc-surface);
+  --ifm-font-color-base: var(--hc-ink);
+  --ifm-color-emphasis-300: var(--hc-line);
+  --ifm-toc-border-color: var(--hc-line);
+  --ifm-hr-border-color: var(--hc-line);
+  --ifm-table-border-color: var(--hc-line);
+
+  --ifm-font-family-base: var(--hc-font-body);
+  --ifm-heading-font-family: var(--hc-font-display);
+  --ifm-font-family-monospace: var(--hc-font-mono);
+  --ifm-font-size-base: 17px;
+  --ifm-line-height-base: 1.65;
+  --ifm-heading-font-weight: 700;
+  --ifm-h1-font-size: 2.6rem;
+  --ifm-h2-font-size: 1.75rem;
+  --ifm-h3-font-size: 1.3rem;
+  --ifm-code-font-size: 90%;
+  --ifm-code-border-radius: 6px;
+  --ifm-pre-border-radius: 10px;
+  --ifm-global-radius: 8px;
+
+  --ifm-navbar-height: 4rem;
+  --ifm-navbar-background-color: color-mix(in srgb, var(--hc-paper) 85%, transparent);
+  --ifm-navbar-shadow: none;
+  --ifm-menu-color-background-active: var(--hc-blue-wash);
+  --ifm-menu-color-background-hover: color-mix(in srgb, var(--hc-ink) 5%, transparent);
+  --ifm-footer-background-color: var(--hc-surface);
+
+  --docusaurus-highlighted-code-line-bg: rgba(47, 111, 235, 0.1);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
-[data-theme='dark'] {
-  --ifm-color-primary: #4484f1;
-  --ifm-color-primary-dark: #4f769e;
-  --ifm-color-primary-darker: #4f769e;
-  --ifm-color-primary-darkest: #063345;
-  --ifm-color-primary-light: #4484f1;
-  --ifm-color-primary-lighter: #4f769e;
-  --ifm-color-primary-lightest: #063345;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+/* html[...] matches Infima's own dark selector, so these values win over its defaults. */
+html[data-theme='dark'] {
+  --hc-paper: #0c1628;
+  --hc-surface: #121f36;
+  --hc-ink: #e4eaf4;
+  --hc-ink-soft: #9fb0c8;
+  --hc-line: #22324d;
+  --hc-blue: #7aa7ff;
+  --hc-blue-wash: #1a2c4d;
+  --hc-pulse: #ff6b6f;
+
+  --ifm-background-color: var(--hc-paper);
+  --ifm-background-surface-color: var(--hc-surface);
+  --ifm-color-emphasis-300: var(--hc-line);
+  --ifm-toc-border-color: var(--hc-line);
+  --ifm-code-background: var(--hc-blue-wash);
+
+  --ifm-color-primary: #7aa7ff;
+  --ifm-color-primary-dark: #5c92ff;
+  --ifm-color-primary-darker: #4d88ff;
+  --ifm-color-primary-darkest: #1f6aff;
+  --ifm-color-primary-light: #98bcff;
+  --ifm-color-primary-lighter: #a7c6ff;
+  --ifm-color-primary-lightest: #d5e4ff;
+
+  --docusaurus-highlighted-code-line-bg: rgba(122, 167, 255, 0.15);
 }
 
-.red {
-  background-color: red;
+body {
+  background: var(--hc-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings */
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+}
+
+.markdown h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.markdown h2 {
+  margin-top: 2.5rem;
+}
+
+.markdown > p,
+.markdown > ul,
+.markdown > ol {
+  max-width: 72ch;
+}
+
+/* Navbar */
+
+.navbar {
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hc-line);
+}
+
+.navbar__title {
+  font-family: var(--hc-font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.navbar__logo {
+  height: 1.75rem;
+}
+
+.navbar__link {
+  font-weight: 600;
+}
+
+/* Sidebar */
+
+.theme-doc-sidebar-container {
+  border-right-color: var(--hc-line) !important;
+}
+
+.menu {
+  font-size: 0.95rem;
+}
+
+.menu__link {
+  border-radius: 6px;
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 700;
+}
+
+/* Inline code and code blocks */
+
+.markdown code:not(pre code) {
+  background: var(--hc-blue-wash);
+  border: 0;
+  color: var(--hc-ink);
+  padding: 0.1em 0.35em;
+}
+
+.theme-code-block {
+  border: 1px solid var(--hc-line);
+  box-shadow: none;
+}
+
+[data-theme='light'] .theme-code-block pre {
+  background-color: var(--hc-surface) !important;
+}
+
+/* Tables */
+
+.markdown table {
+  /* Infima makes tables display: block with overflow: auto, so wide tables scroll in the
+     content column instead of running under the page outline. Keep that. */
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.markdown table thead {
+  background: transparent;
+}
+
+.markdown table thead tr {
+  border-bottom: 2px solid var(--hc-line);
+}
+
+.markdown table tr,
+.markdown table th,
+.markdown table td {
+  background: transparent;
+  border: 0;
+}
+
+.markdown table tr {
+  border-bottom: 1px solid var(--hc-line);
+}
+
+.markdown table th {
+  text-align: left;
+  font-weight: 700;
+}
+
+/* Admonitions: a colored left rule instead of a filled box */
+
+.theme-admonition {
+  background: var(--hc-surface);
+  border-top: 1px solid var(--hc-line);
+  border-right: 1px solid var(--hc-line);
+  border-bottom: 1px solid var(--hc-line);
+  box-shadow: none;
+}
+
+/* Footer */
+
+.footer {
+  border-top: 1px solid var(--hc-line);
+  padding: 3rem 0 2rem;
+}
+
+.footer__title {
+  font-family: var(--hc-font-display);
+  font-size: 1rem;
+}
+
+.footer__link-item {
+  color: var(--hc-ink-soft);
+}
+
+.footer__copyright {
+  color: var(--hc-ink-soft);
+  font-size: 0.875rem;
+  margin-top: 1.5rem;
+}
+
+/* Focus */
+
+:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+/* Version badge above the page title */
+
+.theme-doc-version-badge {
+  background: var(--hc-blue-wash);
+  color: var(--hc-ink);
+  border: 0;
+  font-weight: 600;
 }

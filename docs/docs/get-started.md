@@ -1,4 +1,5 @@
 ---
+description: "Install React Native Health Connect, check the React Native and Android requirements, and set up your app."
 sidebar_position: 2
 title: Get started
 ---

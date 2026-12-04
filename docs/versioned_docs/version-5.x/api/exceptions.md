@@ -1,4 +1,5 @@
 ---
+description: "The error codes that React Native Health Connect methods reject with, and what each one means."
 sidebar_position: 3
 title: Exceptions
 ---

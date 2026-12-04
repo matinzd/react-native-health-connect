@@ -1,4 +1,5 @@
 ---
+description: "Declare Health Connect permissions in AndroidManifest.xml or with the Expo config plugin, and find the permission for each record type."
 sidebar_position: 3
 title: Permissions
 ---

@@ -1,4 +1,5 @@
 ---
+description: "Set up the React Native Health Connect repository, run the example app, and open a pull request."
 sidebar_position: 5
 title: Contributing
 ---
