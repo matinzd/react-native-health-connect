@@ -3,7 +3,6 @@ package dev.matinzd.healthconnect
 import android.content.Intent
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.changes.DeletionChange
-import androidx.health.connect.client.changes.UpsertionChange
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReadableArray
@@ -236,20 +235,17 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
             val upsertionChanges = WritableNativeArray()
             val deletionChanges = WritableNativeArray()
 
-            for (change in changesResponse.changes) {
-              when (change) {
-                is UpsertionChange -> {
-                  upsertionChanges.pushMap(WritableNativeMap().apply {
-                    val record = ReactHealthRecord.parseRecord(change.record)
-                    putMap("record", record)
-                  })
-                }
+            for (record in ReactHealthRecord.upsertedRecords(changesResponse.changes)) {
+              upsertionChanges.pushMap(WritableNativeMap().apply {
+                putMap("record", ReactHealthRecord.parseRecord(record))
+              })
+            }
 
-                is DeletionChange -> {
-                  deletionChanges.pushMap(WritableNativeMap().apply {
-                    putString("recordId", change.recordId)
-                  })
-                }
+            for (change in changesResponse.changes) {
+              if (change is DeletionChange) {
+                deletionChanges.pushMap(WritableNativeMap().apply {
+                  putString("recordId", change.recordId)
+                })
               }
             }
 
