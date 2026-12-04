@@ -128,6 +128,7 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | BloodPressure          | android.permission.health.READ_BLOOD_PRESSURE         | android.permission.health.WRITE_BLOOD_PRESSURE         |
 | BodyFat                | android.permission.health.READ_BODY_FAT               | android.permission.health.WRITE_BODY_FAT               |
 | BodyTemperature        | android.permission.health.READ_BODY_TEMPERATURE       | android.permission.health.WRITE_BODY_TEMPERATURE       |
+| BodyWaterMass          | android.permission.health.READ_BODY_WATER_MASS        | android.permission.health.WRITE_BODY_WATER_MASS        |
 | BoneMass               | android.permission.health.READ_BONE_MASS              | android.permission.health.WRITE_BONE_MASS              |
 | CervicalMucus          | android.permission.health.READ_CERVICAL_MUCUS         | android.permission.health.WRITE_CERVICAL_MUCUS         |
 | CyclingPedalingCadence | android.permission.health.READ_EXERCISE               | android.permission.health.WRITE_EXERCISE               |
@@ -136,8 +137,10 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | ExerciseSession        | android.permission.health.READ_EXERCISE               | android.permission.health.WRITE_EXERCISE               |
 | FloorsClimbed          | android.permission.health.READ_FLOORS_CLIMBED         | android.permission.health.WRITE_FLOORS_CLIMBED         |
 | HeartRate              | android.permission.health.READ_HEART_RATE             | android.permission.health.WRITE_HEART_RATE             |
+| HeartRateVariabilityRmssd | android.permission.health.READ_HEART_RATE_VARIABILITY | android.permission.health.WRITE_HEART_RATE_VARIABILITY |
 | Height                 | android.permission.health.READ_HEIGHT                 | android.permission.health.WRITE_HEIGHT                 |
 | Hydration              | android.permission.health.READ_HYDRATION              | android.permission.health.WRITE_HYDRATION              |
+| IntermenstrualBleeding | android.permission.health.READ_INTERMENSTRUAL_BLEEDING | android.permission.health.WRITE_INTERMENSTRUAL_BLEEDING |
 | LeanBodyMass           | android.permission.health.READ_LEAN_BODY_MASS         | android.permission.health.WRITE_LEAN_BODY_MASS         |
 | MenstruationFlow       | android.permission.health.READ_MENSTRUATION           | android.permission.health.WRITE_MENSTRUATION           |
 | MenstruationPeriod     | android.permission.health.READ_MENSTRUATION           | android.permission.health.WRITE_MENSTRUATION           |
