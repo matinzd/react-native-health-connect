@@ -48,11 +48,11 @@ class ReactBloodPressureRecord : ReactHealthRecordImpl<BloodPressureRecord>(
     )
   }
 
-  // SYSTOLIC_MAX is requested but not returned; the JS type has no such key either.
   override fun parseAggregationResult(record: AggregationResult): Map<String, Any?> {
     return mapOf(
       "SYSTOLIC_AVG" to pressureToJsMap(record[BloodPressureRecord.SYSTOLIC_AVG]),
       "SYSTOLIC_MIN" to pressureToJsMap(record[BloodPressureRecord.SYSTOLIC_MIN]),
+      "SYSTOLIC_MAX" to pressureToJsMap(record[BloodPressureRecord.SYSTOLIC_MAX]),
       "DIASTOLIC_AVG" to pressureToJsMap(record[BloodPressureRecord.DIASTOLIC_AVG]),
       "DIASTOLIC_MIN" to pressureToJsMap(record[BloodPressureRecord.DIASTOLIC_MIN]),
       "DIASTOLIC_MAX" to pressureToJsMap(record[BloodPressureRecord.DIASTOLIC_MAX]),

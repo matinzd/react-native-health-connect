@@ -1,5 +1,6 @@
 package dev.matinzd.healthconnect.records
 
+import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.HeartRateRecord
@@ -10,6 +11,7 @@ import androidx.health.connect.client.records.RespiratoryRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.units.BloodGlucose
 import androidx.health.connect.client.units.Percentage
 import androidx.health.connect.client.units.Pressure
@@ -289,18 +291,45 @@ class VitalsRecordsTest {
         BloodPressureRecord.DIASTOLIC_MAX,
       ),
     )
-    // SYSTOLIC_MAX is requested but not in the result.
     val zeroPressure = mapOf("inMillimetersOfMercury" to 0.0)
     assertEquals(
       mapOf(
         "SYSTOLIC_AVG" to zeroPressure,
         "SYSTOLIC_MIN" to zeroPressure,
+        "SYSTOLIC_MAX" to zeroPressure,
         "DIASTOLIC_AVG" to zeroPressure,
         "DIASTOLIC_MIN" to zeroPressure,
         "DIASTOLIC_MAX" to zeroPressure,
         "dataOrigins" to testDataOrigins,
       ),
       adapter.parseAggregationResult(emptyAggregationResult),
+    )
+    // A different value per metric, so a key that reads the wrong metric fails.
+    val values = mapOf(
+      BloodPressureRecord.SYSTOLIC_AVG to 120.0,
+      BloodPressureRecord.SYSTOLIC_MIN to 110.0,
+      BloodPressureRecord.SYSTOLIC_MAX to 130.0,
+      BloodPressureRecord.DIASTOLIC_AVG to 80.0,
+      BloodPressureRecord.DIASTOLIC_MIN to 70.0,
+      BloodPressureRecord.DIASTOLIC_MAX to 90.0,
+    )
+    val result = AggregationResult(
+      emptyMap(),
+      values.mapKeys { it.key.metricKey },
+      setOf(DataOrigin("com.example.app")),
+    )
+    fun mmHg(value: Double) = mapOf("inMillimetersOfMercury" to value)
+    assertEquals(
+      mapOf(
+        "SYSTOLIC_AVG" to mmHg(120.0),
+        "SYSTOLIC_MIN" to mmHg(110.0),
+        "SYSTOLIC_MAX" to mmHg(130.0),
+        "DIASTOLIC_AVG" to mmHg(80.0),
+        "DIASTOLIC_MIN" to mmHg(70.0),
+        "DIASTOLIC_MAX" to mmHg(90.0),
+        "dataOrigins" to testDataOrigins,
+      ),
+      adapter.parseAggregationResult(result),
     )
   }
 
