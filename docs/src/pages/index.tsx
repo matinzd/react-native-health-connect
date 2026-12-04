@@ -114,21 +114,56 @@ const COMPATIBILITY = [
   ['4.x', '0.71 or higher', 'Permission delegate'],
 ];
 
-function InstallCommand() {
+const DOCS_ORIGIN = 'https://matinzd.github.io/react-native-health-connect';
+
+const GUIDE_LINKS: [string, string][] = [
+  ['Get started', '/docs/get-started'],
+  ['Permissions', '/docs/permissions'],
+  ['Background tasks', '/docs/background-tasks'],
+  ['API reference', '/docs/api/overview'],
+  ['Exceptions', '/docs/api/exceptions'],
+  ['Troubleshooting', '/docs/troubleshooting'],
+];
+
+const AGENT_SNIPPET = `For \`react-native-health-connect\`, read the docs index:
+${DOCS_ORIGIN}/llms.txt
+
+Fetch only the \`.md\` pages you need (for example \`/docs/permissions.md\` or \`/docs/background-tasks.md\`) before writing code.`;
+
+function CopyButton({
+  text,
+  label = 'Copy',
+  ariaLabel,
+}: {
+  text: string;
+  label?: string;
+  ariaLabel?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(INSTALL);
+    await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className={styles.copy}
+      aria-label={ariaLabel}
+    >
+      {copied ? 'Copied' : label}
+    </button>
+  );
+}
+
+function InstallCommand() {
   return (
     <div className={styles.install}>
       <code>
         <span className={styles.prompt}>$</span> {INSTALL}
       </code>
-      <button type="button" onClick={copy} className={styles.copy}>
-        {copied ? 'Copied' : 'Copy'}
-      </button>
+      <CopyButton text={INSTALL} ariaLabel="Copy install command" />
     </div>
   );
 }
@@ -310,6 +345,139 @@ export default function Home(): React.ReactNode {
               ))}
             </tbody>
           </table>
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHead}>
+            <h2>Docs for LLMs and skills</h2>
+            <p>
+              Every guide and API page is published as plain Markdown, with an
+              index for AI coding tools, skills, and custom prompts. Point your
+              agent at <code>llms.txt</code> so it reads the current API instead
+              of guessing.
+            </p>
+            <h3 className={styles.discoverLabel}>Explore the docs</h3>
+            <ul className={styles.guideLinks}>
+              {GUIDE_LINKS.map(([label, to]) => (
+                <li key={to}>
+                  <Link to={to}>{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={styles.llmCol}>
+            <table className={styles.endpoints}>
+              <tbody>
+                <tr>
+                  <td>
+                    <Link
+                      to="pathname:///llms.txt"
+                      className={styles.endpointLink}
+                    >
+                      llms.txt
+                    </Link>
+                  </td>
+                  <td className={styles.endpointDesc}>
+                    Index of all 5.x guides and API methods with links to each
+                    page’s Markdown file.
+                  </td>
+                  <td>
+                    <CopyButton
+                      text={`${DOCS_ORIGIN}/llms.txt`}
+                      label="Copy URL"
+                      ariaLabel="Copy llms.txt URL"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <Link
+                      to="pathname:///llms-full.txt"
+                      className={styles.endpointLink}
+                    >
+                      llms-full.txt
+                    </Link>
+                  </td>
+                  <td className={styles.endpointDesc}>
+                    Complete 5.x documentation in one plain-Markdown file to
+                    paste or attach.
+                  </td>
+                  <td>
+                    <CopyButton
+                      text={`${DOCS_ORIGIN}/llms-full.txt`}
+                      label="Copy URL"
+                      ariaLabel="Copy llms-full.txt URL"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className={styles.endpointPattern}>
+                      /docs/&lt;page&gt;.md
+                    </span>
+                  </td>
+                  <td className={styles.endpointDesc}>
+                    Raw Markdown for any page, e.g.{' '}
+                    <Link to="pathname:///docs/permissions.md">
+                      /docs/permissions.md
+                    </Link>{' '}
+                    or{' '}
+                    <Link to="pathname:///docs/background-tasks.md">
+                      /docs/background-tasks.md
+                    </Link>
+                    .
+                  </td>
+                  <td />
+                </tr>
+                <tr>
+                  <td>
+                    <Link
+                      to="pathname:///next/llms.txt"
+                      className={styles.endpointLink}
+                    >
+                      /next/llms.txt
+                    </Link>
+                  </td>
+                  <td className={styles.endpointDesc}>
+                    Index and{' '}
+                    <Link to="pathname:///next/llms-full.txt">
+                      llms-full.txt
+                    </Link>{' '}
+                    for the unreleased 6.x (Next) documentation.
+                  </td>
+                  <td>
+                    <CopyButton
+                      text={`${DOCS_ORIGIN}/next/llms.txt`}
+                      label="Copy URL"
+                      ariaLabel="Copy Next llms.txt URL"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className={styles.skillCard}>
+              <div className={styles.skillHead}>
+                <div className={styles.skillTitle}>
+                  <strong>Use in an LLM skill or agent instructions</strong>
+                  <span className={styles.skillFiles}>
+                    SKILL.md · AGENTS.md · CLAUDE.md
+                  </span>
+                </div>
+                <CopyButton
+                  text={AGENT_SNIPPET}
+                  ariaLabel="Copy agent instructions snippet"
+                />
+              </div>
+              <pre className={styles.skillCode}>
+                <code>{AGENT_SNIPPET}</code>
+              </pre>
+              <div className={styles.skillFoot}>
+                Tip: For 6.x (Next), use <code>/next/llms.txt</code>.
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </Layout>

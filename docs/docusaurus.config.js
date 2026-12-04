@@ -84,6 +84,7 @@ const config = {
           'intro.md',
           'get-started.md',
           'permissions.md',
+          'background-tasks.md',
           'api/overview.md',
           'api/methods/*',
           'api/exceptions.md',
@@ -158,6 +159,7 @@ const config = {
             items: [
               { label: 'Get started', to: '/docs/get-started' },
               { label: 'Permissions', to: '/docs/permissions' },
+              { label: 'Background tasks', to: '/docs/background-tasks' },
               { label: 'API reference', to: '/docs/api/overview' },
               { label: 'Troubleshooting', to: '/docs/troubleshooting' },
             ],

@@ -312,6 +312,187 @@
   white-space: nowrap;
 }
 
+/* Docs for LLMs and skills */
+
+.sectionHead code {
+  font-size: 0.85rem;
+  background: var(--hc-blue-wash);
+  color: var(--hc-ink);
+  border: 0;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+
+.discoverLabel {
+  font-family: var(--hc-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hc-ink-soft);
+  margin: 1.5rem 0 0.65rem;
+}
+
+.guideLinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.guideLinks a {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--hc-ink);
+  background: var(--hc-blue-wash);
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+}
+
+.guideLinks a:hover {
+  color: var(--hc-blue);
+  text-decoration: none;
+}
+
+.llmCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.endpoints {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.endpoints tr,
+.endpoints td {
+  background: transparent !important;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.endpoints tr {
+  border-bottom: 1px solid var(--hc-line);
+}
+
+.endpoints tr:first-child {
+  border-top: 1px solid var(--hc-line);
+}
+
+.endpoints td {
+  padding: 0.8rem 0.75rem 0.8rem 0;
+}
+
+.endpoints td:last-child {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.endpointLink,
+.endpointPattern {
+  font-family: var(--hc-font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.endpointPattern {
+  color: var(--hc-ink);
+}
+
+.endpointDesc {
+  color: var(--hc-ink-soft);
+  font-size: 0.92rem;
+}
+
+.endpointDesc a {
+  font-family: var(--hc-font-mono);
+  font-size: 0.84rem;
+}
+
+.skillCard {
+  border: 1px solid var(--hc-line);
+  border-radius: 14px;
+  background: var(--hc-surface);
+  overflow: hidden;
+}
+
+.skillHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--hc-line);
+}
+
+.skillTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.skillTitle strong {
+  font-family: var(--hc-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hc-ink);
+  line-height: 1.25;
+}
+
+.skillFiles {
+  font-family: var(--hc-font-mono);
+  font-size: 0.78rem;
+  color: var(--hc-ink-soft);
+}
+
+.skillCode {
+  margin: 0;
+  padding: 1rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--hc-font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--hc-ink);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.skillCode code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.skillFoot {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--hc-line);
+  font-size: 0.84rem;
+  color: var(--hc-ink-soft);
+  background: color-mix(in srgb, var(--hc-paper) 45%, var(--hc-surface));
+}
+
+.skillFoot code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--hc-ink);
+}
+
 /* Small screens */
 
 @media (max-width: 996px) {
@@ -329,5 +510,34 @@
 
   .install code {
     font-size: 0.8rem;
+  }
+
+  .endpoints,
+  .endpoints tbody,
+  .endpoints tr,
+  .endpoints td {
+    display: block;
+    width: 100%;
+  }
+
+  .endpoints td {
+    padding: 0.25rem 0;
+  }
+
+  .endpoints td:first-child {
+    padding-top: 0.8rem;
+  }
+
+  .endpoints td:last-child {
+    text-align: left;
+    padding-bottom: 0.8rem;
+  }
+
+  .endpoints td:empty {
+    display: none;
+  }
+
+  .endpoints tr:has(td:empty) td:nth-child(2) {
+    padding-bottom: 0.8rem;
   }
 }
