@@ -1,8 +1,11 @@
 package dev.matinzd.healthconnect.records
 
+import androidx.health.connect.client.aggregate.AggregateMetric
+import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.MealType
 import androidx.health.connect.client.records.NutritionRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.units.Volume
@@ -11,7 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NutritionRecordsTest {
-  // Copied from the e40b320 adapter: every mass nutrient key, read side and aggregate side.
+  // Copied from the e40b320 adapter: every mass nutrient key on the read side.
   private val massNutrients = listOf(
     "biotin", "caffeine", "calcium", "chloride", "cholesterol", "chromium", "copper", "dietaryFiber",
     "folate", "folicAcid", "iodine", "iron", "magnesium", "manganese", "molybdenum", "monounsaturatedFat",
@@ -20,14 +23,51 @@ class NutritionRecordsTest {
     "unsaturatedFat", "vitaminA", "vitaminB12", "vitaminB6", "vitaminC", "vitaminD", "vitaminE", "vitaminK",
     "zinc",
   )
-  private val massAggregates = listOf(
-    "BIOTIN_TOTAL", "CAFFEINE_TOTAL", "CALCIUM_TOTAL", "CHLORIDE_TOTAL", "CHOLESTEROL_TOTAL", "CHROMIUM_TOTAL",
-    "COPPER_TOTAL", "DIETARY_FIBER_TOTAL", "FOLATE_TOTAL", "FOLIC_ACID_TOTAL", "IODINE_TOTAL", "IRON_TOTAL",
-    "MAGNESIUM_TOTAL", "MANGANESE_TOTAL", "MOLYBDENUM_TOTAL", "MONOUNSATURATED_FAT_TOTAL", "NIACIN_TOTAL",
-    "PANTOTHENIC_ACID_TOTAL", "PHOSPHORUS_TOTAL", "POLYUNSATURATED_FAT_TOTAL", "POTASSIUM_TOTAL", "PROTEIN_TOTAL",
-    "RIBOFLAVIN_TOTAL", "SATURATED_FAT_TOTAL", "SELENIUM_TOTAL", "SODIUM_TOTAL", "SUGAR_TOTAL", "THIAMIN_TOTAL",
-    "TOTAL_CARBOHYDRATE_TOTAL", "TOTAL_FAT_TOTAL", "ZINC_TOTAL", "VITAMIN_A_TOTAL", "VITAMIN_B12_TOTAL",
-    "VITAMIN_B6_TOTAL", "VITAMIN_C_TOTAL", "VITAMIN_D_TOTAL", "VITAMIN_E_TOTAL", "VITAMIN_K_TOTAL",
+  // The SDK mass metrics the adapter requests, by result key. The SDK also has TRANS_FAT_TOTAL and
+  // UNSATURATED_FAT_TOTAL; the adapter does not request them (a known gap, tracked by the parity check).
+  private val massAggregates: Map<String, AggregateMetric<Mass>> = mapOf(
+    "BIOTIN_TOTAL" to NutritionRecord.BIOTIN_TOTAL,
+    "CAFFEINE_TOTAL" to NutritionRecord.CAFFEINE_TOTAL,
+    "CALCIUM_TOTAL" to NutritionRecord.CALCIUM_TOTAL,
+    "CHLORIDE_TOTAL" to NutritionRecord.CHLORIDE_TOTAL,
+    "CHOLESTEROL_TOTAL" to NutritionRecord.CHOLESTEROL_TOTAL,
+    "CHROMIUM_TOTAL" to NutritionRecord.CHROMIUM_TOTAL,
+    "COPPER_TOTAL" to NutritionRecord.COPPER_TOTAL,
+    "DIETARY_FIBER_TOTAL" to NutritionRecord.DIETARY_FIBER_TOTAL,
+    "FOLATE_TOTAL" to NutritionRecord.FOLATE_TOTAL,
+    "FOLIC_ACID_TOTAL" to NutritionRecord.FOLIC_ACID_TOTAL,
+    "IODINE_TOTAL" to NutritionRecord.IODINE_TOTAL,
+    "IRON_TOTAL" to NutritionRecord.IRON_TOTAL,
+    "MAGNESIUM_TOTAL" to NutritionRecord.MAGNESIUM_TOTAL,
+    "MANGANESE_TOTAL" to NutritionRecord.MANGANESE_TOTAL,
+    "MOLYBDENUM_TOTAL" to NutritionRecord.MOLYBDENUM_TOTAL,
+    "MONOUNSATURATED_FAT_TOTAL" to NutritionRecord.MONOUNSATURATED_FAT_TOTAL,
+    "NIACIN_TOTAL" to NutritionRecord.NIACIN_TOTAL,
+    "PANTOTHENIC_ACID_TOTAL" to NutritionRecord.PANTOTHENIC_ACID_TOTAL,
+    "PHOSPHORUS_TOTAL" to NutritionRecord.PHOSPHORUS_TOTAL,
+    "POLYUNSATURATED_FAT_TOTAL" to NutritionRecord.POLYUNSATURATED_FAT_TOTAL,
+    "POTASSIUM_TOTAL" to NutritionRecord.POTASSIUM_TOTAL,
+    "PROTEIN_TOTAL" to NutritionRecord.PROTEIN_TOTAL,
+    "RIBOFLAVIN_TOTAL" to NutritionRecord.RIBOFLAVIN_TOTAL,
+    "SATURATED_FAT_TOTAL" to NutritionRecord.SATURATED_FAT_TOTAL,
+    "SELENIUM_TOTAL" to NutritionRecord.SELENIUM_TOTAL,
+    "SODIUM_TOTAL" to NutritionRecord.SODIUM_TOTAL,
+    "SUGAR_TOTAL" to NutritionRecord.SUGAR_TOTAL,
+    "THIAMIN_TOTAL" to NutritionRecord.THIAMIN_TOTAL,
+    "TOTAL_CARBOHYDRATE_TOTAL" to NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL,
+    "TOTAL_FAT_TOTAL" to NutritionRecord.TOTAL_FAT_TOTAL,
+    "ZINC_TOTAL" to NutritionRecord.ZINC_TOTAL,
+    "VITAMIN_A_TOTAL" to NutritionRecord.VITAMIN_A_TOTAL,
+    "VITAMIN_B12_TOTAL" to NutritionRecord.VITAMIN_B12_TOTAL,
+    "VITAMIN_B6_TOTAL" to NutritionRecord.VITAMIN_B6_TOTAL,
+    "VITAMIN_C_TOTAL" to NutritionRecord.VITAMIN_C_TOTAL,
+    "VITAMIN_D_TOTAL" to NutritionRecord.VITAMIN_D_TOTAL,
+    "VITAMIN_E_TOTAL" to NutritionRecord.VITAMIN_E_TOTAL,
+    "VITAMIN_K_TOTAL" to NutritionRecord.VITAMIN_K_TOTAL,
+  )
+  private val energyAggregates: Map<String, AggregateMetric<Energy>> = mapOf(
+    "ENERGY_TOTAL" to NutritionRecord.ENERGY_TOTAL,
+    "ENERGY_FROM_FAT_TOTAL" to NutritionRecord.ENERGY_FROM_FAT_TOTAL,
   )
 
   @Test
@@ -100,17 +140,27 @@ class NutritionRecordsTest {
   fun nutritionAggregation() {
     val adapter = ReactNutritionRecord()
 
+    assertAggregateRequests(adapter, (massAggregates.values + energyAggregates.values).toSet())
     assertEquals(
-      massAggregates.associateWith { zeroMassMap } + mapOf(
-        "ENERGY_TOTAL" to zeroEnergyMap,
-        "ENERGY_FROM_FAT_TOTAL" to zeroEnergyMap,
-        "dataOrigins" to testDataOrigins,
-      ),
+      massAggregates.mapValues { zeroMassMap } + energyAggregates.mapValues { zeroEnergyMap } +
+        mapOf("dataOrigins" to testDataOrigins),
       adapter.parseAggregationResult(emptyAggregationResult),
     )
-    // The metric set is long; check that requests build from it and that its size did not change.
-    assertAggregateRequests(adapter, adapter.aggregateMetrics)
-    assertEquals(40, adapter.aggregateMetrics.size)
+
+    // Give each metric a different value, so a key that reads the wrong metric gets the wrong value.
+    val metrics = massAggregates + energyAggregates
+    val values = metrics.keys.withIndex().associate { (index, key) -> key to (index + 1).toDouble() }
+    val result = adapter.parseAggregationResult(
+      AggregationResult(
+        emptyMap(),
+        metrics.entries.associate { (key, metric) -> metric.metricKey to values.getValue(key) },
+        setOf(DataOrigin("com.example.app")),
+      )
+    )
+
+    assertEquals(metrics.keys + "dataOrigins", result.keys)
+    massAggregates.keys.forEach { assertEquals(it, values[it], (result[it] as Map<*, *>)["inGrams"]) }
+    energyAggregates.keys.forEach { assertEquals(it, values[it], (result[it] as Map<*, *>)["inKilocalories"]) }
   }
 
   @Test
