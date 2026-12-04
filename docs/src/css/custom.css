@@ -118,7 +118,30 @@ h4 {
 /* Navbar */
 
 .navbar {
+  background-color: transparent;
+  border-bottom: 1px solid var(--hc-line);
+}
+
+/* Keep backdrop-filter on a pseudo-element: putting it on .navbar creates a
+   containing block that traps the fixed-position mobile .navbar-sidebar inside
+   the navbar's 4rem height. */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ifm-navbar-background-color);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+.navbar-sidebar {
+  background-color: var(--hc-surface);
+  border-right: 1px solid var(--hc-line);
+}
+
+.navbar-sidebar__brand {
   border-bottom: 1px solid var(--hc-line);
 }
 
