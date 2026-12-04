@@ -17,7 +17,6 @@ import dev.matinzd.healthconnect.utils.ClientNotInitialized
 import dev.matinzd.healthconnect.utils.ExerciseRouteAccessDenied
 import dev.matinzd.healthconnect.utils.convertChangesTokenRequestOptionsFromJS
 import dev.matinzd.healthconnect.utils.getTimeRangeFilter
-import dev.matinzd.healthconnect.utils.reactRecordTypeToClassMap
 import dev.matinzd.healthconnect.utils.rejectWithException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -270,18 +269,15 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
   ) {
     throwUnlessClientIsAvailable(promise) {
       coroutineScope.launch {
-        val record = reactRecordTypeToClassMap[recordType]
-        if (record != null) {
-          try {
-            healthConnectClient.deleteRecords(
-              recordType = record,
-              recordIdsList = recordIdsList.toArrayList().mapNotNull { it.toString() }.toList(),
-              clientRecordIdsList = clientRecordIdsList.toArrayList().mapNotNull { it.toString() }.toList()
-            )
-            promise.resolve(true)
-          } catch (e: Exception) {
-            promise.rejectWithException(e)
-          }
+        try {
+          healthConnectClient.deleteRecords(
+            recordType = ReactHealthRecord.getRecordByType(recordType),
+            recordIdsList = recordIdsList.toArrayList().mapNotNull { it.toString() }.toList(),
+            clientRecordIdsList = clientRecordIdsList.toArrayList().mapNotNull { it.toString() }.toList()
+          )
+          promise.resolve(true)
+        } catch (e: Exception) {
+          promise.rejectWithException(e)
         }
       }
     }
@@ -292,16 +288,14 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
   ) {
     throwUnlessClientIsAvailable(promise) {
       coroutineScope.launch {
-        val record = reactRecordTypeToClassMap[recordType]
-        if (record != null) {
-          try {
-            healthConnectClient.deleteRecords(
-              recordType = record, timeRangeFilter = timeRangeFilter.getTimeRangeFilter()
-            )
-            promise.resolve(true)
-          } catch (e: Exception) {
-            promise.rejectWithException(e)
-          }
+        try {
+          healthConnectClient.deleteRecords(
+            recordType = ReactHealthRecord.getRecordByType(recordType),
+            timeRangeFilter = timeRangeFilter.getTimeRangeFilter()
+          )
+          promise.resolve(true)
+        } catch (e: Exception) {
+          promise.rejectWithException(e)
         }
       }
     }
