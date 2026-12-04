@@ -16,8 +16,8 @@ class ReactSkinTemperatureRecord : ReactHealthRecordImpl<SkinTemperatureRecord>(
       SkinTemperatureRecord(
         startTime = Instant.parse(it.getString("startTime")),
         endTime = Instant.parse(it.getString("endTime")),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = it.getZoneOffset("startZoneOffset"),
+        endZoneOffset = it.getZoneOffset("endZoneOffset"),
         baseline = it.getMap("baseline")?.let { map -> getTemperatureFromJsMap(map) },
         deltas = it.getArray("deltas")?.toMapList()?.map { delta ->
           SkinTemperatureRecord.Delta(

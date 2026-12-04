@@ -15,7 +15,7 @@ class ReactBodyTemperatureRecord : ReactHealthRecordImpl<BodyTemperatureRecord>(
     return records.toMapList().map {
       BodyTemperatureRecord(
         time = Instant.parse(it.getString("time")),
-        zoneOffset = null,
+        zoneOffset = it.getZoneOffset("zoneOffset"),
         temperature = getTemperatureFromJsMap(it.getMap("temperature")),
         measurementLocation = it.getSafeInt(
           "measurementLocation",

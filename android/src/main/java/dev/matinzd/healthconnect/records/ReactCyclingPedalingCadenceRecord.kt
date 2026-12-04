@@ -26,8 +26,8 @@ class ReactCyclingPedalingCadenceRecord : ReactHealthRecordImpl<CyclingPedalingC
             revolutionsPerMinute = sample.getDouble("revolutionsPerMinute")
           )
         } ?: emptyList(),
-        endZoneOffset = null,
-        startZoneOffset = null,
+        endZoneOffset = map.getZoneOffset("endZoneOffset"),
+        startZoneOffset = map.getZoneOffset("startZoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

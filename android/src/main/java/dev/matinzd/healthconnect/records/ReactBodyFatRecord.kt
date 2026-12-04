@@ -12,7 +12,7 @@ class ReactBodyFatRecord : ReactHealthRecordImpl<BodyFatRecord>("BodyFat", BodyF
       BodyFatRecord(
         time = Instant.parse(it.getString("time")),
         percentage = Percentage(it.getDouble("percentage")),
-        zoneOffset = null,
+        zoneOffset = it.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }

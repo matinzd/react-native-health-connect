@@ -10,7 +10,7 @@ class ReactOvulationTestRecord : ReactHealthRecordImpl<OvulationTestRecord>("Ovu
     return records.toMapList().map { map ->
       OvulationTestRecord(
         time = Instant.parse(map.getString("time")),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         result = map.getSafeInt("result", OvulationTestRecord.RESULT_INCONCLUSIVE),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )

@@ -46,6 +46,32 @@ class ReactStepsRecordTest {
   }
 
   @Test
+  fun parseWriteRecordKeepsZoneOffsets() {
+    val parsed = adapter.writeOne(
+      "startTime", "2026-01-01T00:00:00Z",
+      "endTime", "2026-01-01T01:00:00Z",
+      "startZoneOffset", JavaOnlyMap.of("id", "+09:00", "totalSeconds", 32400.0),
+      "endZoneOffset", JavaOnlyMap.of("id", "-05:00", "totalSeconds", -18000.0),
+      "count", 10.0,
+    )
+
+    assertEquals(ZoneOffset.ofHours(9), parsed.startZoneOffset)
+    assertEquals(ZoneOffset.ofHours(-5), parsed.endZoneOffset)
+  }
+
+  @Test
+  fun parseWriteRecordWithoutZoneOffsetsLeavesThemNull() {
+    val parsed = adapter.writeOne(
+      "startTime", "2026-01-01T00:00:00Z",
+      "endTime", "2026-01-01T01:00:00Z",
+      "count", 10.0,
+    )
+
+    assertEquals(null, parsed.startZoneOffset)
+    assertEquals(null, parsed.endZoneOffset)
+  }
+
+  @Test
   fun parseRecordShape() {
     val record = StepsRecord(
       startTime = start,

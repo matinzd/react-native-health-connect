@@ -13,7 +13,7 @@ class ReactHeartRateVariabilityRmssdRecord : ReactHealthRecordImpl<HeartRateVari
       HeartRateVariabilityRmssdRecord(
         time = Instant.parse(map.getString("time")),
         heartRateVariabilityMillis = map.getDouble("heartRateVariabilityMillis"),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

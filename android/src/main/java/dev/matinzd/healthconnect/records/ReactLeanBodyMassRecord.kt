@@ -11,7 +11,7 @@ class ReactLeanBodyMassRecord : ReactHealthRecordImpl<LeanBodyMassRecord>("LeanB
       LeanBodyMassRecord(
         time = Instant.parse(it.getString("time")),
         mass = getMassFromJsMap(it.getMap("mass")),
-        zoneOffset = null,
+        zoneOffset = it.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }

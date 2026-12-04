@@ -15,8 +15,8 @@ class ReactMindfulnessSessionRecord : ReactHealthRecordImpl<MindfulnessSessionRe
       MindfulnessSessionRecord(
         startTime = Instant.parse(it.getString("startTime")),
         endTime = Instant.parse(it.getString("endTime")),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = it.getZoneOffset("startZoneOffset"),
+        endZoneOffset = it.getZoneOffset("endZoneOffset"),
         mindfulnessSessionType = it.getSafeInt(
           "mindfulnessSessionType", MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_UNKNOWN
         ),

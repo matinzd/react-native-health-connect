@@ -12,7 +12,7 @@ class ReactIntermenstrualBleedingRecord : ReactHealthRecordImpl<IntermenstrualBl
     return records.toMapList().map { map ->
       IntermenstrualBleedingRecord(
         time = Instant.parse(map.getString("time")),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

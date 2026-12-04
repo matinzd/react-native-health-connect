@@ -15,8 +15,8 @@ class ReactWheelchairPushesRecord : ReactHealthRecordImpl<WheelchairPushesRecord
         startTime = Instant.parse(map.getString("startTime")),
         endTime = Instant.parse(map.getString("endTime")),
         count = map.getDouble("count").toLong(),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = map.getZoneOffset("startZoneOffset"),
+        endZoneOffset = map.getZoneOffset("endZoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

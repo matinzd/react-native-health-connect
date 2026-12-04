@@ -31,9 +31,9 @@ class ReactPlannedExerciseSessionRecord : ReactHealthRecordImpl<PlannedExerciseS
       if (it.getSafeBoolean("hasExplicitTime", true)) {
         PlannedExerciseSessionRecord(
           startTime = startTime,
-          startZoneOffset = null,
+          startZoneOffset = it.getZoneOffset("startZoneOffset"),
           endTime = endTime,
-          endZoneOffset = null,
+          endZoneOffset = it.getZoneOffset("endZoneOffset"),
           metadata = metadata,
           blocks = blocks,
           exerciseType = exerciseType,

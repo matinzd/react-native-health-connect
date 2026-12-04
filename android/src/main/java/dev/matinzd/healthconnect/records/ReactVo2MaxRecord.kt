@@ -10,7 +10,7 @@ class ReactVo2MaxRecord : ReactHealthRecordImpl<Vo2MaxRecord>("Vo2Max", Vo2MaxRe
     return records.toMapList().map { map ->
       Vo2MaxRecord(
         time = Instant.parse(map.getString("time")),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         vo2MillilitersPerMinuteKilogram = map.getDouble("vo2MillilitersPerMinuteKilogram"),
         measurementMethod = map.getSafeInt(
           "measurementMethod",

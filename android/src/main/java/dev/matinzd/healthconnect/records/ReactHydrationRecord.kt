@@ -15,8 +15,8 @@ class ReactHydrationRecord : ReactHealthRecordImpl<HydrationRecord>(
         startTime = Instant.parse(map.getString("startTime")),
         endTime = Instant.parse(map.getString("endTime")),
         volume = getVolumeFromJsMap(map.getMap("volume")),
-        endZoneOffset = null,
-        startZoneOffset = null,
+        endZoneOffset = map.getZoneOffset("endZoneOffset"),
+        startZoneOffset = map.getZoneOffset("startZoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

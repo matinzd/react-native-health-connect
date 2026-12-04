@@ -17,6 +17,8 @@ export interface InstantaneousRecord extends BaseRecord {
 export interface IntervalRecord extends BaseRecord {
   startTime: string;
   endTime: string;
+  startZoneOffset?: ZoneOffset;
+  endZoneOffset?: ZoneOffset;
 }
 
 export type TimeRangeFilter =

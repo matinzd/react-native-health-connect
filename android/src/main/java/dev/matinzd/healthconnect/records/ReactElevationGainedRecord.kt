@@ -14,8 +14,8 @@ class ReactElevationGainedRecord : ReactHealthRecordImpl<ElevationGainedRecord>(
       ElevationGainedRecord(
         startTime = Instant.parse(it.getString("startTime")),
         endTime = Instant.parse(it.getString("endTime")),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = it.getZoneOffset("startZoneOffset"),
+        endZoneOffset = it.getZoneOffset("endZoneOffset"),
         elevation = getLengthFromJsMap(it.getMap("elevation")),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )

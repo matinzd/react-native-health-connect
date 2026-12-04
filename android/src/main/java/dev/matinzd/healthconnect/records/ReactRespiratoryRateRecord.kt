@@ -12,7 +12,7 @@ class ReactRespiratoryRateRecord : ReactHealthRecordImpl<RespiratoryRateRecord>(
     return records.toMapList().map { map ->
       RespiratoryRateRecord(
         time = Instant.parse(map.getString("time")),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         rate = map.getDouble("rate"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )

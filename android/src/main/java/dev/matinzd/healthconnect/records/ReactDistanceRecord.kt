@@ -15,8 +15,8 @@ class ReactDistanceRecord : ReactHealthRecordImpl<DistanceRecord>(
         startTime = Instant.parse(map.getString("startTime")),
         endTime = Instant.parse(map.getString("endTime")),
         distance = getLengthFromJsMap(map.getMap("distance")),
-        endZoneOffset = null,
-        startZoneOffset = null,
+        endZoneOffset = map.getZoneOffset("endZoneOffset"),
+        startZoneOffset = map.getZoneOffset("startZoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

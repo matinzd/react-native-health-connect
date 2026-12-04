@@ -45,10 +45,12 @@
   "records": {
     "ActiveCaloriesBurned": [
       "endTime",
+      "endZoneOffset",
       "energy",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "BasalBodyTemperature": [
       "measurementLocation",
@@ -124,24 +126,30 @@
     ],
     "CyclingPedalingCadence": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "Distance": [
       "distance",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "ElevationGained": [
       "elevation",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "ExerciseSession": [
       "endTime",
@@ -159,17 +167,21 @@
     ],
     "FloorsClimbed": [
       "endTime",
+      "endZoneOffset",
       "floors",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "HeartRate": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "HeartRateVariabilityRmssd": [
       "heartRateVariabilityMillis",
@@ -187,9 +199,11 @@
     ],
     "Hydration": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "startTime",
+      "startZoneOffset",
       "volume"
     ],
     "IntermenstrualBleeding": [
@@ -214,9 +228,11 @@
     ],
     "MenstruationPeriod": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "MindfulnessSession": [
       "endTime",
@@ -239,6 +255,7 @@
       "copper",
       "dietaryFiber",
       "endTime",
+      "endZoneOffset",
       "energy",
       "energyFromFat",
       "folate",
@@ -264,6 +281,7 @@
       "selenium",
       "sodium",
       "startTime",
+      "startZoneOffset",
       "sugar",
       "thiamin",
       "totalCarbohydrate",
@@ -308,10 +326,12 @@
     ],
     "Power": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "RespiratoryRate": [
       "metadata",
@@ -347,40 +367,50 @@
     ],
     "SleepSession": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "notes",
       "recordType",
       "stages",
       "startTime",
+      "startZoneOffset",
       "title"
     ],
     "Speed": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "Steps": [
       "count",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "StepsCadence": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "TotalCaloriesBurned": [
       "endTime",
+      "endZoneOffset",
       "energy",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "Vo2Max": [
       "measurementMethod",
@@ -400,18 +430,22 @@
     "WheelchairPushes": [
       "count",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ]
   },
   "results": {
     "ActiveCaloriesBurned": [
       "endTime",
+      "endZoneOffset",
       "energy",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "BasalBodyTemperature": [
       "measurementLocation",
@@ -487,24 +521,30 @@
     ],
     "CyclingPedalingCadence": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "Distance": [
       "distance",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "ElevationGained": [
       "elevation",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "ExerciseSession": [
       "endTime",
@@ -522,17 +562,21 @@
     ],
     "FloorsClimbed": [
       "endTime",
+      "endZoneOffset",
       "floors",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "HeartRate": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "HeartRateVariabilityRmssd": [
       "heartRateVariabilityMillis",
@@ -550,9 +594,11 @@
     ],
     "Hydration": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "startTime",
+      "startZoneOffset",
       "volume"
     ],
     "IntermenstrualBleeding": [
@@ -604,6 +650,7 @@
       "copper",
       "dietaryFiber",
       "endTime",
+      "endZoneOffset",
       "energy",
       "energyFromFat",
       "folate",
@@ -629,6 +676,7 @@
       "selenium",
       "sodium",
       "startTime",
+      "startZoneOffset",
       "sugar",
       "thiamin",
       "totalCarbohydrate",
@@ -674,10 +722,12 @@
     ],
     "Power": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "RespiratoryRate": [
       "metadata",
@@ -713,40 +763,50 @@
     ],
     "SleepSession": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "notes",
       "recordType",
       "stages",
       "startTime",
+      "startZoneOffset",
       "title"
     ],
     "Speed": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "Steps": [
       "count",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "StepsCadence": [
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "samples",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "TotalCaloriesBurned": [
       "endTime",
+      "endZoneOffset",
       "energy",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ],
     "Vo2Max": [
       "measurementMethod",
@@ -766,9 +826,11 @@
     "WheelchairPushes": [
       "count",
       "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "startTime"
+      "startTime",
+      "startZoneOffset"
     ]
   },
   "aggregates": {

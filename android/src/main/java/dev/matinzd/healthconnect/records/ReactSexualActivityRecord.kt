@@ -13,7 +13,7 @@ class ReactSexualActivityRecord : ReactHealthRecordImpl<SexualActivityRecord>(
       SexualActivityRecord(
         time = Instant.parse(map.getString("time")),
         protectionUsed = map.getInt("protectionUsed"),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

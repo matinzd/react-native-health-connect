@@ -15,8 +15,8 @@ class ReactActiveCaloriesBurnedRecord : ReactHealthRecordImpl<ActiveCaloriesBurn
         startTime = Instant.parse(it.getString("startTime")),
         endTime = Instant.parse(it.getString("endTime")),
         energy = getEnergyFromJsMap(it.getMap("energy")),
-        endZoneOffset = null,
-        startZoneOffset = null,
+        endZoneOffset = it.getZoneOffset("endZoneOffset"),
+        startZoneOffset = it.getZoneOffset("startZoneOffset"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }

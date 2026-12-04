@@ -20,8 +20,8 @@ class ReactPowerRecord : ReactHealthRecordImpl<PowerRecord>(
       PowerRecord(
         startTime = Instant.parse(map.getString("startTime")),
         endTime = Instant.parse(map.getString("endTime")),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = map.getZoneOffset("startZoneOffset"),
+        endZoneOffset = map.getZoneOffset("endZoneOffset"),
         samples = map.getArray("samples")?.toMapList()?.map { sample ->
           PowerRecord.Sample(
             time = Instant.parse(sample.getString("time")),
