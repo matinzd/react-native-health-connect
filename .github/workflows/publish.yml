@@ -30,6 +30,9 @@ jobs:
     # workflow_run also fires for failed CI runs, and for PRs from forks whose
     # head branch is named "main".
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       - name: Release Please
         id: release
@@ -67,3 +70,10 @@ jobs:
           base=$(node -p "require('./package.json').version")
           npm version "${base}-next.g${sha}" --no-git-tag-version
           npm publish --tag next
+
+  version-docs:
+    needs: publish
+    if: ${{ needs.publish.outputs.release_created }}
+    uses: ./.github/workflows/docs-version.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag_name }}
