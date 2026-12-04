@@ -252,3 +252,20 @@ h4 {
   border: 0;
   font-weight: 600;
 }
+
+/* Diff code blocks: tint whole added and removed lines, like highlighted lines */
+
+.token-line:has(> .token.inserted.prefix),
+.token-line:has(> .token.deleted.prefix) {
+  display: block;
+  margin: 0 calc(-1 * var(--ifm-pre-padding));
+  padding: 0 var(--ifm-pre-padding);
+}
+
+.token-line:has(> .token.inserted.prefix) {
+  background: rgba(31, 157, 85, 0.12);
+}
+
+.token-line:has(> .token.deleted.prefix) {
+  background: rgba(229, 72, 77, 0.12);
+}
