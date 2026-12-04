@@ -30,6 +30,4 @@ The SDK throws exceptions for operations when an issue is encountered and you sh
 - `AGGREGATION_NOT_SUPPORTED` - This exception is thrown for some records that does not support aggregation metrics.
 - `ACTIVITY_NOT_AVAILABLE` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when no activity is available to show the dialog, for example when the app is in the background.
 - `REQUEST_ALREADY_IN_PROGRESS` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when a permission or exercise route dialog is already open. Wait for the first request to finish before you start a new one.
-- `INVALID_RECORD_FIELD` - This exception is thrown when a record type without a dedicated adapter gets a missing or invalid field value. The message names the record type and field.
-- `UNSUPPORTED_RECORD_FIELD` - This exception is thrown when a record type without a dedicated adapter has a field that the library cannot convert. The message names the record type and field.
 - `UNKNOWN_ERROR` - This exception is thrown when the SDK encounters an error that is not covered by any other specific exception.

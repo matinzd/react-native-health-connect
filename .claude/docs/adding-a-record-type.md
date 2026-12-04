@@ -1,41 +1,8 @@
 # Adding or changing a record type
 
-## Without Kotlin: the reflective fallback
-
-A record type that exists in connect-client but has no hand-written adapter is handled by
-`ReflectiveRecordAdapter` (see [architecture.md](architecture.md#reflective-fallback)). To expose
-a new SDK type that way you still need:
-
-1. a connect-client version in `android/build.gradle` that has `XxxRecord`;
-2. the TS types (steps 4–6 below), written in the SDK shape: property names as in the SDK,
-   units as `{ value, unit }` on write and `in*` maps on read, `Percentage` as a number,
-   sealed/abstract SDK classes as objects with a `type` key;
-3. a library release, because the SDK bump ships in the library;
-4. the `android.permission.health.READ_XXX` / `WRITE_XXX` entries in the consumer app's
-   manifest (the Expo config plugin does not add record permissions; Expo apps list them in
-   `android.permissions`).
-
-After a bump, `SdkParityTest` fails on every new SDK record type, field, metric, permission or
-constant that the library does not cover. See
-[architecture.md](architecture.md#sdk-parity-check).
-
-Write a hand-written adapter instead when:
-
-- the JS shape must differ from the SDK shape, or must match an existing type's shape;
-- a field needs special handling: feature-gated or `@Experimental*Api` types, special
-  permissions (exercise route), types whose values the SDK does not round-trip;
-- the fallback throws `UNSUPPORTED_RECORD_FIELD` for one of the type's fields;
-- the aggregate result must use a different shape or a subset of the SDK metrics.
-
-A hand-written adapter always wins over the fallback, so adding one later changes that type's
-JS shape. Treat it as a breaking change for that type.
-
-## With a hand-written adapter
-
 The work is one Kotlin adapter plus the TS unions. The TS unions are not checked at compile time
 against the Kotlin side, but `RecordAdapterRegistryTest` fails if a `recordType` in
-`src/types/records.types.ts` resolves to no adapter (hand-written or fallback), or a hand-written
-adapter has no `recordType`.
+`src/types/records.types.ts` has no adapter, or the reverse.
 
 Using `Steps` as the reference implementation:
 
