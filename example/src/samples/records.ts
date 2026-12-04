@@ -532,12 +532,14 @@ export function makeSample<T extends RecordType>(
 }
 
 // A filter that covers exactly one inserted sample, with a minute of slack.
+// startTime and endTime come first: a record that has them is an interval
+// record, even if it also has a `time` field.
 export function windowFor(record: HealthConnectRecord): TimeRangeFilter {
   const pad = 60_000;
   const [from, to] =
-    'time' in record
-      ? [record.time, record.time]
-      : [record.startTime, record.endTime];
+    'startTime' in record
+      ? [record.startTime, record.endTime]
+      : [record.time, record.time];
   return {
     operator: 'between',
     startTime: new Date(Date.parse(from) - pad).toISOString(),

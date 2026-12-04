@@ -38,7 +38,9 @@ jest.mock(
   { virtual: true }
 );
 
+import type { HealthConnectRecord } from 'react-native-health-connect';
 import { runType } from '../runAll';
+import { makeSample, windowFor } from '../samples/records';
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -130,4 +132,49 @@ it('skips the aggregate steps when insert fails', async () => {
   expect(mockLib.aggregateRecord).not.toHaveBeenCalled();
   expect(mockLib.aggregateGroupByDuration).not.toHaveBeenCalled();
   expect(mockLib.aggregateGroupByPeriod).not.toHaveBeenCalled();
+});
+
+describe('windowFor', () => {
+  const minute = 60_000;
+  const shift = (iso: string, ms: number) =>
+    new Date(Date.parse(iso) + ms).toISOString();
+
+  it('uses time for an instantaneous record', () => {
+    const record = makeSample('Weight');
+    expect(windowFor(record)).toEqual({
+      operator: 'between',
+      startTime: shift(record.time, -minute),
+      endTime: shift(record.time, minute),
+    });
+  });
+
+  it('prefers startTime and endTime over time', () => {
+    // An interval record that also carries `time`, as the MenstruationPeriod
+    // sample once did. Reading around `time` alone misses the record.
+    const sample = makeSample('Steps');
+    const record = {
+      ...sample,
+      time: sample.endTime,
+    } as HealthConnectRecord;
+    expect(windowFor(record)).toEqual({
+      operator: 'between',
+      startTime: shift(sample.startTime, -minute),
+      endTime: shift(sample.endTime, minute),
+    });
+  });
+});
+
+// MenstruationPeriod is an interval record whose sample also sends `time`.
+// Reading around `time` failed this step on a Pixel 7a.
+it('reads an interval record by its start and end time', async () => {
+  const row = await runType('MenstruationPeriod');
+  expect(row.steps.read).toBe('pass');
+  const [record] = mockLib.insertRecords.mock.calls[0][0];
+  expect(mockLib.readRecords).toHaveBeenCalledWith('MenstruationPeriod', {
+    timeRangeFilter: windowFor(record),
+  });
+  const { startTime, endTime } =
+    mockLib.readRecords.mock.calls[0][1].timeRangeFilter;
+  expect(Date.parse(startTime)).toBeLessThan(Date.parse(record.startTime));
+  expect(Date.parse(endTime)).toBeGreaterThan(Date.parse(record.endTime));
 });
