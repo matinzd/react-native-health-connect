@@ -81,6 +81,7 @@ class SdkParityTest {
     ConstantGroup("MenstruationFlowRecord", "FLOW_", "MenstruationFlow"),
     ConstantGroup("MindfulnessSessionRecord", "MINDFULNESS_SESSION_TYPE_", "MindfulnessSessionType"),
     ConstantGroup("OvulationTestRecord", "RESULT_", "OvulationTestResult"),
+    ConstantGroup("PlannedExerciseStep", "EXERCISE_PHASE_", "ExercisePhase"),
     ConstantGroup("SexualActivityRecord", "PROTECTION_USED_", "ProtectionUsed"),
     ConstantGroup("SkinTemperatureRecord", "MEASUREMENT_LOCATION_", "SkinTemperatureMeasurementLocation"),
     ConstantGroup("SleepSessionRecord", "STAGE_TYPE_", "SleepStageType"),
