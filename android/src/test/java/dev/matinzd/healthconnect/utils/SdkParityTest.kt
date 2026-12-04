@@ -338,6 +338,7 @@ class SdkParityTest {
       appendLine("\n## Stale baseline entries (remove)\n")
       stale.forEach { appendLine("- `${it.dimension}` `${it.key}`") }
     }
+    if (gaps.isNotEmpty()) appendLine("\n<details>\n<summary>All gaps by dimension, with baseline reasons</summary>")
     for ((dimension, dimGaps) in gaps.groupBy { it.dimension }.toSortedMap()) {
       appendLine("\n## $dimension\n")
       appendLine("| Key | Gap | Reason |")
@@ -346,6 +347,7 @@ class SdkParityTest {
         appendLine("| `${it.key}` | ${cell(it.detail)} | ${cell(reasons[it.dimension to it.key] ?: "**NEW**")} |")
       }
     }
+    if (gaps.isNotEmpty()) appendLine("\n</details>")
   }
 
   @Test

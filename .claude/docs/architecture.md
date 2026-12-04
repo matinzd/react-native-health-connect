@@ -76,7 +76,8 @@ Every gap must have an entry `{ dimension, key, reason }` in `android/sdk-parity
 The test fails on a gap with no entry, on an entry that is no longer a gap (stale), and on an
 entry whose reason is empty or `TODO`. The failure message prints the exact lines to add or
 remove. The report is written to `android/build/reports/sdk-parity.md` (CI uploads it as the
-`sdk-parity-report` artifact): a summary table per dimension, then every gap with its reason.
+`sdk-parity-report` artifact and adds it to the job summary): a summary table per dimension, then
+any new or stale gaps, then every gap with its reason in a collapsed `<details>` block.
 
 To regenerate the baseline on purpose (keeps existing reasons, drops stale entries, adds new
 ones with reason `TODO` that you must replace):

@@ -73,6 +73,16 @@ jobs:
         working-directory: example/android
         run: ./gradlew :react-native-health-connect:testDebugUnitTest --no-daemon
 
+      - name: Add the SDK parity report to the job summary
+        if: always()
+        run: |
+          report=android/build/reports/sdk-parity.md
+          if [ -f "$report" ]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No SDK parity report: the build failed before SdkParityTest ran." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload the SDK parity report
         if: always()
         uses: actions/upload-artifact@v7
