@@ -60,6 +60,8 @@ const weightsInKilograms = upsertionChanges.flatMap(({ record }) =>
 
 **Note:** `upsertionChanges` includes both updated existing records, and new records since last change token fetch
 
+If Health Connect returns an upserted record of a type that this library does not support, that record is left out of `upsertionChanges`. The rest of the result is returned as usual.
+
 Changes tokens are only valid for 30 days. Ensure your app does the following:
 
 - It regularly updates data for any changes within 30 days or less to avoid stale tokens.
