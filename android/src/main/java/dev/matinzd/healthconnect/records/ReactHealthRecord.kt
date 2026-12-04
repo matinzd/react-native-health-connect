@@ -3,6 +3,8 @@ package dev.matinzd.healthconnect.records
 import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration
+import androidx.health.connect.client.changes.Change
+import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
@@ -32,10 +34,6 @@ class ReactHealthRecord {
   companion object {
     private fun adapterFor(recordType: String?): ReactHealthRecordImpl<Record> {
       return (recordAdaptersByType[recordType] ?: throw InvalidRecordType()) as ReactHealthRecordImpl<Record>
-    }
-
-    private fun adapterFor(record: Record): ReactHealthRecordImpl<Record> {
-      return (recordAdaptersBySdkClass[record::class] ?: throw InvalidRecordType()) as ReactHealthRecordImpl<Record>
     }
 
     fun getRecordByType(recordType: String): KClass<out Record> {
@@ -101,11 +99,16 @@ class ReactHealthRecord {
       return Arguments.makeNativeMap(adapterFor(recordType).parseRecord(response.record))
     }
 
-    fun parseRecord(
-      record: Record
-    ): WritableNativeMap {
-      val adapter = adapterFor(record)
-      return Arguments.makeNativeMap(adapter.parseRecord(record) + ("recordType" to adapter.recordType))
+    /**
+     * Skips records whose SDK class has no adapter (for example a type added in a newer SDK),
+     * so that one such change does not fail the whole call.
+     */
+    fun parseUpsertionChanges(changes: List<Change>): List<Map<String, Any?>> {
+      return changes.filterIsInstance<UpsertionChange>().mapNotNull { change ->
+        val adapter = recordAdaptersBySdkClass[change.record::class] as ReactHealthRecordImpl<Record>?
+          ?: return@mapNotNull null
+        mapOf("record" to adapter.parseRecord(change.record) + ("recordType" to adapter.recordType))
+      }
     }
   }
 }

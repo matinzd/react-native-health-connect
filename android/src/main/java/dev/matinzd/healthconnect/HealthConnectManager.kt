@@ -3,7 +3,6 @@ package dev.matinzd.healthconnect
 import android.content.Intent
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.changes.DeletionChange
-import androidx.health.connect.client.changes.UpsertionChange
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -234,27 +233,20 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
           val changesResponse = healthConnectClient.getChanges(changesToken)
 
           promise.resolve(WritableNativeMap().apply {
-            val upsertionChanges = WritableNativeArray()
             val deletionChanges = WritableNativeArray()
 
             for (change in changesResponse.changes) {
-              when (change) {
-                is UpsertionChange -> {
-                  upsertionChanges.pushMap(WritableNativeMap().apply {
-                    val record = ReactHealthRecord.parseRecord(change.record)
-                    putMap("record", record)
-                  })
-                }
-
-                is DeletionChange -> {
-                  deletionChanges.pushMap(WritableNativeMap().apply {
-                    putString("recordId", change.recordId)
-                  })
-                }
+              if (change is DeletionChange) {
+                deletionChanges.pushMap(WritableNativeMap().apply {
+                  putString("recordId", change.recordId)
+                })
               }
             }
 
-            putArray("upsertionChanges", upsertionChanges)
+            putArray(
+              "upsertionChanges",
+              Arguments.makeNativeArray(ReactHealthRecord.parseUpsertionChanges(changesResponse.changes))
+            )
             putArray("deletionChanges", deletionChanges)
             putString("nextChangesToken", changesResponse.nextChangesToken)
             putBoolean("hasMore", changesResponse.hasMore)
