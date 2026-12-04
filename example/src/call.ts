@@ -1,6 +1,6 @@
 // Runs one library call and turns the result into data the UI can show.
-// Every call has a timeout because some native paths never settle the promise
-// (for example deleteRecordsByUuids with an unknown record type).
+// Every call has a timeout, so a native promise that never settles cannot
+// leave the UI waiting.
 
 export type Outcome =
   | { ok: true; value: unknown; ms: number }
@@ -10,7 +10,7 @@ export const TIMEOUT_CODE = 'NO_RESPONSE';
 const TIMEOUT_MS = 10_000;
 
 // Native rejections carry the code from ExceptionsUtils.kt in `error.code`.
-// Errors thrown in JS (for example insertRecords([])) have no code.
+// Errors thrown in JS have no code.
 export function errorCode(error: unknown): string {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === 'string' ? code : 'JS_ERROR';

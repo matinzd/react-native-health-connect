@@ -10,7 +10,7 @@ import {
   type WeightRecord,
 } from 'react-native-health-connect';
 import { aggregate } from '../actions';
-import { call, TIMEOUT_CODE, type Outcome } from '../call';
+import { call, type Outcome } from '../call';
 import {
   Body,
   Button,
@@ -31,7 +31,9 @@ type Case = {
   id: string;
   title: string;
   explain: string;
-  expected: string;
+  // The error code the call should reject with, or the JSON of the value it
+  // should resolve with.
+  expected: string | { resolves: string };
   run: () => Promise<unknown> | unknown;
 };
 
@@ -47,8 +49,8 @@ const CASES: Case[] = [
     id: 'unknown-type-delete',
     title: 'Unknown record type on delete',
     explain:
-      'deleteRecordsByUuids with an unknown type. The native side never settles this promise, so the app stops waiting after 10 s.',
-    expected: TIMEOUT_CODE,
+      'deleteRecordsByUuids with an unknown type. The native side rejects before it calls Health Connect.',
+    expected: 'INVALID_RECORD_TYPE',
     run: () => deleteRecordsByUuids(UNKNOWN, ['x'], []),
   },
   {
@@ -114,8 +116,8 @@ const CASES: Case[] = [
     id: 'empty-insert',
     title: 'Insert an empty list',
     explain:
-      'insertRecords([]) throws in JS before reaching native code, so there is no error code.',
-    expected: 'JS_ERROR',
+      'insertRecords([]) has nothing to write. It is not an error: the call resolves with an empty list of ids.',
+    expected: { resolves: '[]' },
     run: () => insertRecords([]),
   },
 ];
@@ -139,19 +141,19 @@ export function ErrorsScreen() {
   const ran = CASES.filter(
     (c) => results[c.id] && codeOf(results[c.id]) !== SKIPPED
   );
-  const matched = ran.filter((c) => codeOf(results[c.id]) === c.expected);
+  const matched = ran.filter((c) => matches(c, results[c.id]!));
 
   return (
     <Screen
       title="Errors"
-      subtitle="Calls that should fail, and the error code the library returns for each. Codes come from ExceptionsUtils.kt and are in error.code."
+      subtitle="Edge cases, and what the library returns for each. Most should fail with an error code from ExceptionsUtils.kt, in error.code."
       testID="screen-errors"
     >
       <Card>
         <Body testID="errors-summary">
           {ran.length === 0
             ? 'No cases run yet.'
-            : `${matched.length} of ${ran.length} cases returned the expected code.`}
+            : `${matched.length} of ${ran.length} cases returned the expected result.`}
         </Body>
         <ButtonRow>
           <Button
@@ -164,7 +166,8 @@ export function ErrorsScreen() {
       </Card>
       {CASES.map((c) => {
         const outcome = results[c.id];
-        const match = outcome && codeOf(outcome) === c.expected;
+        const match = outcome && matches(c, outcome);
+        const expected = expectedLabel(c);
         const skipped = codeOf(outcome) === SKIPPED;
         return (
           <Card key={c.id} title={c.title}>
@@ -183,12 +186,12 @@ export function ErrorsScreen() {
                 status={!outcome || skipped ? 'idle' : match ? 'pass' : 'fail'}
                 label={
                   !outcome
-                    ? `Expects ${c.expected}`
+                    ? `Expects ${expected}`
                     : skipped
                     ? 'Skipped'
                     : match
-                    ? `Got ${c.expected}`
-                    : `Expected ${c.expected}`
+                    ? `Got ${expected}`
+                    : `Expected ${expected}`
                 }
               />
             </ButtonRow>
@@ -208,3 +211,11 @@ export function ErrorsScreen() {
 
 const codeOf = (o: Outcome | undefined) =>
   o ? (o.ok ? 'RESOLVED' : o.code) : undefined;
+
+const expectedLabel = ({ expected }: Case) =>
+  typeof expected === 'string' ? expected : `resolves ${expected.resolves}`;
+
+const matches = ({ expected }: Case, o: Outcome) =>
+  typeof expected === 'string'
+    ? !o.ok && o.code === expected
+    : o.ok && JSON.stringify(o.value) === expected.resolves;
