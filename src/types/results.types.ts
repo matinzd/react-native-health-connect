@@ -14,6 +14,7 @@ import type {
   VolumeResult,
   ZoneOffset,
 } from './base.types';
+import type { MetadataResult } from './metadata.types';
 import type {
   ActiveCaloriesBurnedRecord,
   BasalBodyTemperatureRecord,
@@ -309,7 +310,12 @@ interface OxygenSaturationRecordResult extends OxygenSaturationRecord {}
 interface PowerRecordResult
   extends Replace<PowerRecord, 'samples', PowerSampleResult[]> {}
 
-export type HealthConnectRecordResult =
+// Records read from Health Connect always have metadata. Write records keep it optional.
+type WithMetadataResult<T> = T extends unknown
+  ? Omit<T, 'metadata'> & { metadata: MetadataResult }
+  : never;
+
+export type HealthConnectRecordResult = WithMetadataResult<
   | ActiveCaloriesBurnedRecordResult
   | BasalBodyTemperatureRecordResult
   | BasalMetabolicRateRecordResult
@@ -351,7 +357,8 @@ export type HealthConnectRecordResult =
   | OvulationTestRecordResult
   | TotalCaloriesBurnedRecordResult
   | OxygenSaturationRecordResult
-  | PowerRecordResult;
+  | PowerRecordResult
+>;
 
 export type RecordResult<T extends RecordType> = Omit<
   Extract<HealthConnectRecordResult, { recordType: T }>,

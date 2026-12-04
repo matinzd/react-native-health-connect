@@ -55,3 +55,16 @@ export interface Metadata {
   // Use RecordingType constant to compare
   recordingMethod?: RecordingMethod;
 }
+
+/**
+ * Metadata on a record read from Health Connect (`readRecords`, `readRecord`, `getChanges`).
+ * Health Connect always sets these fields on read. `clientRecordId` and `device` stay optional,
+ * because the app that wrote the record may not have set them.
+ */
+export interface MetadataResult extends Metadata {
+  id: string;
+  dataOrigin: string;
+  lastModifiedTime: string;
+  clientRecordVersion: number;
+  recordingMethod: RecordingMethod;
+}
