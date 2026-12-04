@@ -121,7 +121,9 @@ export function requestExerciseRoute(
 
 /**
  * Returns a set of all health permissions granted by the user to the calling app.
- * This includes regular permissions as well as special permissions like WriteExerciseRoutePermission and BackgroundAccessPermission.
+ * This includes regular permissions as well as the special permissions WriteExerciseRoutePermission,
+ * BackgroundAccessPermission and ReadHealthDataHistoryPermission, in the same shape that
+ * {@link requestPermission} accepts and returns them.
  *
  * If your app called {@link revokeAllPermissions}, this keeps returning the revoked permissions
  * until the app process restarts. See {@link revokeAllPermissions} for details.
@@ -129,7 +131,12 @@ export function requestExerciseRoute(
  * @returns A promise that resolves to an array of granted permissions
  */
 export function getGrantedPermissions(): Promise<
-  (Permission | WriteExerciseRoutePermission | BackgroundAccessPermission)[]
+  (
+    | Permission
+    | WriteExerciseRoutePermission
+    | BackgroundAccessPermission
+    | ReadHealthDataHistoryPermission
+  )[]
 > {
   return HealthConnect.getGrantedPermissions();
 }
