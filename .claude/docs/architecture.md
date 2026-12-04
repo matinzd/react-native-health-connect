@@ -56,7 +56,7 @@ Dimensions (the `dimension` in the baseline):
 
 | Dimension | SDK item | Covered when |
 | --- | --- | --- |
-| `recordAdapter` | concrete `Record` class | hand-written or reflective adapter resolves it |
+| `recordAdapter` | concrete `Record` class | a hand-written adapter in `recordAdapters` handles it |
 | `recordTs` | concrete `Record` class | type is in the TS `RecordType` union |
 | `recordField` | public constructor parameter | field of the TS record interface |
 | `resultField` | public property | field of the TS result interface |
@@ -87,8 +87,8 @@ cd example/android && ./gradlew :react-native-health-connect:testDebugUnitTest -
 
 When Dependabot bumps connect-client, the `android-unit-tests` CI job fails with the new gaps.
 For each one: support it (adapter, TS types, constants), or add a baseline line with an honest
-reason. A new SDK record type already works through the reflective fallback, so its first gap is
-usually `recordTs`. A new constant prefix or client method needs a row in `constantGroups` or
+reason. A new SDK record type shows up as a `recordAdapter` and a `recordTs` gap (plus its
+permissions) until it has a hand-written adapter and TS types. A new constant prefix or client method needs a row in `constantGroups` or
 `clientMethods` once the library exposes it.
 
 ## Error handling

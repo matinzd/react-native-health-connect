@@ -89,5 +89,7 @@ dependencies {
   implementation "androidx.health.connect:connect-client:1.1.0"
 
   testImplementation "junit:junit:4.13.2"
+  // SdkParityTest reads connect-client classes with Kotlin reflection.
+  testImplementation "org.jetbrains.kotlin:kotlin-reflect:$kotlin_version"
   testImplementation "com.google.code.gson:gson:2.11.0"
 }

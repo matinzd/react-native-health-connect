@@ -4,6 +4,11 @@ The work is one Kotlin adapter plus the TS unions. The TS unions are not checked
 against the Kotlin side, but `RecordAdapterRegistryTest` fails if a `recordType` in
 `src/types/records.types.ts` has no adapter, or the reverse.
 
+`SdkParityTest` lists the SDK record types that have no adapter yet: each one is a
+`recordAdapter` and `recordTs` gap in `android/sdk-parity/baseline.json`. After a connect-client
+bump, the test fails on every new SDK record type, field, metric, permission or constant that the
+library does not cover. See [architecture.md](architecture.md#sdk-parity-check).
+
 Using `Steps` as the reference implementation:
 
 ## Kotlin
@@ -36,7 +41,9 @@ exist in `utils/HealthConnectUtils.kt`; the corresponding `Invalid*` exceptions 
 ## Verify
 
 `yarn typecheck` catches the TS side. After any TS type change, run `yarn parity:ts` and commit
-`android/sdk-parity/ts-api.json`. If the change closes a parity gap, remove its line from
-`android/sdk-parity/baseline.json` (the test tells you which). Run the JVM tests with
+`android/sdk-parity/ts-api.json`. A new adapter closes parity gaps (at least `recordAdapter` and
+`recordTs` for the type): remove their lines from `android/sdk-parity/baseline.json` (the test
+prints them as stale). Fields, metrics or constants that the new type does not cover become new
+gaps: support them, or add baseline lines with a real reason. Run the JVM tests with
 `cd example/android && ./gradlew :react-native-health-connect:testDebugUnitTest`, then exercise
 the type through the example app (insert → read → aggregate → `getChanges`).

@@ -7,7 +7,6 @@ import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Percentage
 import com.google.gson.GsonBuilder
 import dev.matinzd.healthconnect.records.ReactHealthRecordImpl
-import dev.matinzd.healthconnect.records.ReflectiveRecordAdapter
 import dev.matinzd.healthconnect.records.emptyAggregationResult
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -164,10 +163,7 @@ class SdkParityTest {
     for (k in recordClasses) {
       val type = typeOf(k)
       val handWritten = recordAdaptersBySdkClass[k]
-      check(
-        "recordAdapter", type,
-        if (handWritten == null && ReflectiveRecordAdapter.forClass(k.java) == null) "no adapter, not even the reflective fallback" else null,
-      )
+      check("recordAdapter", type, if (handWritten == null) "no hand-written adapter" else null)
       check("recordTs", type, if (type !in ts.recordTypes) "not in the TS RecordType union" else null)
 
       // Without a TS interface the fields are not compared; the recordTs gap covers the type.
@@ -191,7 +187,7 @@ class SdkParityTest {
         check(
           "aggregateAdapter", key,
           when {
-            handWritten == null -> null // the fallback requests every metric under its SDK name
+            handWritten == null -> "no hand-written adapter"
             field.get(null) !in handWritten.aggregateMetrics -> "metric not requested by the hand-written adapter"
             resultKeys?.contains(field.name) != true -> "requested, but parseAggregationResult has no ${field.name} key"
             else -> null
