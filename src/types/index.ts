@@ -15,7 +15,8 @@ export interface BackgroundAccessPermission {
 }
 
 /**
- * Response from revokeAllPermissions function
+ * @deprecated `revokeAllPermissions` never returned this object. It is typed `Promise<void>`.
+ * This type will be removed in a future major version.
  */
 export interface RevokeAllPermissionsResponse {
   /**

@@ -18,7 +18,6 @@ import type {
   WriteExerciseRoutePermission,
   ReadHealthDataHistoryPermission,
   BackgroundAccessPermission,
-  RevokeAllPermissionsResponse,
 } from './types';
 import type { LocationResult, TimeRangeFilter } from './types/base.types';
 
@@ -155,10 +154,9 @@ export function getGrantedPermissions(): Promise<
  * tell the user the change takes effect after restarting the app.
  *
  * @see https://developer.android.com/health-and-fitness/health-connect/ui/permissions#sync-with-health-connect
- * @returns A promise that resolves to a RevokeAllPermissionsResponse object containing information about the revocation status,
- * or void for backward compatibility with older versions
+ * @returns A promise that resolves when the revocation request is sent
  */
-export function revokeAllPermissions(): Promise<RevokeAllPermissionsResponse | void> {
+export function revokeAllPermissions(): Promise<void> {
   return HealthConnect.revokeAllPermissions();
 }
 
