@@ -12,9 +12,9 @@ import java.io.File
 class RecordAdapterRegistryTest {
   @Test
   fun everyRecordTypeAndSdkClassIsRegisteredOnce() {
-    assertEquals(40, recordAdapters.size)
-    assertEquals(40, recordAdaptersByType.size)
-    assertEquals(40, recordAdaptersBySdkClass.size)
+    assertEquals(41, recordAdapters.size)
+    assertEquals(41, recordAdaptersByType.size)
+    assertEquals(41, recordAdaptersBySdkClass.size)
   }
 
   @Test
@@ -26,7 +26,7 @@ class RecordAdapterRegistryTest {
       .map { it.groupValues[1] }
       .toSet()
 
-    assertEquals(40, tsTypes.size)
+    assertEquals(41, tsTypes.size)
     assertEquals(tsTypes, recordAdaptersByType.keys)
   }
 
@@ -48,6 +48,7 @@ class RecordAdapterRegistryTest {
       "BasalBodyTemperature", "BloodGlucose", "BodyFat", "BodyTemperature", "BodyWaterMass", "BoneMass",
       "CervicalMucus", "HeartRateVariabilityRmssd", "IntermenstrualBleeding", "LeanBodyMass",
       "MenstruationFlow", "MenstruationPeriod", "MindfulnessSession", "OvulationTest", "OxygenSaturation",
+      "PlannedExerciseSession",
       "RespiratoryRate", "SexualActivity", "SkinTemperature", "Vo2Max",
     )
 
