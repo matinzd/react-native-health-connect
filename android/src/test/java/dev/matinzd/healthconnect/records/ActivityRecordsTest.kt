@@ -16,10 +16,6 @@ import androidx.health.connect.client.units.Power
 import androidx.health.connect.client.units.Velocity
 import com.facebook.react.bridge.JavaOnlyArray
 import com.facebook.react.bridge.JavaOnlyMap
-import dev.matinzd.healthconnect.utils.energyToJsMap
-import dev.matinzd.healthconnect.utils.lengthToJsMap
-import dev.matinzd.healthconnect.utils.powerToJsMap
-import dev.matinzd.healthconnect.utils.velocityToJsMap
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -48,7 +44,10 @@ class ActivityRecordsTest {
       ),
     )
     assertEquals(
-      intervalMap("energy" to energyToJsMap(Energy.kilocalories(250.0))),
+      intervalMap("energy" to mapOf(
+        "inCalories" to 250000.0, "inJoules" to 1046000.0001648496,
+        "inKilocalories" to 250.0, "inKilojoules" to 1046.0000001648496,
+      )),
       adapter.parseRecord(
         ActiveCaloriesBurnedRecord(testTime, testZoneOffset, testEndTime, null, Energy.kilocalories(250.0), testMetadata)
       ),
@@ -102,7 +101,10 @@ class ActivityRecordsTest {
       ),
     )
     assertEquals(
-      intervalMap("distance" to lengthToJsMap(Length.meters(5000.0))),
+      intervalMap("distance" to mapOf(
+        "inMeters" to 5000.0, "inKilometers" to 5.0, "inMiles" to 3.106863683249034,
+        "inInches" to 196850.39370078742, "inFeet" to 16404.199475065616,
+      )),
       adapter.parseRecord(DistanceRecord(testTime, testZoneOffset, testEndTime, null, Length.meters(5000.0), testMetadata)),
     )
     assertAggregateRequests(adapter, setOf(DistanceRecord.DISTANCE_TOTAL))
@@ -125,7 +127,10 @@ class ActivityRecordsTest {
       ),
     )
     assertEquals(
-      intervalMap("elevation" to lengthToJsMap(Length.meters(10.0))),
+      intervalMap("elevation" to mapOf(
+        "inMeters" to 10.0, "inKilometers" to 0.01, "inMiles" to 0.006213727366498068,
+        "inInches" to 393.7007874015748, "inFeet" to 32.808398950131235,
+      )),
       adapter.parseRecord(ElevationGainedRecord(testTime, testZoneOffset, testEndTime, null, Length.meters(10.0), testMetadata)),
     )
     assertAggregateRequests(adapter, setOf(ElevationGainedRecord.ELEVATION_GAINED_TOTAL))
@@ -170,7 +175,12 @@ class ActivityRecordsTest {
       ),
     )
     assertEquals(
-      intervalMap("samples" to listOf(mapOf("time" to sampleTime.toString(), "power" to powerToJsMap(Power.watts(200.0))))),
+      intervalMap(
+        "samples" to listOf(mapOf(
+          "time" to sampleTime.toString(),
+          "power" to mapOf("inWatts" to 200.0, "inKilocaloriesPerDay" to 4130.019122669991),
+        ))
+      ),
       adapter.parseRecord(PowerRecord(testTime, testZoneOffset, testEndTime, null, listOf(sample), testMetadata)),
     )
     assertAggregateRequests(adapter, setOf(PowerRecord.POWER_AVG, PowerRecord.POWER_MAX, PowerRecord.POWER_MIN))
@@ -202,7 +212,9 @@ class ActivityRecordsTest {
     )
     assertEquals(
       intervalMap(
-        "samples" to listOf(mapOf("time" to sampleTime.toString(), "speed" to velocityToJsMap(Velocity.metersPerSecond(3.0))))
+        "samples" to listOf(mapOf("time" to sampleTime.toString(), "speed" to mapOf(
+          "inKilometersPerHour" to 10.799999999999999, "inMetersPerSecond" to 3.0, "inMilesPerHour" to 6.710803507520401,
+        )))
       ),
       adapter.parseRecord(SpeedRecord(testTime, testZoneOffset, testEndTime, null, listOf(sample), testMetadata)),
     )
@@ -274,7 +286,10 @@ class ActivityRecordsTest {
       ),
     )
     assertEquals(
-      intervalMap("energy" to energyToJsMap(Energy.kilocalories(2000.0))),
+      intervalMap("energy" to mapOf(
+        "inCalories" to 2000000.0, "inJoules" to 8368000.001318797,
+        "inKilocalories" to 2000.0, "inKilojoules" to 8368.000001318796,
+      )),
       adapter.parseRecord(
         TotalCaloriesBurnedRecord(testTime, testZoneOffset, testEndTime, null, Energy.kilocalories(2000.0), testMetadata)
       ),

@@ -15,9 +15,6 @@ import androidx.health.connect.client.units.Power
 import androidx.health.connect.client.units.Temperature
 import com.facebook.react.bridge.JavaOnlyMap
 import dev.matinzd.healthconnect.utils.InvalidPower
-import dev.matinzd.healthconnect.utils.lengthToJsMap
-import dev.matinzd.healthconnect.utils.massToJsMap
-import dev.matinzd.healthconnect.utils.powerToJsMap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -100,7 +97,12 @@ class BodyMeasurementRecordsTest {
       adapter.writeOne("time", testTime.toString(), "mass", JavaOnlyMap.of("value", 40.0, "unit", "kilograms")),
     )
     assertEquals(
-      massRecordMap(Mass.kilograms(40.0)),
+      massRecordMap(
+        mapOf(
+          "inGrams" to 40000.0, "inKilograms" to 40.0, "inMilligrams" to 4.0E7,
+          "inMicrograms" to 4.0E10, "inOunces" to 1410.9586335147826, "inPounds" to 88.18490487395103,
+        )
+      ),
       adapter.parseRecord(BodyWaterMassRecord(testTime, testZoneOffset, Mass.kilograms(40.0), testMetadata)),
     )
   }
@@ -114,7 +116,12 @@ class BodyMeasurementRecordsTest {
       adapter.writeOne("time", testTime.toString(), "mass", JavaOnlyMap.of("value", 6.0, "unit", "pounds")),
     )
     assertEquals(
-      massRecordMap(Mass.kilograms(3.0)),
+      massRecordMap(
+        mapOf(
+          "inGrams" to 3000.0, "inKilograms" to 3.0, "inMilligrams" to 3000000.0,
+          "inMicrograms" to 3.0E9, "inOunces" to 105.8218975136087, "inPounds" to 6.613867865546327,
+        )
+      ),
       adapter.parseRecord(BoneMassRecord(testTime, testZoneOffset, Mass.kilograms(3.0), testMetadata)),
     )
   }
@@ -128,15 +135,20 @@ class BodyMeasurementRecordsTest {
       adapter.writeOne("time", testTime.toString(), "mass", JavaOnlyMap.of("value", 55.0, "unit", "kilograms")),
     )
     assertEquals(
-      massRecordMap(Mass.kilograms(55.0)),
+      massRecordMap(
+        mapOf(
+          "inGrams" to 55000.0, "inKilograms" to 55.0, "inMilligrams" to 5.5E7,
+          "inMicrograms" to 5.5E10, "inOunces" to 1940.068121082826, "inPounds" to 121.25424420168267,
+        )
+      ),
       adapter.parseRecord(LeanBodyMassRecord(testTime, testZoneOffset, Mass.kilograms(55.0), testMetadata)),
     )
   }
 
-  private fun massRecordMap(mass: Mass) = mapOf(
+  private fun massRecordMap(massMap: Map<String, Any?>) = mapOf(
     "time" to testTime.toString(),
     "zoneOffset" to testZoneOffsetMap,
-    "mass" to massToJsMap(mass),
+    "mass" to massMap,
     "metadata" to expectedMetadataMap,
   )
 
@@ -154,7 +166,7 @@ class BodyMeasurementRecordsTest {
       mapOf(
         "time" to testTime.toString(),
         "zoneOffset" to testZoneOffsetMap,
-        "basalMetabolicRate" to powerToJsMap(Power.kilocaloriesPerDay(1600.0)),
+        "basalMetabolicRate" to mapOf("inWatts" to 77.48148144, "inKilocaloriesPerDay" to 1600.0),
         "metadata" to expectedMetadataMap,
       ),
       adapter.parseRecord(
@@ -180,7 +192,10 @@ class BodyMeasurementRecordsTest {
       mapOf(
         "time" to testTime.toString(),
         "zoneOffset" to testZoneOffsetMap,
-        "height" to lengthToJsMap(Length.meters(1.8)),
+        "height" to mapOf(
+          "inMeters" to 1.8, "inKilometers" to 0.0018, "inMiles" to 0.0011184709259696522,
+          "inInches" to 70.86614173228347, "inFeet" to 5.905511811023622,
+        ),
         "metadata" to expectedMetadataMap,
       ),
       adapter.parseRecord(HeightRecord(testTime, testZoneOffset, Length.meters(1.8), testMetadata)),
@@ -209,7 +224,10 @@ class BodyMeasurementRecordsTest {
       mapOf(
         "time" to testTime.toString(),
         "zoneOffset" to testZoneOffsetMap,
-        "weight" to massToJsMap(Mass.kilograms(70.0)),
+        "weight" to mapOf(
+          "inGrams" to 70000.0, "inKilograms" to 70.0, "inMilligrams" to 7.0E7,
+          "inMicrograms" to 7.0E10, "inOunces" to 2469.17760865087, "inPounds" to 154.3235835294143,
+        ),
         "metadata" to expectedMetadataMap,
       ),
       adapter.parseRecord(WeightRecord(testTime, testZoneOffset, Mass.kilograms(70.0), testMetadata)),

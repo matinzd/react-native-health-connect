@@ -7,9 +7,6 @@ import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.units.Volume
 import com.facebook.react.bridge.JavaOnlyMap
-import dev.matinzd.healthconnect.utils.energyToJsMap
-import dev.matinzd.healthconnect.utils.massToJsMap
-import dev.matinzd.healthconnect.utils.volumeToJsMap
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -82,8 +79,14 @@ class NutritionRecordsTest {
       "startZoneOffset" to testZoneOffsetMap,
       "endZoneOffset" to null,
     ) + massNutrients.associateWith { zeroMassMap } + mapOf(
-      "protein" to massToJsMap(Mass.grams(30.0)),
-      "energy" to energyToJsMap(Energy.kilocalories(500.0)),
+      "protein" to mapOf(
+        "inGrams" to 30.0, "inKilograms" to 0.03, "inMilligrams" to 30000.0,
+        "inMicrograms" to 3.0E7, "inOunces" to 1.058218975136087, "inPounds" to 0.06613867865546327,
+      ),
+      "energy" to mapOf(
+        "inCalories" to 500000.0, "inJoules" to 2092000.0003296991,
+        "inKilocalories" to 500.0, "inKilojoules" to 2092.000000329699,
+      ),
       "energyFromFat" to zeroEnergyMap,
       "name" to null,
       "mealType" to MealType.MEAL_TYPE_LUNCH,
@@ -128,7 +131,7 @@ class NutritionRecordsTest {
         "endTime" to testEndTime.toString(),
         "startZoneOffset" to testZoneOffsetMap,
         "endZoneOffset" to null,
-        "volume" to volumeToJsMap(Volume.liters(0.5)),
+        "volume" to mapOf("inLiters" to 0.5, "inFluidOuncesUs" to 16.90701110080535, "inMilliliters" to 500.0),
         "metadata" to expectedMetadataMap,
       ),
       adapter.parseRecord(HydrationRecord(testTime, testZoneOffset, testEndTime, null, Volume.liters(0.5), testMetadata)),
