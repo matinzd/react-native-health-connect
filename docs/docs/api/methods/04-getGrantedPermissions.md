@@ -15,8 +15,17 @@ If your app called [`revokeAllPermissions`](./05-revokeAllPermissions.md), this 
 # Method
 
 ```ts
-getGrantedPermissions(): Promise<Permission[]>
+getGrantedPermissions(): Promise<
+  (
+    | Permission
+    | WriteExerciseRoutePermission
+    | BackgroundAccessPermission
+    | ReadHealthDataHistoryPermission
+  )[]
+>
 ```
+
+Special permissions come back in the same shape that [`requestPermission`](./03-requestPermission.md) uses for them, for example `{ accessType: 'read', recordType: 'ReadHealthDataHistory' }`.
 
 # Example
 
