@@ -84,7 +84,7 @@ fun ReadableMap.getSafeDouble(key: String, default: Double): Double {
 
 fun ReadableMap.getTimeRangeFilter(key: String? = null): TimeRangeFilter {
   val timeRangeFilter = if (key != null) this.getMap(key)
-    ?: throw Exception("Time range filter should be provided") else this
+    ?: throw InvalidTimeRangeFilter("Time range filter should be provided") else this
 
   val operator = timeRangeFilter.getString("operator")
 
@@ -97,28 +97,28 @@ fun ReadableMap.getTimeRangeFilter(key: String? = null): TimeRangeFilter {
   when (operator) {
     "between" -> {
       if (startTime == null || endTime == null) {
-        throw Exception("Start time and end time should be provided")
+        throw InvalidTimeRangeFilter("Start time and end time should be provided")
       }
 
       return TimeRangeFilter.between(startTime, endTime)
     }
     "after" -> {
       if (startTime == null) {
-        throw Exception("Start time should be provided")
+        throw InvalidTimeRangeFilter("Start time should be provided")
       }
 
       return TimeRangeFilter.after(startTime)
     }
     "before" -> {
       if (endTime == null) {
-        throw Exception("End time should be provided")
+        throw InvalidTimeRangeFilter("End time should be provided")
       }
 
       return TimeRangeFilter.before(endTime)
     }
     else -> {
       if (startTime == null || endTime == null) {
-        throw Exception("Start time and end time should be provided")
+        throw InvalidTimeRangeFilter("Start time and end time should be provided")
       }
 
       return TimeRangeFilter.between(startTime, endTime)
@@ -134,7 +134,7 @@ fun ReadableMap.getTimeRangeFilter(key: String? = null): TimeRangeFilter {
  */
 fun ReadableMap.getTimeRangeFilterLocal(key: String? = null): TimeRangeFilter {
   val timeRangeFilter = if (key != null) this.getMap(key)
-    ?: throw Exception("Time range filter should be provided") else this
+    ?: throw InvalidTimeRangeFilter("Time range filter should be provided") else this
 
   val operator = timeRangeFilter.getString("operator")
   val zone = ZoneId.systemDefault()
@@ -148,28 +148,28 @@ fun ReadableMap.getTimeRangeFilterLocal(key: String? = null): TimeRangeFilter {
   when (operator) {
     "between" -> {
       if (startTime == null || endTime == null) {
-        throw Exception("Start time and end time should be provided")
+        throw InvalidTimeRangeFilter("Start time and end time should be provided")
       }
 
       return TimeRangeFilter.between(startTime, endTime)
     }
     "after" -> {
       if (startTime == null) {
-        throw Exception("Start time should be provided")
+        throw InvalidTimeRangeFilter("Start time should be provided")
       }
 
       return TimeRangeFilter.after(startTime)
     }
     "before" -> {
       if (endTime == null) {
-        throw Exception("End time should be provided")
+        throw InvalidTimeRangeFilter("End time should be provided")
       }
 
       return TimeRangeFilter.before(endTime)
     }
     else -> {
       if (startTime == null || endTime == null) {
-        throw Exception("Start time and end time should be provided")
+        throw InvalidTimeRangeFilter("Start time and end time should be provided")
       }
 
       return TimeRangeFilter.between(startTime, endTime)
@@ -358,7 +358,7 @@ fun zoneOffsetToJsMap(zoneOffset: ZoneOffset?): Map<String, Any?>? {
 
 fun getVolumeFromJsMap(volume: ReadableMap?): Volume {
   if (volume == null) {
-    throw InvalidLength()
+    throw InvalidVolume()
   }
 
   val value = volume.getDouble("value")
@@ -426,7 +426,7 @@ fun velocityToJsMap(velocity: Velocity?): Map<String, Any?> {
 
 fun getPowerFromJsMap(powerMap: ReadableMap?): Power {
   if (powerMap == null) {
-    throw InvalidVelocity()
+    throw InvalidPower()
   }
 
   val value = powerMap.getDouble("value")
