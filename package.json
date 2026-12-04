@@ -27,7 +27,7 @@
     "expo-example:android": "yarn workspace example-expo android",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ./src",
+    "lint": "eslint ./src ./example/src",
     "prepack": "bob build",
     "example": "yarn --cwd example",
     "bootstrap": "yarn example && yarn install",

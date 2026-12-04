@@ -21,7 +21,7 @@ many files to reconstruct.
 
 ```sh
 yarn                        # root install (workspaces: example, docs — NOT example-expo)
-yarn lint                   # eslint ./src   (--fix to format)
+yarn lint                   # eslint ./src ./example/src   (--fix to format)
 yarn typecheck              # tsc --noEmit
 yarn test                   # jest
 yarn test -t "<name>"       # single test by name
