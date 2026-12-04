@@ -212,10 +212,10 @@
       "zoneOffset"
     ],
     "MenstruationPeriod": [
+      "endTime",
       "metadata",
       "recordType",
-      "time",
-      "zoneOffset"
+      "startTime"
     ],
     "MindfulnessSession": [
       "endTime",
@@ -562,10 +562,12 @@
       "zoneOffset"
     ],
     "MenstruationPeriod": [
+      "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
-      "time",
-      "zoneOffset"
+      "startTime",
+      "startZoneOffset"
     ],
     "MindfulnessSession": [
       "endTime",
@@ -757,6 +759,7 @@
       "DIASTOLIC_MAX",
       "DIASTOLIC_MIN",
       "SYSTOLIC_AVG",
+      "SYSTOLIC_MAX",
       "SYSTOLIC_MIN",
       "dataOrigins",
       "recordType"
@@ -1023,6 +1026,7 @@
     "read:OvulationTest",
     "read:OxygenSaturation",
     "read:Power",
+    "read:ReadHealthDataHistory",
     "read:RespiratoryRate",
     "read:RestingHeartRate",
     "read:SexualActivity",
