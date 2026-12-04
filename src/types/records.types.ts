@@ -292,7 +292,9 @@ export interface MenstruationFlowRecord extends InstantaneousRecord {
   flow?: number;
 }
 
-export interface MenstruationPeriodRecord extends InstantaneousRecord {
+export interface MenstruationPeriodRecord extends IntervalRecord {
+  startZoneOffset?: ZoneOffset;
+  endZoneOffset?: ZoneOffset;
   recordType: 'MenstruationPeriod';
 }
 
