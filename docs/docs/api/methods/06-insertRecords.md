@@ -101,5 +101,5 @@ Goal types: `distance`, `distanceAndDuration`, `steps`, `duration`, `repetitions
 `totalCaloriesBurned`, `activeCaloriesBurned`, `manualCompletion`, `unknown`. Target types:
 `power`, `speed`, `cadence`, `heartRate`, `weight`, `rateOfPerceivedExertion`, `amrap`,
 `unknown`. Set `hasExplicitTime: false` for a plan with a day but no time: Health Connect stores
-it at noon of that day. Planned exercise needs Health Connect support for the feature
-(`FEATURE_PLANNED_EXERCISE`) on the device.
+it at noon of that day. Planned exercise works only on devices whose Health Connect version
+supports it.
