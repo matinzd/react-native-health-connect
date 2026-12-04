@@ -236,18 +236,18 @@ To access health data from the Health Connect app in your own app, you need to a
 - Add the necessary permissions to `AndroidManifest.xml`:
 
 ```diff title="android/src/main/AndroidManifest.xml"
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
 +   <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
 +   <uses-permission android:name="android.permission.health.WRITE_HEART_RATE"/>
 +   <uses-permission android:name="android.permission.health.READ_STEPS"/>
 +   <uses-permission android:name="android.permission.health.WRITE_STEPS"/>
-</manifest>
+ </manifest>
 ```
 
 - Create `PermissionRationaleActivity.kt`
 
-```diff title="android/app/src/main/java/com/healthconnectexample/PermissionRationaleActivity.kt"
+```kotlin title="android/app/src/main/java/com/healthconnectexample/PermissionRationaleActivity.kt"
 package com.healthconnectexample
 
 import android.os.Bundle
