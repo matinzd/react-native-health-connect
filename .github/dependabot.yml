@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # New connect-client releases open a PR. The SDK parity check in CI
+  # (android-unit-tests) then fails on any new record type, field, metric,
+  # permission, constant or client method until it is handled or baselined.
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: androidx.health.connect:connect-client
+    commit-message:
+      prefix: build
+      include: scope

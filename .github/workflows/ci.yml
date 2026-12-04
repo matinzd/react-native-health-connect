@@ -47,6 +47,50 @@ jobs:
       - name: Build package
         run: yarn prepack
 
+  # JVM unit tests, including SdkParityTest: compares connect-client with the library
+  # (adapters, TS types, permissions, constants, client methods) against
+  # android/sdk-parity/baseline.json. A Dependabot bump of connect-client fails here
+  # until the new gaps are fixed or added to the baseline.
+  android-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # SdkParityTest reads the checked-in TS snapshot; fail if it does not match src/.
+      - name: Check the TS API snapshot is up to date
+        run: node scripts/extract-ts-api.js --check
+
+      - name: Run JVM unit tests and the SDK parity check
+        working-directory: example/android
+        run: ./gradlew :react-native-health-connect:testDebugUnitTest --no-daemon
+
+      - name: Add the SDK parity report to the job summary
+        if: always()
+        run: |
+          report=android/build/reports/sdk-parity.md
+          if [ -f "$report" ]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No SDK parity report: the build failed before SdkParityTest ran." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the SDK parity report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sdk-parity-report
+          path: android/build/reports/sdk-parity.md
+          if-no-files-found: warn
+
   # Exercises the Expo path: the config plugin must patch the manifest, and the
   # library must still be autolinked in a managed project.
   expo-prebuild:

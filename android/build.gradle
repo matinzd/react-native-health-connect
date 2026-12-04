@@ -57,6 +57,18 @@ android {
     disable "GradleCompatible"
   }
 
+  testOptions {
+    unitTests.all { test ->
+      // SdkParityTest reads these files; declare them so a change reruns the test.
+      test.inputs.files("sdk-parity/ts-api.json", "sdk-parity/baseline.json").optional()
+      // -PupdateParityBaseline makes SdkParityTest rewrite sdk-parity/baseline.json.
+      test.inputs.property("updateParityBaseline", project.hasProperty("updateParityBaseline"))
+      test.systemProperty("updateParityBaseline", project.hasProperty("updateParityBaseline"))
+      // Print assertion messages, so a parity failure shows the baseline lines to change.
+      test.testLogging { exceptionFormat = "full" }
+    }
+  }
+
   compileOptions {
     sourceCompatibility JavaVersion.VERSION_1_8
     targetCompatibility JavaVersion.VERSION_1_8
@@ -77,4 +89,7 @@ dependencies {
   implementation "androidx.health.connect:connect-client:1.1.0"
 
   testImplementation "junit:junit:4.13.2"
+  // SdkParityTest reads connect-client classes with Kotlin reflection.
+  testImplementation "org.jetbrains.kotlin:kotlin-reflect:$kotlin_version"
+  testImplementation "com.google.code.gson:gson:2.11.0"
 }
