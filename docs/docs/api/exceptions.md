@@ -20,5 +20,11 @@ The SDK throws exceptions for operations when an issue is encountered and you sh
 - `INVALID_BLOOD_GLUCOSE_LEVEL` - This exception is thrown when an invalid blood glucose value is passed to a method.
 - `INVALID_BLOOD_PRESSURE` - This exception is thrown when an invalid blood pressure value is passed to a method.
 - `INVALID_MASS` - This exception is thrown when an invalid mass value is passed to a method.
+- `INVALID_POWER` - This exception is thrown when an invalid power value is passed to a method.
+- `INVALID_VELOCITY` - This exception is thrown when an invalid velocity value is passed to a method.
+- `INVALID_LENGTH` - This exception is thrown when an invalid length value is passed to a method.
+- `INVALID_VOLUME` - This exception is thrown when an invalid volume value is passed to a method.
+- `INVALID_TIME_RANGE_FILTER` - This exception is thrown when a time range filter is missing, or does not have the start or end time that its operator needs.
+- `EXERCISE_ROUTE_ACCESS_DENIED` - This exception is thrown by `requestExerciseRoute` when the user does not give access to the exercise route.
 - `AGGREGATION_NOT_SUPPORTED` - This exception is thrown for some records that does not support aggregation metrics.
 - `UNKNOWN_ERROR` - This exception is thrown when the SDK encounters an error that is not covered by any other specific exception.
