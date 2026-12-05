@@ -1802,7 +1802,7 @@ for (const session of sessions) {
 ```
 
 To match only the data from the app that recorded the session, pass
-`dataOriginFilter: [session.metadata?.dataOrigin]`.
+`dataOriginFilter: [session.metadata.dataOrigin]`.
 
 Records such as `ElevationGained` or `Power` are only there if the source app writes them. Many
 apps do not.
