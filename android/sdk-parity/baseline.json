@@ -1,6 +1,5 @@
 [
   { "dimension": "adapterRead", "key": "ExerciseSession.exerciseRouteResult", "reason": "renamed by hand-written adapter: exerciseRoute ({ type, route })" },
-  { "dimension": "adapterRead", "key": "ExerciseSession.plannedExerciseSessionId", "reason": "the hand-written adapter does not return it. Tracked in #202" },
   { "dimension": "aggregateAdapter", "key": "Distance.DISTANCE_TOTAL", "reason": "renamed by hand-written adapter: DISTANCE" },
   { "dimension": "aggregateAdapter", "key": "MindfulnessSession.MINDFULNESS_DURATION_TOTAL", "reason": "hand-written adapter does not request the metric. Tracked" },
   { "dimension": "aggregateAdapter", "key": "Nutrition.TRANS_FAT_TOTAL", "reason": "hand-written adapter does not request the metric. Tracked" },
@@ -75,9 +74,7 @@
   { "dimension": "permission", "key": "PERMISSION_READ_MEDICAL_DATA_VISITS", "reason": "medical records (PHR) API not supported by the library" },
   { "dimension": "permission", "key": "PERMISSION_READ_MEDICAL_DATA_VITAL_SIGNS", "reason": "medical records (PHR) API not supported by the library" },
   { "dimension": "permission", "key": "PERMISSION_WRITE_MEDICAL_DATA", "reason": "medical records (PHR) API not supported by the library" },
-  { "dimension": "recordField", "key": "ExerciseSession.plannedExerciseSessionId", "reason": "TS type missing; the hand-written adapter does not write it. Tracked in #202" },
   { "dimension": "recordField", "key": "PlannedExerciseSession.duration", "reason": "parameter of the date-only constructor; the adapter derives it from endTime - startTime when hasExplicitTime is false" },
   { "dimension": "recordField", "key": "PlannedExerciseSession.startDate", "reason": "parameter of the date-only constructor; the adapter derives it from the date of startTime (device time zone) when hasExplicitTime is false" },
-  { "dimension": "resultField", "key": "ExerciseSession.exerciseRouteResult", "reason": "renamed by hand-written adapter: exerciseRoute" },
-  { "dimension": "resultField", "key": "ExerciseSession.plannedExerciseSessionId", "reason": "TS type missing; the hand-written adapter does not return it. Tracked in #202" }
+  { "dimension": "resultField", "key": "ExerciseSession.exerciseRouteResult", "reason": "renamed by hand-written adapter: exerciseRoute" }
 ]
