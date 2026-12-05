@@ -1104,7 +1104,8 @@ A `PlannedExerciseSession` is a training plan: blocks of steps, each with a comp
 optional performance targets. Goals and targets are objects with a `type` field. Units use the
 usual `{ value, unit }` shape, and durations use `{ inSeconds }`. On read, units come back in the
 `{ inMeters, ... }` result shape, and `completedExerciseSessionId` links the plan to the
-`ExerciseSession` that completed it.
+`ExerciseSession` that completed it. To record that link when inserting a workout, set
+`plannedExerciseSessionId` on the `ExerciseSession` record.
 
 ```ts
 import {
