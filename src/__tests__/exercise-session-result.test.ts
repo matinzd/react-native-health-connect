@@ -1,5 +1,6 @@
 import type { requestExerciseRoute } from '../index';
 import type { LengthResult, Location } from '../types/base.types';
+import type { ExerciseSessionRecord } from '../types/records.types';
 import type { RecordResult } from '../types/results.types';
 
 type ExerciseSessionResult = RecordResult<'ExerciseSession'>;
@@ -50,6 +51,20 @@ describe('ExerciseSession read types', () => {
     expect(exerciseRoute.route[0]?.altitude?.inMeters).toBe(12.5);
     expect(lap.length.inMeters).toBe(12.5);
     expect(requestedRoute[0]?.altitude?.inMeters).toBe(12.5);
+  });
+
+  it('types plannedExerciseSessionId on both write and read ExerciseSession', () => {
+    const writeRecord: ExerciseSessionRecord = {
+      recordType: 'ExerciseSession',
+      startTime: '2026-01-01T00:00:00Z',
+      endTime: '2026-01-01T01:00:00Z',
+      exerciseType: 56,
+      plannedExerciseSessionId: 'plan-123',
+    };
+    const readId: ExerciseSessionResult['plannedExerciseSessionId'] =
+      writeRecord.plannedExerciseSessionId;
+
+    expect(readId).toBe('plan-123');
   });
 });
 

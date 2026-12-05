@@ -60,6 +60,7 @@ class ReactExerciseSessionRecord : ReactHealthRecordImpl<ExerciseSessionRecord>(
         } else {
           null
         },
+        plannedExerciseSessionId = it.getString("plannedExerciseSessionId"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }
@@ -100,6 +101,7 @@ class ReactExerciseSessionRecord : ReactHealthRecordImpl<ExerciseSessionRecord>(
         )
       },
       "exerciseRoute" to exerciseRoute,
+      "plannedExerciseSessionId" to record.plannedExerciseSessionId,
       "metadata" to convertMetadataToJSMap(record.metadata),
     )
   }

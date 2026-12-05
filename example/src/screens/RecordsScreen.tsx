@@ -247,13 +247,50 @@ function RecordDetail({
   ];
 
   if (recordType === 'ExerciseSession') {
-    actions.push({
-      id: 'route',
-      label: 'Request exercise route',
-      needsId: true,
-      fn: () =>
-        run('requestExerciseRoute', () => requestExerciseRoute(latest!.id)),
-    });
+    actions.push(
+      {
+        id: 'route',
+        label: 'Request exercise route',
+        needsId: true,
+        fn: () =>
+          run('requestExerciseRoute', () => requestExerciseRoute(latest!.id)),
+      },
+      {
+        id: 'linked-plan',
+        label: 'Insert linked to plan',
+        fn: async () => {
+          const plan = makeSample('PlannedExerciseSession');
+          const session = makeSample('ExerciseSession');
+          let planId: string | undefined;
+          let sessionId: string | undefined;
+          const outcome = await run(
+            'insertRecords (linked to plan)',
+            async () => {
+              [planId] = await insertRecords([plan]);
+              [sessionId] = await insertRecords([
+                { ...session, plannedExerciseSessionId: planId },
+              ]);
+              const [readSession, readPlan] = await Promise.all([
+                readRecord('ExerciseSession', sessionId!),
+                readRecord('PlannedExerciseSession', planId!),
+              ]);
+              return {
+                planId,
+                sessionId,
+                plannedExerciseSessionId: readSession.plannedExerciseSessionId,
+                completedExerciseSessionId: readPlan.completedExerciseSessionId,
+              };
+            }
+          );
+          if (outcome.ok && sessionId) {
+            onInserted(sessionId, {
+              ...session,
+              plannedExerciseSessionId: planId,
+            });
+          }
+        },
+      }
+    );
   }
 
   return (

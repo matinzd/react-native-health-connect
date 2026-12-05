@@ -110,6 +110,8 @@ export interface ExerciseSessionRecord extends IntervalRecord {
   laps?: ExerciseLap[];
   segments?: ExerciseSegment[];
   exerciseRoute?: ExerciseRoute;
+  /** The id of the PlannedExerciseSession that this session completed, if any. */
+  plannedExerciseSessionId?: string;
 }
 
 export interface FloorsClimbedRecord extends IntervalRecord {

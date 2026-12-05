@@ -133,6 +133,7 @@ class ReactExerciseSessionRecordTest {
             ),
           ),
         ),
+        "plannedExerciseSessionId" to null,
         "metadata" to expectedMetadataMap,
       ),
       ReactExerciseSessionRecord().parseRecord(record),
@@ -218,5 +219,20 @@ class ReactExerciseSessionRecordTest {
       ),
       parsed.segments,
     )
+  }
+
+  @Test
+  fun plannedExerciseSessionIdRoundTrips() {
+    val record = JavaOnlyMap.of(
+      "startTime", "2026-01-01T00:00:00Z",
+      "endTime", "2026-01-01T00:10:00Z",
+      "exerciseType", ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+      "plannedExerciseSessionId", "plan-123",
+    )
+
+    val adapter = ReactExerciseSessionRecord()
+    val sdkRecord = adapter.parseWriteRecord(JavaOnlyArray.of(record)).single()
+    assertEquals("plan-123", sdkRecord.plannedExerciseSessionId)
+    assertEquals("plan-123", adapter.parseRecord(sdkRecord)["plannedExerciseSessionId"])
   }
 }
