@@ -12,7 +12,6 @@ import type {
   SpeedSampleResult,
   TemperatureResult,
   VolumeResult,
-  ZoneOffset,
 } from './base.types';
 import type { MetadataResult } from './metadata.types';
 import type {
@@ -276,11 +275,7 @@ interface SpeedRecordResult
 
 interface MenstruationFlowRecordResult extends MenstruationFlowRecord {}
 
-// Zone offsets are read-only: the native write side does not set them yet (#268).
-interface MenstruationPeriodRecordResult extends MenstruationPeriodRecord {
-  startZoneOffset?: ZoneOffset;
-  endZoneOffset?: ZoneOffset;
-}
+interface MenstruationPeriodRecordResult extends MenstruationPeriodRecord {}
 
 interface MindfulnessSessionRecordResult extends MindfulnessSessionRecord {}
 

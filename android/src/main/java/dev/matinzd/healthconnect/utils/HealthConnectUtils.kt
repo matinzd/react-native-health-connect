@@ -14,6 +14,7 @@ import dev.matinzd.healthconnect.records.*
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.DateTimeException
 import java.time.ZoneOffset
 import java.time.Duration
 import java.time.Period
@@ -355,6 +356,22 @@ fun zoneOffsetToJsMap(zoneOffset: ZoneOffset?): Map<String, Any?>? {
     "id" to zoneOffset.id,
     "totalSeconds" to zoneOffset.totalSeconds,
   )
+}
+
+// The inverse of zoneOffsetToJsMap. Returns null when the key is missing or null, so Health
+// Connect uses the device zone. When both totalSeconds and id are present, totalSeconds wins.
+fun ReadableMap.getZoneOffset(key: String): ZoneOffset? {
+  if (!hasKey(key) || isNull(key)) return null
+  val offset = getMap(key)!!
+  try {
+    if (offset.hasKey("totalSeconds")) {
+      return ZoneOffset.ofTotalSeconds(offset.getDouble("totalSeconds").toInt())
+    }
+    if (offset.hasKey("id")) return ZoneOffset.of(offset.getString("id"))
+  } catch (e: DateTimeException) {
+    throw IllegalArgumentException("$key is not a valid zone offset: ${e.message}", e)
+  }
+  throw IllegalArgumentException("$key must have totalSeconds or id")
 }
 
 fun getVolumeFromJsMap(volume: ReadableMap?): Volume {

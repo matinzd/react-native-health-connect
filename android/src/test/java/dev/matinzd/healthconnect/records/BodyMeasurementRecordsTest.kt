@@ -221,6 +221,14 @@ class BodyMeasurementRecordsTest {
       adapter.writeOne("time", testTime.toString(), "weight", JavaOnlyMap.of("value", 70.0, "unit", "kilograms")),
     )
     assertEquals(
+      WeightRecord(testTime, testZoneOffset, Mass.kilograms(70.0), defaultWriteMetadata),
+      adapter.writeOne(
+        "time", testTime.toString(),
+        "zoneOffset", JavaOnlyMap.of("id", "-05:00", "totalSeconds", -18000),
+        "weight", JavaOnlyMap.of("value", 70.0, "unit", "kilograms"),
+      ),
+    )
+    assertEquals(
       mapOf(
         "time" to testTime.toString(),
         "zoneOffset" to testZoneOffsetMap,

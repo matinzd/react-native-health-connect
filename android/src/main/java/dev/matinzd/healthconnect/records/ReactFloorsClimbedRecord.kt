@@ -14,8 +14,8 @@ class ReactFloorsClimbedRecord : ReactHealthRecordImpl<FloorsClimbedRecord>(
       FloorsClimbedRecord(
         startTime = Instant.parse(it.getString("startTime")),
         endTime = Instant.parse(it.getString("endTime")),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = it.getZoneOffset("startZoneOffset"),
+        endZoneOffset = it.getZoneOffset("endZoneOffset"),
         floors = it.getDouble("floors"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )

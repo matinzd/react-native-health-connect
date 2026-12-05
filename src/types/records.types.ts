@@ -19,7 +19,6 @@ import type {
   ExerciseLap,
   SleepStage,
   ExerciseRoute,
-  ZoneOffset,
   SkinTemperatureDelta,
   PlannedExerciseBlock,
 } from './base.types';
@@ -103,8 +102,6 @@ export interface ElevationGainedRecord extends IntervalRecord {
 }
 
 export interface ExerciseSessionRecord extends IntervalRecord {
-  startZoneOffset?: ZoneOffset;
-  endZoneOffset?: ZoneOffset;
   recordType: 'ExerciseSession';
   // Use ExerciseType constant
   exerciseType: number;
@@ -167,8 +164,6 @@ export interface SexualActivityRecord extends InstantaneousRecord {
 }
 
 export interface SkinTemperatureRecord extends IntervalRecord {
-  startZoneOffset?: ZoneOffset;
-  endZoneOffset?: ZoneOffset;
   recordType: 'SkinTemperature';
   baseline?: Temperature;
   deltas: SkinTemperatureDelta[];
@@ -298,8 +293,6 @@ export interface MenstruationPeriodRecord extends IntervalRecord {
 }
 
 export interface MindfulnessSessionRecord extends IntervalRecord {
-  startZoneOffset?: ZoneOffset;
-  endZoneOffset?: ZoneOffset;
   recordType: 'MindfulnessSession';
   // Use MindfulnessSessionType constant
   mindfulnessSessionType: number;
@@ -308,12 +301,11 @@ export interface MindfulnessSessionRecord extends IntervalRecord {
 }
 
 export interface PlannedExerciseSessionRecord extends IntervalRecord {
-  startZoneOffset?: ZoneOffset;
-  endZoneOffset?: ZoneOffset;
   recordType: 'PlannedExerciseSession';
   /**
    * Set to false for a plan that has a day but no time. Health Connect then stores it at noon
    * of the day of `startTime` (device time zone), for the length from `startTime` to `endTime`.
+   * The zone offsets are not used in this case.
    * Default: true.
    */
   hasExplicitTime?: boolean;

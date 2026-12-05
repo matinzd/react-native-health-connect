@@ -30,7 +30,7 @@ class ReactBloodPressureRecord : ReactHealthRecordImpl<BloodPressureRecord>(
         measurementLocation = it.getSafeInt(
           "measurementLocation", BloodPressureRecord.MEASUREMENT_LOCATION_UNKNOWN
         ),
-        zoneOffset = null,
+        zoneOffset = it.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }

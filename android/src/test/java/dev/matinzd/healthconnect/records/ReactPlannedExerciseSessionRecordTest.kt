@@ -127,6 +127,20 @@ class ReactPlannedExerciseSessionRecordTest {
   }
 
   @Test
+  fun parseWriteRecordKeepsZoneOffsets() {
+    val record = adapter.writeOne(
+      "startTime", testTime.toString(),
+      "endTime", testEndTime.toString(),
+      "startZoneOffset", JavaOnlyMap.of("id", "-05:00", "totalSeconds", -18000),
+      "endZoneOffset", JavaOnlyMap.of("id", "+01:00", "totalSeconds", 3600.0),
+      "blocks", JavaOnlyArray(),
+    )
+
+    assertEquals(testZoneOffset, record.startZoneOffset)
+    assertEquals(ZoneOffset.ofHours(1), record.endZoneOffset)
+  }
+
+  @Test
   fun parseWriteRecordWithoutExplicitTimeUsesTheDate() {
     val record = adapter.writeOne(
       "startTime", testTime.toString(),

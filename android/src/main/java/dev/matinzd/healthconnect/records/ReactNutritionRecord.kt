@@ -58,8 +58,8 @@ class ReactNutritionRecord : ReactHealthRecordImpl<NutritionRecord>(
       NutritionRecord(
         startTime = Instant.parse(map.getString("startTime")),
         endTime = Instant.parse(map.getString("endTime")),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = map.getZoneOffset("startZoneOffset"),
+        endZoneOffset = map.getZoneOffset("endZoneOffset"),
         biotin = map.getMap("biotin")?.let { getMassFromJsMap(it) },
         caffeine = map.getMap("caffeine")?.let { getMassFromJsMap(it) },
         calcium = map.getMap("calcium")?.let { getMassFromJsMap(it) },

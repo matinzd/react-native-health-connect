@@ -19,7 +19,7 @@ class ReactRestingHeartRateRecord : ReactHealthRecordImpl<RestingHeartRateRecord
     return records.toMapList().map { map ->
       RestingHeartRateRecord(
         time = Instant.parse(map.getString("time")),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         beatsPerMinute = map.getDouble("beatsPerMinute").toLong(),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )

@@ -68,8 +68,8 @@ Dimensions (the `dimension` in the baseline):
 | `constant` | public static int on record, metadata, client and features classes | same value in a `src/constants.ts` object or TS enum (`constantGroups` maps prefixes) |
 | `clientMethod` | `HealthConnectClient`, `PermissionController`, `HealthConnectFeatures` methods, `contracts` classes | mapped native method exists in `NativeHealthConnect.ts` (`clientMethods`) |
 
-Not covered: the write side of hand-written adapters (for example, most interval adapters write
-`startZoneOffset = null` even where TS declares it), nested object fields (samples, laps), and
+Not covered: the write side of hand-written adapters (a TS field that `parseWriteRecord` ignores
+is not caught), nested object fields (samples, laps), and
 the Kotlin permission mapping in `PermissionUtils` (the test mirrors it in `specialPermissions`).
 
 Every gap must have an entry `{ dimension, key, reason }` in `android/sdk-parity/baseline.json`.

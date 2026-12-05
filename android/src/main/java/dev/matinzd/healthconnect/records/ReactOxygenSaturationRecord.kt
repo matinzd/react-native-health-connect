@@ -13,7 +13,7 @@ class ReactOxygenSaturationRecord : ReactHealthRecordImpl<OxygenSaturationRecord
     return records.toMapList().map { map ->
       OxygenSaturationRecord(
         time = Instant.parse(map.getString("time")),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         percentage = Percentage(map.getDouble("percentage")),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )

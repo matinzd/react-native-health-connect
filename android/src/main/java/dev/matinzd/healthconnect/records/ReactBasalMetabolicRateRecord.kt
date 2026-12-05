@@ -16,7 +16,7 @@ class ReactBasalMetabolicRateRecord : ReactHealthRecordImpl<BasalMetabolicRateRe
       BasalMetabolicRateRecord(
         time = Instant.parse(it.getString("time")),
         basalMetabolicRate = getPowerFromJsMap(it.getMap("basalMetabolicRate")),
-        zoneOffset = null,
+        zoneOffset = it.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }

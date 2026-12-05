@@ -13,7 +13,7 @@ class ReactMenstruationFlowRecord : ReactHealthRecordImpl<MenstruationFlowRecord
       MenstruationFlowRecord(
         time = Instant.parse(map.getString("time")),
         flow = map.getSafeInt("flow", MenstruationFlowRecord.FLOW_UNKNOWN),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }

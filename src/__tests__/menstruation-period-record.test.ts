@@ -2,8 +2,7 @@ import type { MenstruationPeriodRecord } from '../types/records.types';
 import type { RecordResult } from '../types/results.types';
 
 // The SDK MenstruationPeriodRecord is an interval record. Native code reads
-// startTime and endTime on write and returns them, with zone offsets, on read.
-// Native write does not set zone offsets yet (#268), so the write type has none.
+// startTime, endTime and the optional zone offsets on write, and returns them on read.
 // The type assertions in this file run in `yarn typecheck`.
 describe('MenstruationPeriod types', () => {
   it('uses startTime and endTime on write and read', () => {
@@ -42,6 +41,7 @@ export const offsetWrite: MenstruationPeriodRecord = {
   recordType: 'MenstruationPeriod',
   startTime: '2026-01-01T00:00:00Z',
   endTime: '2026-01-05T00:00:00Z',
-  // @ts-expect-error native write ignores zone offsets (#268)
+  // Native write passes zone offsets to Health Connect (#268).
   startZoneOffset: { id: '-05:00', totalSeconds: -18000 },
+  endZoneOffset: { id: '-05:00', totalSeconds: -18000 },
 };

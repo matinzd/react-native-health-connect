@@ -21,8 +21,8 @@ class ReactSleepSessionRecord : ReactHealthRecordImpl<SleepSessionRecord>(
             stage = stageMap.getSafeInt("stage", SleepSessionRecord.STAGE_TYPE_UNKNOWN),
           )
         } ?: emptyList(),
-        startZoneOffset = null,
-        endZoneOffset = null,
+        startZoneOffset = map.getZoneOffset("startZoneOffset"),
+        endZoneOffset = map.getZoneOffset("endZoneOffset"),
         title = map.getString("title"),
         // "description" was the old write key; accept it when "notes" is absent.
         notes = if (map.hasKey("notes")) map.getString("notes") else map.getString("description"),

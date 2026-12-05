@@ -21,7 +21,7 @@ class ReactBloodGlucoseRecord : ReactHealthRecordImpl<BloodGlucoseRecord>("Blood
         relationToMeal = it.getSafeInt(
           "relationToMeal", BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN
         ),
-        zoneOffset = null,
+        zoneOffset = it.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }

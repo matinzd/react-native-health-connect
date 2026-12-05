@@ -12,7 +12,7 @@ class ReactCervicalMucusRecord : ReactHealthRecordImpl<CervicalMucusRecord>("Cer
         time = Instant.parse(it.getString("time")),
         appearance = it.getSafeInt("appearance", CervicalMucusRecord.APPEARANCE_UNKNOWN),
         sensation = it.getSafeInt("sensation", CervicalMucusRecord.SENSATION_UNKNOWN),
-        zoneOffset = null,
+        zoneOffset = it.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(it.getMap("metadata"))
       )
     }

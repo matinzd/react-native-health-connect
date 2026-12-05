@@ -20,7 +20,7 @@ class ReactHeightRecord : ReactHealthRecordImpl<HeightRecord>(
       HeightRecord(
         time = Instant.parse(map.getString("time")),
         height = getLengthFromJsMap(map.getMap("height")),
-        zoneOffset = null,
+        zoneOffset = map.getZoneOffset("zoneOffset"),
         metadata = convertMetadataFromJSMap(map.getMap("metadata"))
       )
     }
