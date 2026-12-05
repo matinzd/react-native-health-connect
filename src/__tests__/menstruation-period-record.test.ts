@@ -17,7 +17,13 @@ describe('MenstruationPeriod types', () => {
       endTime: '2026-01-05T00:00:00Z',
       startZoneOffset: { id: '-05:00', totalSeconds: -18000 },
       endZoneOffset: { id: '-05:00', totalSeconds: -18000 },
-      metadata: {},
+      metadata: {
+        id: 'id',
+        dataOrigin: 'com.example',
+        lastModifiedTime: '2026-01-05T00:00:00Z',
+        clientRecordVersion: 0,
+        recordingMethod: 0,
+      },
     };
 
     expect(write.endTime).toBe('2026-01-05T00:00:00Z');

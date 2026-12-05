@@ -65,7 +65,7 @@ export async function runType(recordType: RecordType): Promise<Row> {
         const res = await readRecords(recordType, {
           timeRangeFilter: windowFor(record),
         });
-        if (!res.records.some((r) => r.metadata?.id === id)) {
+        if (!res.records.some((r) => r.metadata.id === id)) {
           throw new Error(
             `Inserted id is not in the ${res.records.length} records read`
           );
