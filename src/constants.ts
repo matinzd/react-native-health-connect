@@ -15,6 +15,7 @@ export const TemperatureMeasurementLocation = {
   TOE: 7,
   UNKNOWN: 0,
   VAGINA: 10,
+  WRIST: 9,
 } as const;
 
 export const SkinTemperatureMeasurementLocation = {
@@ -208,6 +209,7 @@ export const SleepStageType = {
   LIGHT: 4,
   DEEP: 5,
   REM: 6,
+  AWAKE_IN_BED: 7,
 } as const;
 
 export const Vo2MaxMeasurementMethod = {
