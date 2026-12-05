@@ -11442,11 +11442,11 @@ __metadata:
   linkType: hard
 
 "image-size@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "image-size@npm:2.0.2"
+  version: 2.3.0
+  resolution: "image-size@npm:2.3.0"
   bin:
     image-size: bin/image-size.js
-  checksum: 33c3fafdd8af6bb2727bca51c4bae6e6dac16e9715337a6685a1af29fcbf7a2f9ec75eeaaa61e82d20f74d6f1fa748110936e32b1dbea4521217133eb159a29d
+  checksum: 1e82f075ba2896c7c272c8c987a4f32455888df0e869edd2aa713aa7c3f2bd29efb0e71ba146266d901462375fa1402da621882078d77199ea30780bcff38a86
   languageName: node
   linkType: hard
 
