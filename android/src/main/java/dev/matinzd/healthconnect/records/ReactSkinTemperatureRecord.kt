@@ -1,5 +1,6 @@
 package dev.matinzd.healthconnect.records
 
+import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.units.Temperature
 import androidx.health.connect.client.units.TemperatureDelta
@@ -9,7 +10,13 @@ import dev.matinzd.healthconnect.utils.*
 import java.time.Instant
 
 class ReactSkinTemperatureRecord : ReactHealthRecordImpl<SkinTemperatureRecord>(
-  "SkinTemperature", SkinTemperatureRecord::class
+  "SkinTemperature",
+  SkinTemperatureRecord::class,
+  setOf(
+    SkinTemperatureRecord.TEMPERATURE_DELTA_AVG,
+    SkinTemperatureRecord.TEMPERATURE_DELTA_MAX,
+    SkinTemperatureRecord.TEMPERATURE_DELTA_MIN,
+  )
 ) {
   override fun parseWriteRecord(records: ReadableArray): List<SkinTemperatureRecord> {
     return records.toMapList().map {
@@ -52,6 +59,15 @@ class ReactSkinTemperatureRecord : ReactHealthRecordImpl<SkinTemperatureRecord>(
     )
   }
 
+  override fun parseAggregationResult(record: AggregationResult): Map<String, Any?> {
+    return mapOf(
+      "TEMPERATURE_DELTA_AVG" to temperatureDeltaToJsMap(record[SkinTemperatureRecord.TEMPERATURE_DELTA_AVG]),
+      "TEMPERATURE_DELTA_MAX" to temperatureDeltaToJsMap(record[SkinTemperatureRecord.TEMPERATURE_DELTA_MAX]),
+      "TEMPERATURE_DELTA_MIN" to temperatureDeltaToJsMap(record[SkinTemperatureRecord.TEMPERATURE_DELTA_MIN]),
+      "dataOrigins" to convertDataOriginsToJsArray(record.dataOrigins),
+    )
+  }
+
   private fun getTemperatureFromJsMap(temperatureMap: ReadableMap?): Temperature {
     if (temperatureMap == null) {
       throw InvalidTemperature()
@@ -85,10 +101,10 @@ class ReactSkinTemperatureRecord : ReactHealthRecordImpl<SkinTemperatureRecord>(
     }
   }
 
-  private fun temperatureDeltaToJsMap(temperatureDelta: TemperatureDelta): Map<String, Any?> {
+  private fun temperatureDeltaToJsMap(temperatureDelta: TemperatureDelta?): Map<String, Any?> {
     return mapOf(
-      "inFahrenheit" to temperatureDelta.inFahrenheit,
-      "inCelsius" to temperatureDelta.inCelsius,
+      "inFahrenheit" to (temperatureDelta?.inFahrenheit ?: 0.0),
+      "inCelsius" to (temperatureDelta?.inCelsius ?: 0.0),
     )
   }
 }

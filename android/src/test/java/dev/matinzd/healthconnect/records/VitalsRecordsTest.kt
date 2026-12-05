@@ -207,6 +207,48 @@ class VitalsRecordsTest {
     assertTrue(withoutBaseline.containsKey("baseline"))
     assertEquals(null, withoutBaseline["baseline"])
     assertEquals(emptyList<Any>(), withoutBaseline["deltas"])
+
+    assertAggregateRequests(
+      adapter,
+      setOf(
+        SkinTemperatureRecord.TEMPERATURE_DELTA_AVG,
+        SkinTemperatureRecord.TEMPERATURE_DELTA_MAX,
+        SkinTemperatureRecord.TEMPERATURE_DELTA_MIN,
+      ),
+    )
+    val zeroDelta = mapOf("inFahrenheit" to 0.0, "inCelsius" to 0.0)
+    assertEquals(
+      mapOf(
+        "TEMPERATURE_DELTA_AVG" to zeroDelta,
+        "TEMPERATURE_DELTA_MAX" to zeroDelta,
+        "TEMPERATURE_DELTA_MIN" to zeroDelta,
+        "dataOrigins" to testDataOrigins,
+      ),
+      adapter.parseAggregationResult(emptyAggregationResult),
+    )
+    val deltaValues = mapOf(
+      SkinTemperatureRecord.TEMPERATURE_DELTA_AVG to 0.25,
+      SkinTemperatureRecord.TEMPERATURE_DELTA_MAX to 0.5,
+      SkinTemperatureRecord.TEMPERATURE_DELTA_MIN to -0.1,
+    )
+    val aggResult = AggregationResult(
+      emptyMap(),
+      deltaValues.mapKeys { it.key.metricKey },
+      setOf(DataOrigin("com.example.app")),
+    )
+    fun deltaMap(celsius: Double) = mapOf(
+      "inFahrenheit" to TemperatureDelta.celsius(celsius).inFahrenheit,
+      "inCelsius" to celsius,
+    )
+    assertEquals(
+      mapOf(
+        "TEMPERATURE_DELTA_AVG" to deltaMap(0.25),
+        "TEMPERATURE_DELTA_MAX" to deltaMap(0.5),
+        "TEMPERATURE_DELTA_MIN" to deltaMap(-0.1),
+        "dataOrigins" to testDataOrigins,
+      ),
+      adapter.parseAggregationResult(aggResult),
+    )
   }
 
   @Test

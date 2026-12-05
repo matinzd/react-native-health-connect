@@ -23,8 +23,7 @@ class NutritionRecordsTest {
     "unsaturatedFat", "vitaminA", "vitaminB12", "vitaminB6", "vitaminC", "vitaminD", "vitaminE", "vitaminK",
     "zinc",
   )
-  // The SDK mass metrics the adapter requests, by result key. The SDK also has TRANS_FAT_TOTAL and
-  // UNSATURATED_FAT_TOTAL; the adapter does not request them (a known gap, tracked by the parity check).
+  // The SDK mass metrics the adapter requests, by result key.
   private val massAggregates: Map<String, AggregateMetric<Mass>> = mapOf(
     "BIOTIN_TOTAL" to NutritionRecord.BIOTIN_TOTAL,
     "CAFFEINE_TOTAL" to NutritionRecord.CAFFEINE_TOTAL,
@@ -56,6 +55,8 @@ class NutritionRecordsTest {
     "THIAMIN_TOTAL" to NutritionRecord.THIAMIN_TOTAL,
     "TOTAL_CARBOHYDRATE_TOTAL" to NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL,
     "TOTAL_FAT_TOTAL" to NutritionRecord.TOTAL_FAT_TOTAL,
+    "TRANS_FAT_TOTAL" to NutritionRecord.TRANS_FAT_TOTAL,
+    "UNSATURATED_FAT_TOTAL" to NutritionRecord.UNSATURATED_FAT_TOTAL,
     "ZINC_TOTAL" to NutritionRecord.ZINC_TOTAL,
     "VITAMIN_A_TOTAL" to NutritionRecord.VITAMIN_A_TOTAL,
     "VITAMIN_B12_TOTAL" to NutritionRecord.VITAMIN_B12_TOTAL,
