@@ -1213,7 +1213,8 @@
       "TYPE_RING": 4,
       "TYPE_SCALE": 3,
       "TYPE_SMART_DISPLAY": 8,
-      "TYPE_UNKNOWN": 0
+      "TYPE_UNKNOWN": 0,
+      "TYPE_WATCH": 1
     },
     "ExercisePhase": {
       "ACTIVE": 3,
@@ -1436,6 +1437,7 @@
     },
     "SleepStageType": {
       "AWAKE": 1,
+      "AWAKE_IN_BED": 7,
       "DEEP": 5,
       "LIGHT": 4,
       "OUT_OF_BED": 3,
@@ -1462,7 +1464,8 @@
       "TEMPORAL_ARTERY": 6,
       "TOE": 7,
       "UNKNOWN": 0,
-      "VAGINA": 10
+      "VAGINA": 10,
+      "WRIST": 9
     },
     "Vo2MaxMeasurementMethod": {
       "COOPER_TEST": 3,

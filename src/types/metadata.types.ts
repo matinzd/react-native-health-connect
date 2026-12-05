@@ -1,5 +1,6 @@
 export enum DeviceType {
   TYPE_UNKNOWN = 0,
+  TYPE_WATCH = 1,
   TYPE_PHONE = 2,
   TYPE_SCALE = 3,
   TYPE_RING = 4,
