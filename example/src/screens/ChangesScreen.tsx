@@ -138,7 +138,7 @@ export function ChangesScreen() {
               key={`u${i}`}
               kind="Upserted"
               recordType={record.recordType}
-              id={record.metadata?.id}
+              id={record.metadata.id}
             />
           ))}
           {changes.deletionChanges.map(({ recordId }, i) => (
