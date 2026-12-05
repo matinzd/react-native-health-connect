@@ -49,7 +49,7 @@ class RecordAdapterRegistryTest {
       "CervicalMucus", "HeartRateVariabilityRmssd", "IntermenstrualBleeding", "LeanBodyMass",
       "MenstruationFlow", "MenstruationPeriod", "MindfulnessSession", "OvulationTest", "OxygenSaturation",
       "PlannedExerciseSession",
-      "RespiratoryRate", "SexualActivity", "SkinTemperature", "Vo2Max",
+      "RespiratoryRate", "SexualActivity", "Vo2Max",
     )
 
     assertEquals(nonAggregable, recordAdapters.filter { it.aggregateMetrics.isEmpty() }.map { it.recordType }.toSet())

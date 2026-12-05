@@ -4,6 +4,7 @@ import type {
   MassResult,
   PowerResult,
   PressureResult,
+  TemperatureDeltaResult,
   TimeRangeFilter,
   DurationRangeSlicer,
   PeriodRangeSlicer,
@@ -132,6 +133,8 @@ interface NutritionAggregateResult extends BaseAggregate {
   THIAMIN_TOTAL: MassResult;
   TOTAL_CARBOHYDRATE_TOTAL: MassResult;
   TOTAL_FAT_TOTAL: MassResult;
+  TRANS_FAT_TOTAL: MassResult;
+  UNSATURATED_FAT_TOTAL: MassResult;
   ZINC_TOTAL: MassResult;
   VITAMIN_A_TOTAL: MassResult;
   VITAMIN_B12_TOTAL: MassResult;
@@ -183,6 +186,13 @@ interface ElevationGainedAggregateResult extends BaseAggregate {
   ELEVATION_GAINED_TOTAL: LengthResult;
 }
 
+interface SkinTemperatureAggregateResult extends BaseAggregate {
+  recordType: 'SkinTemperature';
+  TEMPERATURE_DELTA_AVG: TemperatureDeltaResult;
+  TEMPERATURE_DELTA_MAX: TemperatureDeltaResult;
+  TEMPERATURE_DELTA_MIN: TemperatureDeltaResult;
+}
+
 export type AggregateRecordResult =
   | ActiveCaloriesBurnedAggregateResult
   | BasalMetabolicRateAggregateResult
@@ -204,7 +214,8 @@ export type AggregateRecordResult =
   | StepsCadenceAggregateResult
   | TotalCaloriesBurnedAggregateResult
   | PowerAggregateResult
-  | ElevationGainedAggregateResult;
+  | ElevationGainedAggregateResult
+  | SkinTemperatureAggregateResult;
 
 export type AggregateResultRecordType = AggregateRecordResult['recordType'];
 
