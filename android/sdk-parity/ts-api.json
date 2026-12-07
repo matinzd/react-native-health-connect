@@ -936,6 +936,8 @@
       "THIAMIN_TOTAL",
       "TOTAL_CARBOHYDRATE_TOTAL",
       "TOTAL_FAT_TOTAL",
+      "TRANS_FAT_TOTAL",
+      "UNSATURATED_FAT_TOTAL",
       "VITAMIN_A_TOTAL",
       "VITAMIN_B12_TOTAL",
       "VITAMIN_B6_TOTAL",
@@ -958,6 +960,13 @@
       "BPM_AVG",
       "BPM_MAX",
       "BPM_MIN",
+      "dataOrigins",
+      "recordType"
+    ],
+    "SkinTemperature": [
+      "TEMPERATURE_DELTA_AVG",
+      "TEMPERATURE_DELTA_MAX",
+      "TEMPERATURE_DELTA_MIN",
       "dataOrigins",
       "recordType"
     ],
