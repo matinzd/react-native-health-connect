@@ -68,6 +68,9 @@ class SdkParityTest {
 
   private val constantGroups = listOf(
     ConstantGroup("HealthConnectClient", "SDK_", "SdkAvailabilityStatus", keepPrefix = true),
+    // FEATURE_STATUS_ must come before FEATURE_: the first matching row wins.
+    ConstantGroup("HealthConnectFeatures", "FEATURE_STATUS_", "FeatureStatus"),
+    ConstantGroup("HealthConnectFeatures", "FEATURE_", "HealthConnectFeature"),
     ConstantGroup("BloodGlucoseRecord", "RELATION_TO_MEAL_", "RelationToMeal"),
     ConstantGroup("BloodGlucoseRecord", "SPECIMEN_SOURCE_", "SpecimenSource"),
     ConstantGroup("BloodPressureRecord", "BODY_POSITION_", "BloodPressureBodyPosition"),
@@ -117,6 +120,7 @@ class SdkParityTest {
     "HealthConnectClient.getChanges" to listOf("getChanges"),
     "HealthConnectClientExt.readRecord" to listOf("readRecord"),
     "HealthConnectClientExt.deleteRecords" to listOf("deleteRecordsByUuids", "deleteRecordsByTimeRange"),
+    "HealthConnectFeatures.getFeatureStatus" to listOf("getFeatureStatus"),
     "PermissionController.getGrantedPermissions" to listOf("getGrantedPermissions"),
     "PermissionController.revokeAllPermissions" to listOf("revokeAllPermissions"),
     "PermissionController.createRequestPermissionResultContract" to listOf("requestPermission"),

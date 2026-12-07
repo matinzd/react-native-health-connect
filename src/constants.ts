@@ -4,6 +4,27 @@ export const SdkAvailabilityStatus = {
   SDK_AVAILABLE: 3,
 } as const;
 
+/**
+ * Health Connect features whose availability can be checked with `getFeatureStatus`.
+ * Values match `HealthConnectFeatures.FEATURE_*`.
+ */
+export const HealthConnectFeature = {
+  READ_HEALTH_DATA_IN_BACKGROUND: 1,
+  SKIN_TEMPERATURE: 2,
+  PLANNED_EXERCISE: 3,
+  READ_HEALTH_DATA_HISTORY: 4,
+  MINDFULNESS_SESSION: 5,
+  PERSONAL_HEALTH_RECORD: 6,
+} as const;
+
+/**
+ * Result of `getFeatureStatus`. Values match `HealthConnectFeatures.FEATURE_STATUS_*`.
+ */
+export const FeatureStatus = {
+  UNAVAILABLE: 1,
+  AVAILABLE: 2,
+} as const;
+
 export const TemperatureMeasurementLocation = {
   ARMPIT: 1,
   EAR: 8,

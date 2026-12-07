@@ -1390,6 +1390,18 @@
       "WHEELCHAIR": 82,
       "YOGA": 83
     },
+    "FeatureStatus": {
+      "AVAILABLE": 2,
+      "UNAVAILABLE": 1
+    },
+    "HealthConnectFeature": {
+      "MINDFULNESS_SESSION": 5,
+      "PERSONAL_HEALTH_RECORD": 6,
+      "PLANNED_EXERCISE": 3,
+      "READ_HEALTH_DATA_HISTORY": 4,
+      "READ_HEALTH_DATA_IN_BACKGROUND": 1,
+      "SKIN_TEMPERATURE": 2
+    },
     "MealType": {
       "BREAKFAST": 1,
       "DINNER": 3,
@@ -1494,6 +1506,7 @@
     "deleteRecordsByTimeRange",
     "deleteRecordsByUuids",
     "getChanges",
+    "getFeatureStatus",
     "getGrantedPermissions",
     "getSdkStatus",
     "initialize",
