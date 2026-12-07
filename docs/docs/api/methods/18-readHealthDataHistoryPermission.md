@@ -22,6 +22,9 @@ First, you need to declare the health data history permission in your app's `And
 
 ### 2. Request the permission in your app
 
+Not every device supports this feature. Check it first with
+[`getFeatureStatus`](./19-getFeatureStatus.md) and `HealthConnectFeature.READ_HEALTH_DATA_HISTORY`.
+
 Then, include the health data history permission in your permission request:
 
 ```ts
