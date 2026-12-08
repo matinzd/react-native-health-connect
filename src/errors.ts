@@ -43,12 +43,13 @@ export interface HealthConnectErrorUserInfo {
   nativeErrorCode: number | null;
   /** Class name of the original exception, for example `android.health.connect.HealthConnectException`. */
   nativeExceptionType: string;
-  /** Message of the original exception. */
+  /** Message of the original exception (the `HealthConnectException` if there is one). */
   nativeMessage: string | null;
 }
 
 /** The error a native method rejects with. */
 export interface HealthConnectNativeError extends Error {
   code: HealthConnectErrorCode;
-  userInfo: HealthConnectErrorUserInfo;
+  /** Missing for errors thrown in JavaScript, and on iOS. */
+  userInfo?: HealthConnectErrorUserInfo;
 }

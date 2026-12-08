@@ -94,9 +94,20 @@ permissions) until it has a hand-written adapter and TS types. A new constant pr
 
 ## Error handling
 
-`Promise.rejectWithException` in `utils/ExceptionsUtils.kt` maps exception types to stable string
-error codes consumed by `src/errors.ts`. New library-specific exceptions go in that file **and**
-in the `when` block, otherwise they surface as `UNKNOWN_ERROR`.
+`Promise.rejectWithException` in `utils/ExceptionsUtils.kt` turns an exception into a stable string
+error code plus `userInfo` (`nativeErrorCode`, `nativeExceptionType`, `nativeMessage`):
+
+- On Android 14+ the Jetpack client wraps the framework's `HealthConnectException` (as the
+  exception itself or its cause). Its `errorCode` picks the code first (`codeForHealthConnectError`),
+  for example `ERROR_RATE_LIMIT_EXCEEDED` → `RATE_LIMIT_EXCEEDED`. The class is matched by name, so
+  it is never loaded on Android 13 and below.
+- Otherwise the code comes from the exception type (`codeForException`). On Android 13 and below a
+  `RemoteException` with "quota has been exceeded" in its message becomes `RATE_LIMIT_EXCEEDED`.
+
+The `HealthConnectErrorCode` union in `src/errors.ts` lists every code. New library-specific
+exceptions go in `ExceptionsUtils.kt`, in the `when` block (otherwise they surface as
+`UNKNOWN_ERROR`) **and** in that union; `ExceptionsUtilsTest` fails when the Kotlin codes and the
+union differ.
 
 ## Permissions
 

@@ -44,7 +44,7 @@ When a method rejects, `error.userInfo` carries Health Connect's own details:
 | --- | --- | --- |
 | `nativeErrorCode` | `number \| null` | The [`HealthConnectException` error code](https://developer.android.com/reference/android/health/connect/HealthConnectException#constants), for example `7` for `ERROR_RATE_LIMIT_EXCEEDED`. Only Android 14 and later report one (and not for `ERROR_REMOTE`, which the Jetpack client turns into a `RemoteException`). `null` on Android 13 and below and for errors from this library. |
 | `nativeExceptionType` | `string` | Class name of the original exception, for example `android.health.connect.HealthConnectException` or `android.os.RemoteException`. |
-| `nativeMessage` | `string \| null` | Message of the original exception. |
+| `nativeMessage` | `string \| null` | Message of the original exception (the `HealthConnectException` if there is one). Health Connect's own message can start with its class name, for example `android.health.connect.HealthConnectException: API call quota exceeded, ...`. |
 
 ```ts
 import type { HealthConnectNativeError } from 'react-native-health-connect';
@@ -56,11 +56,11 @@ try {
   if (error.code === 'RATE_LIMIT_EXCEEDED') {
     // Back off and retry later.
   }
-  console.log(error.userInfo.nativeErrorCode, error.userInfo.nativeMessage);
+  console.log(error.userInfo?.nativeErrorCode, error.userInfo?.nativeMessage);
 }
 ```
 
-Errors thrown in JavaScript before a native call, such as `insertRecords` with mixed record types, do not have `userInfo`.
+Errors thrown in JavaScript before a native call, such as `insertRecords` with mixed record types, do not have `userInfo`, so read it with `?.`.
 
 ### How Health Connect errors map to codes
 

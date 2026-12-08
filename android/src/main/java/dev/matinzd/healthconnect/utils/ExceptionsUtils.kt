@@ -6,6 +6,7 @@ import android.os.RemoteException
 import androidx.annotation.RequiresApi
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.WritableMap
 import okio.IOException
 
 class ExerciseRouteAccessDenied : Exception("Request to access exercise route denied")
@@ -32,13 +33,16 @@ internal data class ErrorDetails(
   val nativeErrorCode: Int?,
   /** Class name of the original exception: the `HealthConnectException` if there is one. */
   val nativeExceptionType: String,
-  /** Message of the original exception, without the wrapper's class name prefix. */
+  /** Message of the original exception: the `HealthConnectException` if there is one. */
   val nativeMessage: String?,
 )
 
-fun Promise.rejectWithException(exception: Exception) {
+fun Promise.rejectWithException(exception: Exception) = rejectWithException(exception, Arguments.createMap())
+
+/** Takes the map to fill, so JVM tests can pass a `JavaOnlyMap` instead of a native map. */
+internal fun Promise.rejectWithException(exception: Exception, userInfo: WritableMap) {
   val details = errorDetails(exception)
-  val userInfo = Arguments.createMap().apply {
+  userInfo.apply {
     details.nativeErrorCode?.let { putInt("nativeErrorCode", it) } ?: putNull("nativeErrorCode")
     putString("nativeExceptionType", details.nativeExceptionType)
     putString("nativeMessage", details.nativeMessage)
@@ -46,14 +50,19 @@ fun Promise.rejectWithException(exception: Exception) {
   this.reject(details.code, exception.message, exception, userInfo)
 }
 
-internal fun errorDetails(exception: Exception): ErrorDetails {
+/** [sdkInt] and [errorCodeOf] are parameters only so JVM tests can stand in for Android 14+. */
+internal fun errorDetails(
+  exception: Exception,
+  sdkInt: Int = Build.VERSION.SDK_INT,
+  errorCodeOf: (Throwable) -> Int = ::healthConnectErrorCodeOf,
+): ErrorDetails {
   // On Android 14+ the Jetpack client wraps the framework's HealthConnectException: it becomes the
   // cause of an IllegalStateException, IOException, SecurityException or IllegalArgumentException.
   val healthConnectException = listOfNotNull(exception, exception.cause)
     .firstOrNull { it.javaClass.name == HEALTH_CONNECT_EXCEPTION_CLASS }
   val nativeErrorCode = healthConnectException
-    ?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE }
-    ?.let { healthConnectErrorCodeOf(it) }
+    ?.takeIf { sdkInt >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE }
+    ?.let { errorCodeOf(it) }
   val original = healthConnectException ?: exception
   val code = nativeErrorCode?.let { codeForHealthConnectError(it) } ?: codeForException(exception)
   return ErrorDetails(code, nativeErrorCode, original.javaClass.name, original.message)
@@ -62,7 +71,7 @@ internal fun errorDetails(exception: Exception): ErrorDetails {
 private const val HEALTH_CONNECT_EXCEPTION_CLASS = "android.health.connect.HealthConnectException"
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-private fun healthConnectErrorCodeOf(throwable: Throwable) = (throwable as HealthConnectException).errorCode
+private fun healthConnectErrorCodeOf(throwable: Throwable): Int = (throwable as HealthConnectException).errorCode
 
 /** Codes for `HealthConnectException.errorCode` (Android 14+). Null means: map by exception type. */
 internal fun codeForHealthConnectError(errorCode: Int): String? = when (errorCode) {
