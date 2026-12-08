@@ -88,20 +88,27 @@ internal fun codeForHealthConnectError(errorCode: Int): String? = when (errorCod
 
 /**
  * On Android 13 and below the Health Connect app reports an exceeded quota without an error code
- * the client knows, so the client throws a RemoteException with the service's message: "Request
- * rejected. Rate limited request quota has been exceeded. Please wait until quota has replenished
- * before making further requests."
+ * the client knows, so only the service's message says so: "Request rejected. Rate limited request
+ * quota has been exceeded. Please wait until quota has replenished before making further requests."
+ * The exception type depends on the client version (connect-client 1.1.0 turns unknown codes into
+ * an UnsupportedOperationException, older ones throw a RemoteException), so the message is checked
+ * before the type.
  */
 internal fun isRateLimitMessage(message: String?): Boolean =
   message?.contains("quota has been exceeded", ignoreCase = true) == true
 
-private fun codeForException(exception: Exception): String = when (exception) {
+private fun codeForException(exception: Exception): String = when {
+  isRateLimitMessage(exception.message) -> "RATE_LIMIT_EXCEEDED"
+  else -> codeForExceptionType(exception)
+}
+
+private fun codeForExceptionType(exception: Exception): String = when (exception) {
   is SecurityException -> "PERMISSION_ERROR"
   is UnsupportedOperationException -> "SDK_VERSION_ERROR"
   is IOException -> "IO_EXCEPTION"
   is IllegalStateException -> "SERVICE_UNAVAILABLE"
   is IllegalArgumentException -> "ARGUMENT_VALIDATION_ERROR"
-  is RemoteException -> if (isRateLimitMessage(exception.message)) "RATE_LIMIT_EXCEEDED" else "UNDERLYING_ERROR"
+  is RemoteException -> "UNDERLYING_ERROR"
   is InvalidRecordType -> "INVALID_RECORD_TYPE"
   is ClientNotInitialized -> "CLIENT_NOT_INITIALIZED"
   is InvalidTemperature -> "INVALID_TEMPERATURE"
