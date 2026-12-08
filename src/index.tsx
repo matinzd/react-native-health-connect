@@ -239,5 +239,10 @@ export function deleteRecordsByTimeRange(
   return HealthConnect.deleteRecordsByTimeRange(recordType, timeRangeFilter);
 }
 
+export type {
+  HealthConnectErrorCode,
+  HealthConnectErrorUserInfo,
+  HealthConnectNativeError,
+} from './errors';
 export * from './constants';
 export * from './types';
