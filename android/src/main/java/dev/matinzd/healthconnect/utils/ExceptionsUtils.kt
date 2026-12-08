@@ -90,9 +90,9 @@ internal fun codeForHealthConnectError(errorCode: Int): String? = when (errorCod
  * On Android 13 and below the Health Connect app reports an exceeded quota without an error code
  * the client knows, so only the service's message says so: "Request rejected. Rate limited request
  * quota has been exceeded. Please wait until quota has replenished before making further requests."
- * The exception type depends on the client version (connect-client 1.1.0 turns unknown codes into
- * an UnsupportedOperationException, older ones throw a RemoteException), so the message is checked
- * before the type.
+ * On an Android 13 emulator with Health Connect 2026.10 and connect-client 1.1.0 it arrives as a
+ * RemoteException. The client can also turn an unknown error code into an
+ * UnsupportedOperationException, so the message is checked before the exception type.
  */
 internal fun isRateLimitMessage(message: String?): Boolean =
   message?.contains("quota has been exceeded", ignoreCase = true) == true

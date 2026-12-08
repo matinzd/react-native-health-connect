@@ -92,9 +92,9 @@ class ExceptionsUtilsTest {
   fun healthConnectQuotaErrorsAreRateLimitedNotServiceUnavailable() {
     // Android 14+: HealthConnectException.ERROR_RATE_LIMIT_EXCEEDED, wrapped in an IllegalStateException.
     assertEquals("RATE_LIMIT_EXCEEDED", codeForHealthConnectError(HealthConnectException.ERROR_RATE_LIMIT_EXCEEDED))
-    // Android 13 and below: only the Health Connect app's message, in whatever exception type the
-    // client version throws for an unknown code (android.os.RemoteException can't carry a message
-    // in JVM tests, so UnsupportedOperationException stands in).
+    // Android 13 and below: only the Health Connect app's message says so. It arrives as a
+    // RemoteException, which can't carry a message in JVM tests, so UnsupportedOperationException
+    // stands in; the message is checked whatever the type.
     val quotaMessage = "Request rejected. Rate limited request quota has been exceeded. " +
       "Please wait until quota has replenished before making further requests."
     assertTrue(isRateLimitMessage(quotaMessage))

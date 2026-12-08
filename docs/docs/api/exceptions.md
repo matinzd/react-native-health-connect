@@ -78,4 +78,4 @@ On Android 14 and later, the code comes from `HealthConnectException.errorCode`:
 | `ERROR_REMOTE` | `UNDERLYING_ERROR` |
 | `ERROR_UNKNOWN` or a newer code | by exception type, as on Android 13 and below |
 
-On Android 13 and below, Health Connect does not report an error code, so the code comes from the exception type. A `RemoteException` whose message says the request quota has been exceeded is `RATE_LIMIT_EXCEEDED`.
+On Android 13 and below, Health Connect does not report an error code, so the code comes from the exception type. An error whose message says the request quota has been exceeded (a `RemoteException` in practice) is `RATE_LIMIT_EXCEEDED`.

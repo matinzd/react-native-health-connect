@@ -101,8 +101,9 @@ error code plus `userInfo` (`nativeErrorCode`, `nativeExceptionType`, `nativeMes
   exception itself or its cause). Its `errorCode` picks the code first (`codeForHealthConnectError`),
   for example `ERROR_RATE_LIMIT_EXCEEDED` → `RATE_LIMIT_EXCEEDED`. The class is matched by name, so
   it is never loaded on Android 13 and below.
-- Otherwise the code comes from the exception type (`codeForException`). On Android 13 and below a
-  `RemoteException` with "quota has been exceeded" in its message becomes `RATE_LIMIT_EXCEEDED`.
+- Otherwise an exception with "quota has been exceeded" in its message becomes `RATE_LIMIT_EXCEEDED`
+  (how Android 13 and below report the quota, as a `RemoteException` in practice), and anything else
+  gets its code from the exception type (`codeForException`).
 
 The `HealthConnectErrorCode` union in `src/errors.ts` lists every code. New library-specific
 exceptions go in `ExceptionsUtils.kt`, in the `when` block (otherwise they surface as
