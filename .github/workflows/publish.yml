@@ -1,10 +1,15 @@
 # Keep this filename: npm trusted publishing (OIDC) is bound to "publish.yml".
 #
-# Runs after CI passes on a push to main:
+# Runs after CI passes on a push to main or v5:
 # - If release-please creates a release (its release PR was merged), publish that
-#   version to npm as `latest`. release-please creates the tag and GitHub release.
-# - Otherwise, open or update the release PR and publish a prerelease to the `next`
-#   dist-tag, e.g. 5.0.0-next.gabc1234.
+#   version to npm. A main release is `latest`. A v5 release is `latest` while no
+#   newer major is published, else `v5`. release-please creates the tag and GitHub
+#   release.
+# - Otherwise, open or update the release PR. On main, also publish a prerelease to
+#   the `next` dist-tag, named after the open release PR, e.g. 6.0.0-next.gabc1234.
+#
+# v5 is the 5.x maintenance branch. Its release PR targets v5, and its releases do
+# not snapshot the docs: the 5.x docs on main are edited by hand.
 name: Release & Publish To NPM
 
 on:
@@ -12,6 +17,7 @@ on:
     workflows: ['CI']
     branches:
       - main
+      - v5
     types:
       - completed
 
@@ -37,6 +43,8 @@ jobs:
       - name: Release Please
         id: release
         uses: googleapis/release-please-action@v5
+        with:
+          target-branch: ${{ github.event.workflow_run.head_branch }}
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -60,20 +68,36 @@ jobs:
 
       - name: Publish stable release
         if: ${{ steps.release.outputs.release_created }}
-        run: npm publish
+        run: |
+          tag=latest
+          if [ "$BRANCH" != main ]; then
+            # A maintenance release stays `latest` until a newer major is published.
+            latest_major=$(npm view react-native-health-connect dist-tags.latest | cut -d. -f1)
+            major=$(node -p "require('./package.json').version.split('.')[0]")
+            if [ "$major" -lt "$latest_major" ]; then tag="$BRANCH"; fi
+          fi
+          npm publish --tag "$tag"
+        env:
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
 
       - name: Publish next prerelease
-        if: ${{ !steps.release.outputs.release_created }}
+        if: ${{ !steps.release.outputs.release_created && github.event.workflow_run.head_branch == 'main' }}
         run: |
           # The "g" prefix keeps the identifier valid semver when the sha is all digits.
           sha=$(git rev-parse --short=7 HEAD)
-          base=$(node -p "require('./package.json').version")
+          # Name it after the version that release-please's open PR will release, e.g. 6.0.0.
+          # main keeps the last released version in package.json until that PR merges.
+          if git fetch --depth 1 origin release-please--branches--main--components--react-native-health-connect; then
+            base=$(git show FETCH_HEAD:package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
+          else
+            base=$(node -p "require('./package.json').version")
+          fi
           npm version "${base}-next.g${sha}" --no-git-tag-version
           npm publish --tag next
 
   version-docs:
     needs: publish
-    if: ${{ needs.publish.outputs.release_created }}
+    if: ${{ needs.publish.outputs.release_created && github.event.workflow_run.head_branch == 'main' }}
     uses: ./.github/workflows/docs-version.yml
     with:
       tag: ${{ needs.publish.outputs.tag_name }}
