@@ -65,6 +65,16 @@ class HealthConnectManager(private val applicationContext: ReactApplicationConte
     }
   }
 
+  fun getFeatureStatus(feature: Int, promise: Promise) {
+    throwUnlessClientIsAvailable(promise) {
+      try {
+        promise.resolve(healthConnectClient.features.getFeatureStatus(feature))
+      } catch (e: Exception) {
+        promise.rejectWithException(e)
+      }
+    }
+  }
+
   fun requestPermission(
     reactPermissions: ReadableArray,
     promise: Promise

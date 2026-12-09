@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { HealthConnectError } from './errors';
+import type { FeatureStatus, HealthConnectFeature } from './constants';
 import type {
   AggregateRequest,
   AggregateResult,
@@ -71,6 +72,20 @@ export function initialize(
   providerPackageName = DEFAULT_PROVIDER_PACKAGE_NAME
 ): Promise<boolean> {
   return HealthConnect.initialize(providerPackageName);
+}
+
+/**
+ * Checks whether a Health Connect feature is available on the device. Some features, such as
+ * reading in the background or reading data history, depend on the installed Health Connect
+ * version. Check a feature before you request the permissions it needs.
+ * @param feature the feature to check - one of the HealthConnectFeature constants
+ * @returns the status of the feature - check FeatureStatus constants
+ * @see https://developer.android.com/health-and-fitness/guides/health-connect/develop/read-data#background-read
+ */
+export function getFeatureStatus(
+  feature: (typeof HealthConnectFeature)[keyof typeof HealthConnectFeature]
+): Promise<(typeof FeatureStatus)[keyof typeof FeatureStatus]> {
+  return HealthConnect.getFeatureStatus(feature);
 }
 
 /**
