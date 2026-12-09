@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.0](https://github.com/matinzd/react-native-health-connect/compare/v5.1.0...v5.2.0) (2026-12-09)
+
+
+### Features
+
+* **android:** backport getFeatureStatus to v5 ([#370](https://github.com/matinzd/react-native-health-connect/issues/370)) ([4b8d082](https://github.com/matinzd/react-native-health-connect/commit/4b8d0825d7e212d92de29983b2fad3c3dccb0bdc))
+
 ## [5.1.0](https://github.com/matinzd/react-native-health-connect/compare/v5.0.0...v5.1.0) (2026-12-08)
 
 
