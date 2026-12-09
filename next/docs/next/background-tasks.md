@@ -87,7 +87,9 @@ await requestPermission([
 ```
 
 Not all devices support background reads. If a device does not support them, the permission is
-not granted. Check the result of `getGrantedPermissions` before you rely on it.
+not granted. Check support first with
+[`getFeatureStatus(HealthConnectFeature.READ_HEALTH_DATA_IN_BACKGROUND)`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/getFeatureStatus.md),
+and check the result of `getGrantedPermissions` before you rely on it.
 
 ## 3. Define the task
 

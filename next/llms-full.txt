@@ -559,7 +559,9 @@ await requestPermission([
 ```
 
 Not all devices support background reads. If a device does not support them, the permission is
-not granted. Check the result of `getGrantedPermissions` before you rely on it.
+not granted. Check support first with
+[`getFeatureStatus(HealthConnectFeature.READ_HEALTH_DATA_IN_BACKGROUND)`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/getFeatureStatus.md),
+and check the result of `getGrantedPermissions` before you rely on it.
 
 ### 3. Define the task
 
@@ -776,6 +778,7 @@ task, and do not call `requestPermission` in the task.
 | deleteRecordsByUuids      | Deletes one or more records by their identifiers. Deletion of multiple records is executed in a single transaction - if one fails, none is deleted.                                                                                       |
 | deleteRecordsByTimeRange  | Deletes any record of the given record type in the given time range (automatically filtered to a record belonging to the calling application). Deletion of multiple records is executed in a transaction - if one fails, none is deleted. |
 | requestExerciseRoute | Requests permission to access exercise route data for a specific exercise session. |
+| getFeatureStatus | Checks whether a Health Connect feature, such as background reads or reading data history, is available on the device. |
 
 ### Special Permissions
 
@@ -1517,6 +1520,9 @@ First, you need to declare the background access permission in your app's `Andro
 
 #### 2. Request the permission in your app
 
+Not every device supports this feature. Check it first with
+[`getFeatureStatus`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/getFeatureStatus.md) and `HealthConnectFeature.READ_HEALTH_DATA_IN_BACKGROUND`.
+
 Then, include the background access permission in your permission request:
 
 ```ts
@@ -1655,6 +1661,9 @@ First, you need to declare the health data history permission in your app's `And
 
 #### 2. Request the permission in your app
 
+Not every device supports this feature. Check it first with
+[`getFeatureStatus`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/getFeatureStatus.md) and `HealthConnectFeature.READ_HEALTH_DATA_HISTORY`.
+
 Then, include the health data history permission in your permission request:
 
 ```ts
@@ -1700,6 +1709,79 @@ const checkHistoryAccess = async () => {
 
 - This permission is only available on Android devices with Health Connect support
 - Make sure to explain to users why your app needs access to their historical health data
+
+---
+
+## getFeatureStatus
+
+## `getFeatureStatus`
+
+Checks whether a Health Connect feature is available on the device. Some features depend on the
+version of Health Connect installed on the device, so they are not available everywhere. Check a
+feature before you request the permissions it needs; if it is unavailable, the permission dialog
+does not grant those permissions.
+
+Call [`initialize`](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/initialize.md) first. The method rejects with `CLIENT_NOT_INITIALIZED`
+if the client is not initialized.
+
+## Method
+
+```ts
+getFeatureStatus(
+  feature: (typeof HealthConnectFeature)[keyof typeof HealthConnectFeature]
+): Promise<(typeof FeatureStatus)[keyof typeof FeatureStatus]>;
+```
+
+`feature` is one of the `HealthConnectFeature` constants:
+
+| **Constant**                    | **Feature**                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `READ_HEALTH_DATA_IN_BACKGROUND` | Reading data in the background ([Background Access Permission](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/backgroundAccessPermission.md)). |
+| `READ_HEALTH_DATA_HISTORY`      | Reading data older than 30 days ([Read Health Data History Permission](https://matinzd.github.io/react-native-health-connect/next/docs/next/api/methods/readHealthDataHistoryPermission.md)). |
+| `SKIN_TEMPERATURE`              | `SkinTemperature` records.                                                                          |
+| `PLANNED_EXERCISE`              | `PlannedExerciseSession` records.                                                                   |
+| `MINDFULNESS_SESSION`           | `MindfulnessSession` records.                                                                       |
+| `PERSONAL_HEALTH_RECORD`        | Personal health records (medical data).                                                             |
+
+The result is `FeatureStatus.AVAILABLE` or `FeatureStatus.UNAVAILABLE`.
+
+## Example
+
+Check that the device supports background reads before you request the background permission:
+
+```ts
+import {
+  FeatureStatus,
+  getFeatureStatus,
+  HealthConnectFeature,
+  initialize,
+  requestPermission,
+} from 'react-native-health-connect';
+
+const requestBackgroundRead = async () => {
+  await initialize();
+
+  const status = await getFeatureStatus(
+    HealthConnectFeature.READ_HEALTH_DATA_IN_BACKGROUND
+  );
+
+  if (status !== FeatureStatus.AVAILABLE) {
+    console.log('Background reads are not available on this device');
+    return;
+  }
+
+  await requestPermission([
+    { accessType: 'read', recordType: 'Steps' },
+    { accessType: 'read', recordType: 'BackgroundAccessPermission' },
+  ]);
+};
+```
+
+### Android Implementation
+
+Under the hood, this calls `HealthConnectClient.features.getFeatureStatus` with the matching
+`HealthConnectFeatures.FEATURE_*` constant. See the
+[Android docs](https://developer.android.com/health-and-fitness/guides/health-connect/develop/read-data#background-read).
 
 ---
 
