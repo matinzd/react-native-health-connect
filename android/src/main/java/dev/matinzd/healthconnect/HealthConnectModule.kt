@@ -23,6 +23,10 @@ class HealthConnectModule internal constructor(context: ReactApplicationContext)
     return manager.initialize(providerPackageName, promise)
   }
 
+  override fun getFeatureStatus(feature: Double, promise: Promise) {
+    return manager.getFeatureStatus(feature.toInt(), promise)
+  }
+
   override fun requestPermission(
     permissions: ReadableArray,
     promise: Promise

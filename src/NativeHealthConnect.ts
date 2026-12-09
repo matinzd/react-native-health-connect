@@ -21,6 +21,7 @@ type ReadRecordsOptions = {
 export interface Spec extends TurboModule {
   getSdkStatus(providerPackageName: string): Promise<number>;
   initialize(providerPackageName: string): Promise<boolean>;
+  getFeatureStatus(feature: number): Promise<number>;
   openHealthConnectSettings: () => void;
   openHealthConnectDataManagement: (providerPackageName?: string) => void;
   requestPermission(
