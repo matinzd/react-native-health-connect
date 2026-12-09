@@ -22,6 +22,7 @@ title: Overview
 | deleteRecordsByUuids      | Deletes one or more records by their identifiers. Deletion of multiple records is executed in a single transaction - if one fails, none is deleted.                                                                                       |
 | deleteRecordsByTimeRange  | Deletes any record of the given record type in the given time range (automatically filtered to a record belonging to the calling application). Deletion of multiple records is executed in a transaction - if one fails, none is deleted. |
 | requestExerciseRoute | Requests permission to access exercise route data for a specific exercise session. |
+| getFeatureStatus | Checks whether a Health Connect feature, such as background reads or reading data history, is available on the device. |
 
 ## Special Permissions
 
