@@ -109,7 +109,7 @@ const RECORD_COUNT = RECORD_GROUPS.reduce(
 );
 
 const COMPATIBILITY = [
-  ['6.x (next)', '0.89 or higher', 'None'],
+  ['6.x', '0.89 or higher', 'None'],
   ['5.x', '0.76 or higher, New Architecture', 'Permission delegate'],
   ['4.x', '0.71 or higher', 'Permission delegate'],
 ];
@@ -379,7 +379,7 @@ export default function Home(): React.ReactNode {
                     </Link>
                   </td>
                   <td className={styles.endpointDesc}>
-                    Index of all 5.x guides and API methods with links to each
+                    Index of all 6.x guides and API methods with links to each
                     page’s Markdown file.
                   </td>
                   <td>
@@ -400,7 +400,7 @@ export default function Home(): React.ReactNode {
                     </Link>
                   </td>
                   <td className={styles.endpointDesc}>
-                    Complete 5.x documentation in one plain-Markdown file to
+                    Complete 6.x documentation in one plain-Markdown file to
                     paste or attach.
                   </td>
                   <td>
@@ -444,7 +444,7 @@ export default function Home(): React.ReactNode {
                     <Link to="pathname:///next/llms-full.txt">
                       llms-full.txt
                     </Link>{' '}
-                    for the unreleased 6.x (Next) documentation.
+                    for the unreleased (Next) documentation.
                   </td>
                   <td>
                     <CopyButton
@@ -474,7 +474,8 @@ export default function Home(): React.ReactNode {
                 <code>{AGENT_SNIPPET}</code>
               </pre>
               <div className={styles.skillFoot}>
-                Tip: For 6.x (Next), use <code>/next/llms.txt</code>.
+                Tip: For the unreleased Next docs, use{' '}
+                <code>/next/llms.txt</code>.
               </div>
             </div>
           </div>
