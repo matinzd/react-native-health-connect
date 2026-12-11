@@ -1,4 +1,4 @@
-# Expo example (SDK 59 canary)
+# Expo example (SDK 59 next)
 
 Exercises the Expo path of `react-native-health-connect`: the bundled config plugin
 ([`../app.plugin.js`](../app.plugin.js)) and autolinking of the library in a managed project.
