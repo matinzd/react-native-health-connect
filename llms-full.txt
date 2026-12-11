@@ -2,7 +2,7 @@
 
 > Android-only React Native library for Health Connect. Read, write, aggregate and delete health records, request permissions, and sync changes.
 > 
-> Version: 5.x
+> Version: 6.x
 
 This file contains all documentation content in a single document following the llmstxt.org standard.
 
@@ -53,7 +53,7 @@ MIT
 
 ### Requirements
 
-Make sure you have React Native version 0.71 or higher **with the latest patch** installed to use v2 of React Native Health Connect.
+React Native 0.89 or higher is required. The library launches the Health Connect dialogs through `ReactContext.registerForActivityResult`, which React Native added in 0.89.
 
 - [Health Connect](https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata&hl=en&gl=US) needs to be installed on the user's device. Starting from Android 14 (Upside Down Cake), Health Connect is part of the Android Framework. Read more [here](https://developer.android.com/health-and-fitness/guides/health-connect/develop/get-started#step-1).
 - Health Connect API requires `minSdkVersion=26` (Android Oreo / 8.0).
@@ -69,6 +69,17 @@ Health Connect does not appear on the Home screen by default. To open Health Con
 Health Connect requires the user to have screen lock enabled with a PIN, pattern, or password so that the health data being stored within Health connect is protected from malicious parties while the device is locked. Please go to Settings > Security > Screen lock to set a screen lock.
 :::
 
+### Compatibility
+
+| react-native-health-connect | React Native | `MainActivity` setup |
+| --- | --- | --- |
+| 6.x | 0.89 or higher | None |
+| 5.x | 0.76 or higher (New Architecture only) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 4.x | 0.71 or higher (latest patch) | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+| 2.x – 3.x | 0.71 or higher | `HealthConnectPermissionDelegate.setPermissionDelegate(this)` |
+
+If your app uses React Native 0.88 or lower, stay on 5.x. If it still uses the old architecture, stay on 4.x.
+
 ### Installation
 
 To install react-native-health-connect, use the following command:
@@ -77,81 +88,24 @@ To install react-native-health-connect, use the following command:
 npm install react-native-health-connect
 ```
 
-If you are using React Native CLI template, for version 2 onwards, please add the following code into your `MainActivity.kt` within the `onCreate` method:
+No `MainActivity` changes are required. The library launches the permission dialogs on your app's existing `ReactActivity`, with no extra activity or manifest entry.
 
-```diff
- package com.healthconnectexample
-
-+ import android.os.Bundle
- import com.facebook.react.ReactActivity
- import com.facebook.react.ReactActivityDelegate
- import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
- import com.facebook.react.defaults.DefaultReactActivityDelegate
-+ import dev.matinzd.healthconnect.permissions.HealthConnectPermissionDelegate
-
- class MainActivity : ReactActivity() {
-  /**
-   * Returns the name of the main component registered from JavaScript. This is used to schedule
-   * rendering of the component.
-   */
-  override fun getMainComponentName(): String = "HealthConnectExample"
-
-+ override fun onCreate(savedInstanceState: Bundle?) {
-+   super.onCreate(savedInstanceState)
-+   // In order to handle permission contract results, we need to set the permission delegate.
-+   HealthConnectPermissionDelegate.setPermissionDelegate(this)
-+ }
-
-  /**
-   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
-   */
-  override fun createReactActivityDelegate(): ReactActivityDelegate =
-    DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
- }
-
-```
-
-If you are using a Java based react native project, please add the following code into your `MainActivity.java` within the `onCreate` method:
-
-```diff
- package com.healthconnectexample
-
-+ import android.os.Bundle
- import com.facebook.react.ReactActivity
- import com.facebook.react.ReactActivityDelegate
- import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
- import com.facebook.react.defaults.DefaultReactActivityDelegate
-+ import dev.matinzd.healthconnect.permissions.HealthConnectPermissionDelegate
-
- class MainActivity : ReactActivity() {
-  /**
-   * Returns the name of the main component registered from JavaScript. This is used to schedule
-   * rendering of the component.
-   */
-  override fun getMainComponentName(): String = "HealthConnectExample"
-
-+ override fun onCreate(savedInstanceState: Bundle?) {
-+   super.onCreate(savedInstanceState)
-+   // In order to handle permission contract results, we need to set the permission delegate.
-+   HealthConnectPermissionDelegate.INSTANCE.setPermissionDelegate(this, "com.google.android.apps.healthdata");
-+ }
-
-  /**
-   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
-   */
-  override fun createReactActivityDelegate(): ReactActivityDelegate =
-    DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
- }
-
-```
+:::warning Breaking change in 6.0
+React Native 0.89 or higher is required. If you are upgrading from 5.x or lower, remove the
+`HealthConnectPermissionDelegate.setPermissionDelegate(this)` call from your `MainActivity`. It is
+deprecated and does nothing. If you cannot upgrade React Native yet, stay on 5.x.
+:::
 
 You also need to setup permissions in your `AndroidManifest.xml` file. For more information, check [here](https://matinzd.github.io/react-native-health-connect/docs/permissions).
 
 ### Expo installation
 
 This package cannot be used in the [Expo Go](https://expo.io/client) app, but it can be used with custom managed apps.
+
+:::note
+6.x requires an Expo SDK that uses React Native 0.89 or higher. No stable Expo SDK does yet
+(SDK 58 uses React Native 0.88). Until one does, Expo apps must stay on 5.x.
+:::
 
 :::note
 As of v4, the Expo integration ships **inside** `react-native-health-connect`. There is no longer a
@@ -178,8 +132,6 @@ Then add the [config plugin](https://docs.expo.io/guides/config-plugins/) to the
         "expo-build-properties",
         {
           "android": {
-            "compileSdkVersion": 36,
-            "targetSdkVersion": 36,
             "minSdkVersion": 26
           }
         }
@@ -189,10 +141,6 @@ Then add the [config plugin](https://docs.expo.io/guides/config-plugins/) to the
   }
 }
 ```
-
-You do **not** need to touch `MainActivity` in an Expo project. The permission delegate shown in the
-React Native CLI section above is registered automatically by the Expo module bundled with this
-package.
 
 Then rebuild the native app:
 
@@ -217,9 +165,9 @@ A complete working Expo app lives in [`example-expo/`](https://github.com/matinz
 2. In your `app.json` `plugins` array, replace `"expo-health-connect"` with `"react-native-health-connect"`.
 3. Re-run `npx expo prebuild --clean`.
 
-If you leave `expo-health-connect` installed, the Android build fails with a duplicate
-`expo.modules.healthconnect.HealthConnectPackage` class — both packages would contribute the same
-Kotlin class. Removing the old package resolves it.
+Leaving `expo-health-connect` installed is not supported: both packages apply a config plugin to
+the same manifest entries, and it still ships a native Expo module that this package no longer
+needs.
 
 ### Example
 
@@ -421,6 +369,7 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | Nutrition              | android.permission.health.READ_NUTRITION              | android.permission.health.WRITE_NUTRITION              |
 | OvulationTest          | android.permission.health.READ_OVULATION_TEST         | android.permission.health.WRITE_OVULATION_TEST         |
 | OxygenSaturation       | android.permission.health.READ_OXYGEN_SATURATION      | android.permission.health.WRITE_OXYGEN_SATURATION      |
+| PlannedExerciseSession | android.permission.health.READ_PLANNED_EXERCISE       | android.permission.health.WRITE_PLANNED_EXERCISE       |
 | Power                  | android.permission.health.READ_POWER                  | android.permission.health.WRITE_POWER                  |
 | RespiratoryRate        | android.permission.health.READ_RESPIRATORY_RATE       | android.permission.health.WRITE_RESPIRATORY_RATE       |
 | RestingHeartRate       | android.permission.health.READ_RESTING_HEART_RATE     | android.permission.health.WRITE_RESTING_HEART_RATE     |
@@ -477,6 +426,33 @@ requestPermission([
 Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND` in the Android Health Connect API.
 
 See the [Background Access Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/backgroundAccessPermission.md) documentation for more details.
+
+#### Read Health Data History Permission
+
+This permission allows your app to read health data recorded more than 30 days before permissions were first granted.
+
+First, add the health data history permission to your `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+```
+
+Then, request the permission in your app:
+
+```ts
+// Request health data history permission
+requestPermission([
+  {
+    accessType: 'read',
+    recordType: 'ReadHealthDataHistory',
+  },
+  // Other permissions...
+]);
+```
+
+Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API.
+
+See the [Read Health Data History Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/readHealthDataHistoryPermission.md) documentation for more details.
 
 #### Exercise Route Permission
 
@@ -581,7 +557,9 @@ await requestPermission([
 ```
 
 Not all devices support background reads. If a device does not support them, the permission is
-not granted. Check the result of `getGrantedPermissions` before you rely on it.
+not granted. Check support first with
+[`getFeatureStatus(HealthConnectFeature.READ_HEALTH_DATA_IN_BACKGROUND)`](https://matinzd.github.io/react-native-health-connect/docs/api/methods/getFeatureStatus.md),
+and check the result of `getGrantedPermissions` before you rely on it.
 
 ### 3. Define the task
 
@@ -805,6 +783,7 @@ task, and do not call `requestPermission` in the task.
 | **Permission Type**        | **Description**                                                                                                                                                                                                                           |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | BackgroundAccessPermission | Allows your app to read health data in the background, even when your app is not in the foreground. |
+| ReadHealthDataHistory | Allows your app to read health data recorded more than 30 days before permissions were first granted. |
 
 ---
 
@@ -980,8 +959,17 @@ If your app called [`revokeAllPermissions`](https://matinzd.github.io/react-nati
 ## Method
 
 ```ts
-getGrantedPermissions(): Promise<Permission[]>
+getGrantedPermissions(): Promise<
+  (
+    | Permission
+    | WriteExerciseRoutePermission
+    | BackgroundAccessPermission
+    | ReadHealthDataHistoryPermission
+  )[]
+>
 ```
+
+Special permissions come back in the same shape that [`requestPermission`](https://matinzd.github.io/react-native-health-connect/docs/api/methods/requestPermission.md) uses for them, for example `{ accessType: 'read', recordType: 'ReadHealthDataHistory' }`.
 
 ## Example
 
@@ -1045,6 +1033,8 @@ revokeAllPermissions();
 
 Inserts one or more record and returns newly generated records' uuids. Insertion of multiple records is executed in a transaction - if one fails, none is inserted.
 
+All records in one call must have the same `recordType`. If they do not, the promise rejects with the code `ARGUMENT_VALIDATION_ERROR` and nothing is inserted. To insert records of different types, call `insertRecords` once for each type. An empty array resolves with `[]` and does not call Health Connect.
+
 ## Method
 
 ```ts
@@ -1084,6 +1074,87 @@ const insertSampleData = () => {
   });
 };
 ```
+
+## Zone offsets
+
+Each record can carry the UTC offset of the place where it was recorded. Instantaneous records
+(such as `Weight`) take `zoneOffset`. Interval records (such as `Steps`) take `startZoneOffset`
+and `endZoneOffset`. An offset has the same shape that the read methods return:
+`{ id: '+09:00', totalSeconds: 32400 }`. If both fields are set, `totalSeconds` is used.
+
+If you leave an offset out, Health Connect uses the device's current offset. Set it when the
+record comes from another time zone, for example data recorded while travelling or imported from
+another source.
+
+```ts
+insertRecords([
+  {
+    recordType: 'Steps',
+    count: 1200,
+    startTime: '2026-01-09T01:00:00.000Z',
+    endTime: '2026-01-09T02:00:00.000Z',
+    startZoneOffset: { id: '+09:00', totalSeconds: 32400 },
+    endZoneOffset: { id: '+09:00', totalSeconds: 32400 },
+  },
+]);
+```
+
+## Planned exercise sessions
+
+A `PlannedExerciseSession` is a training plan: blocks of steps, each with a completion goal and
+optional performance targets. Goals and targets are objects with a `type` field. Units use the
+usual `{ value, unit }` shape, and durations use `{ inSeconds }`. On read, units come back in the
+`{ inMeters, ... }` result shape, and `completedExerciseSessionId` links the plan to the
+`ExerciseSession` that completed it. To record that link when inserting a workout, set
+`plannedExerciseSessionId` on the `ExerciseSession` record.
+
+```ts
+import {
+  insertRecords,
+  ExercisePhase,
+  ExerciseType,
+} from 'react-native-health-connect';
+
+insertRecords([
+  {
+    recordType: 'PlannedExerciseSession',
+    startTime: '2026-01-09T07:00:00.000Z',
+    endTime: '2026-01-09T08:00:00.000Z',
+    exerciseType: ExerciseType.RUNNING,
+    title: 'Intervals',
+    blocks: [
+      {
+        repetitions: 4,
+        steps: [
+          {
+            exerciseType: ExerciseType.RUNNING,
+            exercisePhase: ExercisePhase.ACTIVE,
+            completionGoal: {
+              type: 'distance',
+              distance: { value: 400, unit: 'meters' },
+            },
+            performanceTargets: [
+              { type: 'heartRate', minHeartRate: 150, maxHeartRate: 170 },
+            ],
+          },
+          {
+            exerciseType: ExerciseType.RUNNING,
+            exercisePhase: ExercisePhase.REST,
+            completionGoal: { type: 'duration', duration: { inSeconds: 90 } },
+          },
+        ],
+      },
+    ],
+  },
+]);
+```
+
+Goal types: `distance`, `distanceAndDuration`, `steps`, `duration`, `repetitions`,
+`totalCaloriesBurned`, `activeCaloriesBurned`, `manualCompletion`, `unknown`. Target types:
+`power`, `speed`, `cadence`, `heartRate`, `weight`, `rateOfPerceivedExertion`, `amrap`,
+`unknown`. Set `hasExplicitTime: false` for a plan with a day but no time: Health Connect stores
+it at noon of that day, and ignores `startZoneOffset` and `endZoneOffset`. Planned exercise works only on devices whose Health Connect version
+supports it.
 
 ---
 
@@ -1559,11 +1630,83 @@ const weightsInKilograms = upsertionChanges.flatMap(({ record }) =>
 
 **Note:** `upsertionChanges` includes both updated existing records, and new records since last change token fetch
 
+If Health Connect returns an upserted record of a type that this library does not support, that record is left out of `upsertionChanges`. The rest of the result is returned as usual.
+
 Changes tokens are only valid for 30 days. Ensure your app does the following:
 
 - It regularly updates data for any changes within 30 days or less to avoid stale tokens.
 - It handles cases where the token is no longer valid.
 - It must have a fallback mechanism for obtaining the necessary data. ()
+
+---
+
+## Read Health Data History Permission
+
+Health Connect provides a special permission that allows your app to read health data recorded
+more than 30 days before your app was first granted a Health Connect permission. Without it, reads
+are limited to data from the 30 days prior to the first permission grant onward. This is useful for
+apps that want to show historical trends the first time a user connects their data.
+
+### Setup
+
+#### 1. Add the permission to your AndroidManifest.xml
+
+First, you need to declare the health data history permission in your app's `AndroidManifest.xml` file:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+```
+
+#### 2. Request the permission in your app
+
+Not every device supports this feature. Check it first with
+[`getFeatureStatus`](https://matinzd.github.io/react-native-health-connect/docs/api/methods/getFeatureStatus.md) and `HealthConnectFeature.READ_HEALTH_DATA_HISTORY`.
+
+Then, include the health data history permission in your permission request:
+
+```ts
+import { requestPermission } from 'react-native-health-connect';
+
+const requestPermissions = () => {
+  requestPermission([
+    {
+      accessType: 'read',
+      recordType: 'ReadHealthDataHistory',
+    },
+    // Other permissions...
+  ]).then((permissions) => {
+    console.log('Granted permissions ', { permissions });
+  });
+};
+```
+
+### Android Implementation
+
+Under the hood, this permission maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API. Without it, reads are limited to records from the 30 days before your app was first granted any Health Connect permission.
+
+### Checking for Health Data History Access
+
+You can check if your app has been granted health data history permission using the `getGrantedPermissions` method:
+
+```ts
+import { getGrantedPermissions } from 'react-native-health-connect';
+
+const checkHistoryAccess = async () => {
+  const permissions = await getGrantedPermissions();
+  const hasHistoryAccess = permissions.some(
+    (permission) =>
+      permission.accessType === 'read' &&
+      permission.recordType === 'ReadHealthDataHistory'
+  );
+
+  console.log('Has health data history access:', hasHistoryAccess);
+};
+```
+
+### Important Notes
+
+- This permission is only available on Android devices with Health Connect support
+- Make sure to explain to users why your app needs access to their historical health data
 
 ---
 
@@ -1592,7 +1735,7 @@ getFeatureStatus(
 | **Constant**                    | **Feature**                                                                                         |
 | ------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | Reading data in the background ([Background Access Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/backgroundAccessPermission.md)). |
-| `READ_HEALTH_DATA_HISTORY`      | Reading data older than 30 days. |
+| `READ_HEALTH_DATA_HISTORY`      | Reading data older than 30 days ([Read Health Data History Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/readHealthDataHistoryPermission.md)). |
 | `SKIN_TEMPERATURE`              | `SkinTemperature` records.                                                                          |
 | `PLANNED_EXERCISE`              | `PlannedExerciseSession` records.                                                                   |
 | `MINDFULNESS_SESSION`           | `MindfulnessSession` records.                                                                       |
@@ -1644,10 +1787,6 @@ Under the hood, this calls `HealthConnectClient.features.getFeatureStatus` with 
 
 The SDK throws exceptions for operations when an issue is encountered and you should make sure that these are appropriately caught and handled. Each exception contains a code and a message that describes the error. In general, the following exceptions may occur:
 
-:::note
-5.1.0 added `RATE_LIMIT_EXCEEDED`, `DATA_SYNC_IN_PROGRESS`, `UNSUPPORTED_OPERATION`, `INTERNAL_ERROR`, `INVALID_VELOCITY`, `INVALID_LENGTH`, `INVALID_VOLUME`, `INVALID_TIME_RANGE_FILTER`, `EXERCISE_ROUTE_ACCESS_DENIED` and `error.userInfo`. In 5.0.0 these errors have the codes `SERVICE_UNAVAILABLE`, `IO_EXCEPTION`, `UNDERLYING_ERROR` or `UNKNOWN_ERROR`.
-:::
-
 - `PERMISSION_ERROR` - This exception is thrown when the SDK does not have the required permissions to perform the operation. You need to define nessesary permissions inside your application manifest as described [here](https://matinzd.github.io/react-native-health-connect/docs/permissions.md).
 - `SDK_VERSION_ERROR` - This exception is thrown when the SDK version is incompatible with the service or the operation being performed.
 - `IO_EXCEPTION` - This exception is thrown when there is an issue with input/output operations, such as file reading or writing.
@@ -1672,6 +1811,8 @@ The SDK throws exceptions for operations when an issue is encountered and you sh
 - `INVALID_TIME_RANGE_FILTER` - This exception is thrown when a time range filter is missing, or does not have the start or end time that its operator needs.
 - `EXERCISE_ROUTE_ACCESS_DENIED` - This exception is thrown by `requestExerciseRoute` when the user does not give access to the exercise route.
 - `AGGREGATION_NOT_SUPPORTED` - This exception is thrown for some records that does not support aggregation metrics.
+- `ACTIVITY_NOT_AVAILABLE` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when no activity is available to show the dialog, for example when the app is in the background.
+- `REQUEST_ALREADY_IN_PROGRESS` - This exception is thrown by `requestPermission` and `requestExerciseRoute` when a permission or exercise route dialog is already open. Wait for the first request to finish before you start a new one.
 - `UNKNOWN_ERROR` - This exception is thrown when the SDK encounters an error that is not covered by any other specific exception.
 
 ### Health Connect error details
@@ -1814,7 +1955,7 @@ for (const session of sessions) {
 ```
 
 To match only the data from the app that recorded the session, pass
-`dataOriginFilter: [session.metadata?.dataOrigin]`.
+`dataOriginFilter: [session.metadata.dataOrigin]`.
 
 Records such as `ElevationGained` or `Power` are only there if the source app writes them. Many
 apps do not.

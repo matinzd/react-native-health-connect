@@ -13,8 +13,17 @@ If your app called [`revokeAllPermissions`](https://matinzd.github.io/react-nati
 # Method
 
 ```ts
-getGrantedPermissions(): Promise<Permission[]>
+getGrantedPermissions(): Promise<
+  (
+    | Permission
+    | WriteExerciseRoutePermission
+    | BackgroundAccessPermission
+    | ReadHealthDataHistoryPermission
+  )[]
+>
 ```
+
+Special permissions come back in the same shape that [`requestPermission`](https://matinzd.github.io/react-native-health-connect/docs/api/methods/requestPermission.md) uses for them, for example `{ accessType: 'read', recordType: 'ReadHealthDataHistory' }`.
 
 # Example
 

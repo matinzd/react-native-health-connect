@@ -144,6 +144,7 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | Nutrition              | android.permission.health.READ_NUTRITION              | android.permission.health.WRITE_NUTRITION              |
 | OvulationTest          | android.permission.health.READ_OVULATION_TEST         | android.permission.health.WRITE_OVULATION_TEST         |
 | OxygenSaturation       | android.permission.health.READ_OXYGEN_SATURATION      | android.permission.health.WRITE_OXYGEN_SATURATION      |
+| PlannedExerciseSession | android.permission.health.READ_PLANNED_EXERCISE       | android.permission.health.WRITE_PLANNED_EXERCISE       |
 | Power                  | android.permission.health.READ_POWER                  | android.permission.health.WRITE_POWER                  |
 | RespiratoryRate        | android.permission.health.READ_RESPIRATORY_RATE       | android.permission.health.WRITE_RESPIRATORY_RATE       |
 | RestingHeartRate       | android.permission.health.READ_RESTING_HEART_RATE     | android.permission.health.WRITE_RESTING_HEART_RATE     |
@@ -200,6 +201,33 @@ requestPermission([
 Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND` in the Android Health Connect API.
 
 See the [Background Access Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/backgroundAccessPermission.md) documentation for more details.
+
+### Read Health Data History Permission
+
+This permission allows your app to read health data recorded more than 30 days before permissions were first granted.
+
+First, add the health data history permission to your `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+```
+
+Then, request the permission in your app:
+
+```ts
+// Request health data history permission
+requestPermission([
+  {
+    accessType: 'read',
+    recordType: 'ReadHealthDataHistory',
+  },
+  // Other permissions...
+]);
+```
+
+Under the hood, this maps to `HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY` in the Android Health Connect API.
+
+See the [Read Health Data History Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/readHealthDataHistoryPermission.md) documentation for more details.
 
 ### Exercise Route Permission
 

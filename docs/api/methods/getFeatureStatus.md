@@ -25,7 +25,7 @@ getFeatureStatus(
 | **Constant**                    | **Feature**                                                                                         |
 | ------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | Reading data in the background ([Background Access Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/backgroundAccessPermission.md)). |
-| `READ_HEALTH_DATA_HISTORY`      | Reading data older than 30 days. |
+| `READ_HEALTH_DATA_HISTORY`      | Reading data older than 30 days ([Read Health Data History Permission](https://matinzd.github.io/react-native-health-connect/docs/api/methods/readHealthDataHistoryPermission.md)). |
 | `SKIN_TEMPERATURE`              | `SkinTemperature` records.                                                                          |
 | `PLANNED_EXERCISE`              | `PlannedExerciseSession` records.                                                                   |
 | `MINDFULNESS_SESSION`           | `MindfulnessSession` records.                                                                       |
