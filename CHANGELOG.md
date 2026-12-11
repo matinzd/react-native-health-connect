@@ -5,7 +5,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* **android:** React Native 0.89 or higher is required. The peer dependency range is now ">=0.89.0-rc.0". Apps on React Native 0.88 or lower must stay on 4.x.
+* **android:** React Native 0.89 or higher is required. The peer dependency range is now ">=0.89.0". Apps on React Native 0.88 or lower must stay on 5.x (or 4.x for the old architecture).
 
 ### Features
 
