@@ -343,6 +343,7 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 | Record class type      | Read permission declaration                           | Write permission declaration                           |
 | ---------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
 | ActiveCaloriesBurned   | android.permission.health.READ_ACTIVE_CALORIES_BURNED | android.permission.health.WRITE_ACTIVE_CALORIES_BURNED |
+| ActivityIntensity \*   | android.permission.health.READ_ACTIVITY_INTENSITY     | android.permission.health.WRITE_ACTIVITY_INTENSITY     |
 | BasalBodyTemperature   | android.permission.health.READ_BASAL_BODY_TEMPERATURE | android.permission.health.WRITE_BASAL_BODY_TEMPERATURE |
 | BasalMetabolicRate     | android.permission.health.READ_BASAL_METABOLIC_RATE   | android.permission.health.WRITE_BASAL_METABOLIC_RATE   |
 | BloodGlucose           | android.permission.health.READ_BLOOD_GLUCOSE          | android.permission.health.WRITE_BLOOD_GLUCOSE          |
@@ -387,12 +388,12 @@ You will need to use [EAS Build](https://docs.expo.dev/eas/) and [Config plugins
 
 You can read more about data types and permissions [here](https://developer.android.com/guide/health-and-fitness/health-connect/data-and-data-types/data-types).
 
-:::caution MindfulnessSession is experimental
+:::caution Not available on every device
 
-\* `MindfulnessSession` is still marked experimental by Health Connect — it is
-guarded by `ExperimentalMindfulnessSessionApi` as of `connect-client:1.1.0`. Its
-permissions, fields and session types may change in a future Health Connect
-release, and it may not be available on every device or Health Connect version.
+\* `MindfulnessSession` and `ActivityIntensity` need a recent Health Connect version and
+may not be available on every device. Check `getFeatureStatus` with
+`HealthConnectFeature.MINDFULNESS_SESSION` or `HealthConnectFeature.ACTIVITY_INTENSITY`
+before you request their permissions.
 
 :::
 
@@ -1740,6 +1741,7 @@ getFeatureStatus(
 | `PLANNED_EXERCISE`              | `PlannedExerciseSession` records.                                                                   |
 | `MINDFULNESS_SESSION`           | `MindfulnessSession` records.                                                                       |
 | `PERSONAL_HEALTH_RECORD`        | Personal health records (medical data).                                                             |
+| `ACTIVITY_INTENSITY`            | `ActivityIntensity` records.                                                                        |
 
 The result is `FeatureStatus.AVAILABLE` or `FeatureStatus.UNAVAILABLE`.
 
