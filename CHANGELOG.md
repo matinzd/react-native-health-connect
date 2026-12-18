@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/matinzd/react-native-health-connect/compare/v6.0.0...v6.1.0) (2026-12-18)
+
+
+### Features
+
+* **android:** add ActivityIntensity record support ([#249](https://github.com/matinzd/react-native-health-connect/issues/249)) ([b3d9d23](https://github.com/matinzd/react-native-health-connect/commit/b3d9d23698d16d2dcc4ff6c254bf1e43716853b4))
+
 ## [6.0.0](https://github.com/matinzd/react-native-health-connect/compare/v5.0.0...v6.0.0) (2026-12-11)
 
 
