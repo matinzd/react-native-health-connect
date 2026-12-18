@@ -1,4 +1,5 @@
 import {
+  ActivityIntensityType,
   BloodPressureBodyPosition,
   BloodPressureMeasurementLocation,
   CervicalMucusAppearance,
@@ -95,6 +96,14 @@ export const RECORDS: { [T in RecordType]: Entry<T> } = {
     sample: (c) => ({
       recordType: 'ActiveCaloriesBurned',
       energy: { value: 312, unit: 'kilocalories' },
+      ...interval(c),
+    }),
+  },
+  ActivityIntensity: {
+    category: 'Activity',
+    sample: (c) => ({
+      recordType: 'ActivityIntensity',
+      activityIntensityType: ActivityIntensityType.VIGOROUS,
       ...interval(c),
     }),
   },
@@ -518,6 +527,7 @@ export const RECORD_TYPES = Object.keys(RECORDS) as RecordType[];
 // The mapped type fails typecheck if this list drifts from the union.
 const AGGREGABLE: { [T in AggregateResultRecordType]: true } = {
   ActiveCaloriesBurned: true,
+  ActivityIntensity: true,
   BasalMetabolicRate: true,
   BloodPressure: true,
   CyclingPedalingCadence: true,

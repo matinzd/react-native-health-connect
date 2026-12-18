@@ -16,6 +16,7 @@ import type {
 import type { MetadataResult } from './metadata.types';
 import type {
   ActiveCaloriesBurnedRecord,
+  ActivityIntensityRecord,
   BasalBodyTemperatureRecord,
   BasalMetabolicRateRecord,
   BloodGlucoseRecord,
@@ -68,6 +69,8 @@ type Replace<T, K extends keyof T, TReplace> = Identity<
 
 interface ActiveCaloriesBurnedRecordResult
   extends Replace<ActiveCaloriesBurnedRecord, 'energy', EnergyResult> {}
+
+interface ActivityIntensityRecordResult extends ActivityIntensityRecord {}
 
 interface BasalBodyTemperatureRecordResult
   extends Replace<
@@ -312,6 +315,7 @@ type WithMetadataResult<T> = T extends unknown
 
 export type HealthConnectRecordResult = WithMetadataResult<
   | ActiveCaloriesBurnedRecordResult
+  | ActivityIntensityRecordResult
   | BasalBodyTemperatureRecordResult
   | BasalMetabolicRateRecordResult
   | BloodGlucoseRecordResult

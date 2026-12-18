@@ -21,6 +21,20 @@ interface ActiveCaloriesBurnedAggregateResult extends BaseAggregate {
   ACTIVE_CALORIES_TOTAL: EnergyResult;
 }
 
+interface ActivityIntensityAggregateResult extends BaseAggregate {
+  recordType: 'ActivityIntensity';
+  DURATION_TOTAL: {
+    inSeconds: number;
+  };
+  MODERATE_DURATION_TOTAL: {
+    inSeconds: number;
+  };
+  VIGOROUS_DURATION_TOTAL: {
+    inSeconds: number;
+  };
+  INTENSITY_MINUTES_TOTAL: number;
+}
+
 interface BasalMetabolicRateAggregateResult extends BaseAggregate {
   recordType: 'BasalMetabolicRate';
   BASAL_CALORIES_TOTAL: EnergyResult;
@@ -195,6 +209,7 @@ interface SkinTemperatureAggregateResult extends BaseAggregate {
 
 export type AggregateRecordResult =
   | ActiveCaloriesBurnedAggregateResult
+  | ActivityIntensityAggregateResult
   | BasalMetabolicRateAggregateResult
   | BloodPressureAggregateResult
   | ExerciseSessionAggregateResult

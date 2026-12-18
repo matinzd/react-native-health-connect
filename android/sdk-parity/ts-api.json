@@ -1,6 +1,7 @@
 {
   "recordTypes": [
     "ActiveCaloriesBurned",
+    "ActivityIntensity",
     "BasalBodyTemperature",
     "BasalMetabolicRate",
     "BloodGlucose",
@@ -47,6 +48,15 @@
       "endTime",
       "endZoneOffset",
       "energy",
+      "metadata",
+      "recordType",
+      "startTime",
+      "startZoneOffset"
+    ],
+    "ActivityIntensity": [
+      "activityIntensityType",
+      "endTime",
+      "endZoneOffset",
       "metadata",
       "recordType",
       "startTime",
@@ -448,6 +458,15 @@
       "startTime",
       "startZoneOffset"
     ],
+    "ActivityIntensity": [
+      "activityIntensityType",
+      "endTime",
+      "endZoneOffset",
+      "metadata",
+      "recordType",
+      "startTime",
+      "startZoneOffset"
+    ],
     "BasalBodyTemperature": [
       "measurementLocation",
       "metadata",
@@ -841,6 +860,14 @@
       "dataOrigins",
       "recordType"
     ],
+    "ActivityIntensity": [
+      "DURATION_TOTAL",
+      "INTENSITY_MINUTES_TOTAL",
+      "MODERATE_DURATION_TOTAL",
+      "VIGOROUS_DURATION_TOTAL",
+      "dataOrigins",
+      "recordType"
+    ],
     "BasalMetabolicRate": [
       "BASAL_CALORIES_TOTAL",
       "dataOrigins",
@@ -1014,6 +1041,7 @@
   },
   "requestPermissions": [
     "read:ActiveCaloriesBurned",
+    "read:ActivityIntensity",
     "read:BackgroundAccessPermission",
     "read:BasalBodyTemperature",
     "read:BasalMetabolicRate",
@@ -1057,6 +1085,7 @@
     "read:Weight",
     "read:WheelchairPushes",
     "write:ActiveCaloriesBurned",
+    "write:ActivityIntensity",
     "write:BasalBodyTemperature",
     "write:BasalMetabolicRate",
     "write:BloodGlucose",
@@ -1101,6 +1130,7 @@
   ],
   "grantedPermissions": [
     "read:ActiveCaloriesBurned",
+    "read:ActivityIntensity",
     "read:BackgroundAccessPermission",
     "read:BasalBodyTemperature",
     "read:BasalMetabolicRate",
@@ -1144,6 +1174,7 @@
     "read:Weight",
     "read:WheelchairPushes",
     "write:ActiveCaloriesBurned",
+    "write:ActivityIntensity",
     "write:BasalBodyTemperature",
     "write:BasalMetabolicRate",
     "write:BloodGlucose",
@@ -1187,6 +1218,10 @@
     "write:WheelchairPushes"
   ],
   "constants": {
+    "ActivityIntensityType": {
+      "MODERATE": 0,
+      "VIGOROUS": 1
+    },
     "BloodPressureBodyPosition": {
       "LYING_DOWN": 3,
       "RECLINING": 4,
@@ -1395,6 +1430,7 @@
       "UNAVAILABLE": 1
     },
     "HealthConnectFeature": {
+      "ACTIVITY_INTENSITY": 7,
       "MINDFULNESS_SESSION": 5,
       "PERSONAL_HEALTH_RECORD": 6,
       "PLANNED_EXERCISE": 3,

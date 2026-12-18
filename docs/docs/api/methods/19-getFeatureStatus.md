@@ -31,6 +31,7 @@ getFeatureStatus(
 | `PLANNED_EXERCISE`              | `PlannedExerciseSession` records.                                                                   |
 | `MINDFULNESS_SESSION`           | `MindfulnessSession` records.                                                                       |
 | `PERSONAL_HEALTH_RECORD`        | Personal health records (medical data).                                                             |
+| `ACTIVITY_INTENSITY`            | `ActivityIntensity` records.                                                                        |
 
 The result is `FeatureStatus.AVAILABLE` or `FeatureStatus.UNAVAILABLE`.
 

@@ -15,6 +15,7 @@ export const HealthConnectFeature = {
   READ_HEALTH_DATA_HISTORY: 4,
   MINDFULNESS_SESSION: 5,
   PERSONAL_HEALTH_RECORD: 6,
+  ACTIVITY_INTENSITY: 7,
 } as const;
 
 /**
@@ -202,6 +203,11 @@ export const MenstruationFlow = {
   LIGHT: 1,
   MEDIUM: 2,
   HEAVY: 3,
+} as const;
+
+export const ActivityIntensityType = {
+  MODERATE: 0,
+  VIGOROUS: 1,
 } as const;
 
 export const MindfulnessSessionType = {

@@ -68,6 +68,7 @@ class SdkParityTest {
 
   private val constantGroups = listOf(
     ConstantGroup("HealthConnectClient", "SDK_", "SdkAvailabilityStatus", keepPrefix = true),
+    ConstantGroup("ActivityIntensityRecord", "ACTIVITY_INTENSITY_TYPE_", "ActivityIntensityType"),
     // FEATURE_STATUS_ must come before FEATURE_: the first matching row wins.
     ConstantGroup("HealthConnectFeatures", "FEATURE_STATUS_", "FeatureStatus"),
     ConstantGroup("HealthConnectFeatures", "FEATURE_", "HealthConnectFeature"),
