@@ -3656,9 +3656,9 @@ __metadata:
   linkType: hard
 
 "@isaacs/nonrecursive-glob-match@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.0"
-  checksum: 6985982c2d84de5af54369b77f973a1829e5e2313749b4438445f5b23bd054d2e84763a32eccc41fd71a1b28327d489df9f5c49d0a35cce853494913d993ae18
+  version: 1.1.15
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.15"
+  checksum: cb59b05dea10a5ee161a3af447f084032e5744468f2c59382fa4a936fbb1f4602dad26a9fd7f9a9e71af2f82a042e1db4eb8d4f20d8b1d3c023e438238579f3d
   languageName: node
   linkType: hard
 
